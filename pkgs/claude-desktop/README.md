@@ -85,6 +85,12 @@ Then approve it in System Settings → General → Device Management (it shows
 as unsigned, "Claude Desktop: updates through Nix"). To turn updates back on,
 remove the profile there.
 
+After the repository rename, the profile identifier is
+`io.github.xr3t.pkgsnix.claude-desktop.updates`. If the previous profile is
+installed, quit Claude Desktop, remove the previous profile in Device
+Management and immediately install and approve the new one before reopening
+the app. Check that only the new profile remains.
+
 As upstream documents, setting any of its policy keys also hides the app's
 **Release channel** setting and keeps the app on Stable. The `RELEASES.json`
 feed this package follows is the stable one.
