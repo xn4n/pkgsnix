@@ -107,3 +107,4 @@ and every later step, as the module checks assume.
 | `README.md` | What the flake is and how to use it. |
 | `SECURITY.md` | How to report a vulnerability, and the trust model. Keep it in sync with the workflows, `ci/`, `verify/`, `lib/`, `scripts/` and the modules. |
 | `AGENTS.md`, `CLAUDE.md` | Guidance for coding agents; `CLAUDE.md` only imports `AGENTS.md`. |
+| `.claude/settings.json` | Claude Code's project settings: allows its cloud sessions to attach another GitHub repository (`add_repo`) without a permission prompt, to read the upstream sources a package fetches. |
