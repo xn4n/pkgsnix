@@ -1,5 +1,5 @@
 {
-  description = "Independent Nix packages, overlays, and modules";
+  description = "Nix packages, overlays, and modules";
 
   inputs = {
     # Nixpkgs from FlakeHub: 0.1 is the rolling release of nixos-unstable.

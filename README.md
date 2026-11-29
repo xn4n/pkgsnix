@@ -1,6 +1,6 @@
 # pkgsnix
 
-Independent Nix packages, overlays, and modules for macOS and Linux.
+Nix packages, overlays, and modules for macOS and Linux.
 
 > [!WARNING]
 > **DYOR (Do Your Own Research).** These packages are written largely with AI
