@@ -74,6 +74,7 @@
       # Unfree packages this flake's own `packages` allow. Overlay users allow
       # them in their own nixpkgs config.
       allowedUnfree = [
+        "antigravity-cli"
         "claude-code"
         "claude-desktop"
         "cloudflare-warp"
