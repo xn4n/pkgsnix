@@ -17,12 +17,14 @@ general, see [the top-level README](../README.md#quick-start).
 |---|---|---|---|---|
 | [1mcp](1mcp) | Runtime that serves many MCP servers behind one endpoint | macOS, Linux | NixOS | |
 | [anoa](anoa) | Headless browser for agents (CDP, a command per action) | macOS, Linux | | |
+| [antigravity-cli](antigravity-cli) | Google Antigravity CLI (`agy`) | macOS, Linux | | yes |
 | [bend](bend) | Bend, a parallel functional language | macOS, Linux | | |
 | [claude-code](claude-code) | Claude Code CLI | macOS, Linux | | yes |
 | [claude-desktop](claude-desktop) | Claude Desktop app | macOS | | yes |
 | [cloudflare-warp](cloudflare-warp) | Cloudflare WARP client, daemon and app | macOS, Linux | nix-darwin, NixOS | yes |
 | [codex](codex) | OpenAI Codex CLI | macOS, Linux | Home Manager | |
 | [cua-driver](cua-driver) | Desktop control driver for Hermes' computer use | Linux | | |
+| [deepseek-harness](deepseek-harness) | DeepSeek Harness CLI (`dsh`) | macOS, Linux | | |
 | [firefox](firefox) | Mozilla Firefox, latest release | macOS, Linux | Home Manager | yes |
 | [ghostty](ghostty) | Ghostty terminal, latest release | macOS | | |
 | [ghostty-tip](ghostty) | Ghostty's tip build from main, bumped daily | macOS | | |
