@@ -16,10 +16,12 @@ back on; `## Maintenance`, what to recheck on a bump. What concerns several pack
 in each of their READMEs. `pkgs/README.md` holds only the package table, a
 row per package; files and workflows go in `LAYOUT.md`.
 
-`README.md` holds only general information about the flake: what it is, how
-to install and use it, its outputs and how updates work in general. Don't
-change it for a package, a schedule or a workflow; change it only when that
-general information changes.
+`README.md` holds only general information about the flake for the people
+who install it: what it is, how to install and use it (its packages, overlay
+and module kinds) and how updates work in general. What only concerns work on
+the flake (its checks, formatter, dev shell, files and workflows) goes in
+`LAYOUT.md` or here. Don't change `README.md` for a package, a schedule or a
+workflow; change it only when that general information changes.
 
 ## Layout
 
