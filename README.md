@@ -1,6 +1,6 @@
-# Flakes
+# pkgsnix
 
-Nix packages by `Prompter`.
+Independent Nix packages, overlays, and modules for macOS and Linux.
 
 > [!WARNING]
 > **DYOR (Do Your Own Research).** These packages are written largely with AI
@@ -21,7 +21,7 @@ modules are tested with, or another Nix. Then try a package without
 installing it:
 
 ```sh
-nix run github:xr3t/flakes#codex -- --version
+nix run github:xr3t/pkgsnix#codex -- --version
 ```
 
 Add the flake as an input and its overlay to nixpkgs, then use packages as
@@ -32,7 +32,7 @@ from FlakeHub; `follows` makes it use the configuration's own:
 inputs = {
   nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
   xr3t = {
-    url = "github:xr3t/flakes";
+    url = "github:xr3t/pkgsnix";
     inputs.nixpkgs.follows = "nixpkgs";
     # Used only by the flake's checks (and determinate by the nixos-shell
     # guest); follow them to keep one copy in the lock file:
@@ -98,7 +98,7 @@ darwinConfigurations.example = nix-darwin.lib.darwinSystem {
 
 ### Ubuntu and other Linux distributions
 
-Add packages to a profile (`nix profile add github:xr3t/flakes#codex`) or
+Add packages to a profile (`nix profile add github:xr3t/pkgsnix#codex`) or
 use standalone Home Manager:
 
 ```nix

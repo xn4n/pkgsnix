@@ -17,7 +17,7 @@ never stripped.
 
 The attribute name starts with a digit, so quote it:
 `pkgs.xr3t."1mcp"`, `pkgs.xr3t."1mcp"`,
-`services."1mcp"`. `nix run github:xr3t/flakes#1mcp` needs no quotes.
+`services."1mcp"`. `nix run github:xr3t/pkgsnix#1mcp` needs no quotes.
 
 ## Usage
 
