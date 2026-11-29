@@ -1,3 +1,9 @@
+# Checks pull requests at their head, and a branch on Run workflow: each
+# system's runner builds the checks that differ from the newest successful
+# ancestor run (ci/check-plan.sh), and the merge job lands an update/<name>
+# branch that update.yml dispatched once every system passed. Read-only
+# token, kept out of the checkout; pushes nothing to Cachix.
+
 name: Check
 
 on:

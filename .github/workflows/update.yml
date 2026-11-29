@@ -1,3 +1,9 @@
+# Updates the packages from upstream and lands each update that builds
+# (ci/update-all.sh): on Linux every package that builds there, then on macOS
+# those that build only there, so each update is built on a system it runs
+# on. Updates of the packages in REVIEW, and of nixpkgs, go through a pull
+# request that check.yml merges once every system builds it.
+
 name: Update
 
 on:

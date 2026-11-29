@@ -26,8 +26,10 @@ shared files in one of its packages. What packages of different families share
 goes in a top-level folder named after what it holds, never under `pkgs/`:
 signature and install checks in `verify/`, Nix functions in `lib/`, the tools
 `update.sh` scripts use in `scripts/`, firewall rules in `firewall/`, modules
-that belong to no one package in `modules/`. `ci/` holds the CI and update
-machinery the workflows run.
+that belong to no one package in `modules/`, the flake's own checks that
+belong to no one package or folder in `checks/`. A check of one package or
+folder sits with it (`pkgs/<name>/checks.nix`); `flake.nix` only lists the
+checks. `ci/` holds the CI and update machinery the workflows run.
 
 ## Running installed commands
 
@@ -45,7 +47,8 @@ upstream native release is missing; leave that system unsupported and say so.
 
 1. `pkgs/<name>/package.nix` (+ `hashes.json` and `update.sh` if it tracks
    upstream releases). `update.sh` sources `scripts/update-lib.sh` and passes
-   every upstream version through `check_version`. Where upstream publishes
+   every upstream version through `check_version` (an `update.py` checks it
+   against as strict a pattern with `re.fullmatch`). Where upstream publishes
    checksums (a sums file, `.sha256` files, a manifest), check downloads
    against them (`sums`, or `prefetch URL SHA256`); GitHub release assets are
    checked against GitHub's digest by `prefetch` itself. If the package runs
@@ -146,17 +149,15 @@ switch to it unless asked.
 
 ## Workflows
 
-Pin actions by commit SHA (with the tag in a comment). Give secrets only to
-the step that needs them, never at job level, and default to
+Pin actions by commit SHA (with the tag in a comment). Set Nix up in a job
+with `.github/actions/nix`, after the checkout. Give secrets only to the
+step that needs them, never at job level, and default to
 `permissions: contents: read`.
 
 The update workflow opens pull requests for the packages in `REVIEW`, which
 needs Settings → Actions → General → "Allow GitHub Actions to create and
-approve pull requests" on the repository; `check.yml` merges them once every
-system passes. GitHub's merge queue isn't available to a repository owned by
-a user account, so the `merge` job merges directly, and only a tested head
-that contains `main` (`ci/merge-update.sh` rebases one that doesn't and
-checks it again). `check.yml` checks a pull request at its head, so update
+approve pull requests"; `check.yml` merges them once every system passes
+(see `LAYOUT.md`). `check.yml` checks a pull request at its head, so update
 any other pull request that GitHub reports out of date with `main` and let
 its checks pass before merging it. Don't make the `main` branch rule require
 status checks: `update.yml` pushes the updates outside `REVIEW` straight to
