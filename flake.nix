@@ -153,119 +153,23 @@
         "microsoft-word"
       ];
 
-      # The modules of one kind, but those that fetch another flake when
-      # evaluated (hermes-agent: upstream's modules).
-      modulesToTest =
-        modules: builtins.attrValues (removeAttrs modules (builtins.attrNames fixedPlatforms));
-      darwinHome = system: lib.hasSuffix "-darwin" system;
-
-      # Used by checks.<linux>.nixos-modules: a NixOS system with every NixOS
-      # module imported and enabled.
-      nixosModulesTest =
-        system:
-        nixpkgs.lib.nixosSystem {
-          modules = modulesToTest self.nixosModules ++ [
-            {
-              nixpkgs.hostPlatform = system;
-              boot.loader.grub.enable = false;
-              fileSystems."/" = {
-                device = "none";
-                fsType = "tmpfs";
-              };
-              system.stateVersion = "25.11";
-              users.users.alice.isNormalUser = true;
-              programs.herdr.enable = true;
-              services = {
-                "1mcp" = {
-                  enable = true;
-                  user = "alice";
-                  settings.mcpServers = { };
-                };
-                cloudflare-warp.enable = true;
-                littlesnitch.enable = true;
-                rayfish.enable = true;
-                # nixpkgs' module, running this flake's package and its unit.
-                tailscale = {
-                  enable = true;
-                  package = self.packages.${system}.tailscale;
-                };
-              };
-            }
-          ];
-        };
-
-      # Used by checks.<linux>.darwin-modules: a nix-darwin system (Apple
-      # Silicon) running Determinate Nix, with every nix-darwin module
-      # imported and enabled.
-      darwinModulesTest = nix-darwin.lib.darwinSystem {
-        modules = modulesToTest self.darwinModules ++ [
-          determinate.darwinModules.default
-          {
-            # Determinate Nix manages /etc/nix/nix.conf, not nix-darwin.
-            determinateNix.enable = true;
-            nixpkgs.hostPlatform = "aarch64-darwin";
-            system.stateVersion = 6;
-            system.primaryUser = "alice";
-            programs = {
-              google-drive.enable = true;
-              herdr.enable = true;
-              # PowerPoint left off, so the selection is exercised too.
-              microsoft-office = {
-                word.enable = true;
-                excel.enable = true;
-              };
-            };
-            services = {
-              cloudflare-warp.enable = true;
-              rayfish.enable = true;
-              santa.enable = true;
-            };
-          }
-        ];
-      };
-
-      # Used by checks.<linux>.home-modules (this Linux system: a standalone
-      # Home Manager, as on Ubuntu) and darwin-home-modules (macOS), with
-      # Determinate Nix's module (Nix comes from Determinate, not Home
-      # Manager): every Home Manager module imported, and those for the
-      # system enabled.
-      homeModulesTest =
-        system:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = pkgsFor.${system};
-          modules = modulesToTest self.homeManagerModules ++ [
-            determinate.homeManagerModules.default
-            {
-              home = {
-                username = "alice";
-                homeDirectory = if darwinHome system then "/Users/alice" else "/home/alice";
-                stateVersion = "25.11";
-              };
-              programs = {
-                codex.enable = true;
-                # Home Manager's own module, which homeManagerModules.firefox
-                # extends.
-                firefox.enable = true;
-                helium.enable = true;
-                muxin.enable = true;
-                zed-editor.enable = true;
-              };
-              services.nullclaw.enable = true;
-            }
-            # The Linux default Home Manager keeps for a stateVersion before
-            # 26.05, set so it doesn't warn about the new XDG default.
-            (lib.optionalAttrs (!darwinHome system) {
-              programs.firefox.configPath = ".mozilla/firefox";
-            })
-            (lib.optionalAttrs (darwinHome system) {
-              programs = {
-                kiri.enable = true;
-                whatsapp.enable = true;
-              };
-              targets.darwin.copyApps.readOnly = true;
-            })
-          ];
-        };
+      # The configurations the module checks evaluate (checks/modules.nix).
+      inherit
+        (import ./checks/modules.nix {
+          inherit
+            self
+            nixpkgs
+            nix-darwin
+            home-manager
+            determinate
+            pkgsFor
+            ;
+          skip = builtins.attrNames fixedPlatforms;
+        })
+        nixosModulesTest
+        darwinModulesTest
+        homeModulesTest
+        ;
 
       # A configuration's drv path as a check: evaluated, not built.
       evaluated =
@@ -301,58 +205,23 @@
       };
 
       # Every package but the rolling and heavy ones, every .nix file
-      # formatted with `nix fmt`, and on Linux the scripts and workflows
-      # linted and the NixOS, nix-darwin and Home Manager modules evaluated.
+      # formatted with `nix fmt`, the cloudflare-warp tests, and on Linux the
+      # macOS downloads' code signatures, the scripts and workflows linted,
+      # the firewall rules and signature checks checked, and the NixOS,
+      # nix-darwin and Home Manager modules evaluated. Each check that
+      # belongs to one package or folder sits there; those of the whole flake
+      # in checks/.
       checks = eachSystem (
         system:
         let
           pkgs = pkgsFor.${system};
         in
         removeAttrs self.packages.${system} (rolling ++ heavy ++ [ "nixos-shell" ])
+        // import ./pkgs/cloudflare-warp/checks.nix {
+          inherit lib pkgs;
+          darwinSystem = darwinModulesTest;
+        }
         // {
-          warp-launchd-syntax =
-            let
-              variants = [
-                { }
-                { excludeRayfish = true; }
-                { excludeHosts = [ "example.com" ]; }
-                {
-                  excludeRayfish = true;
-                  excludeHosts = [ "example.com" ];
-                }
-              ];
-              scripts = map (
-                settings:
-                let
-                  test = darwinModulesTest.extendModules {
-                    modules = [ { services.cloudflare-warp = settings; } ];
-                  };
-                  command = lib.last test.config.launchd.daemons.cloudflare-warp.serviceConfig.ProgramArguments;
-                in
-                pkgs.writeText "warp-launchd-script" (builtins.unsafeDiscardStringContext command)
-              ) variants;
-            in
-            pkgs.runCommand "warp-launchd-syntax" { nativeBuildInputs = [ pkgs.bash ]; } ''
-              ${lib.concatMapStringsSep "\n" (script: "bash --posix -n ${script}") scripts}
-              touch "$out"
-            '';
-          warp-exclusions =
-            pkgs.runCommand "warp-exclusions"
-              {
-                nativeBuildInputs = [
-                  pkgs.bash
-                  pkgs.python3
-                  pkgs.coreutils
-                  pkgs.gawk
-                  pkgs.gnugrep
-                ];
-              }
-              ''
-                mkdir work
-                export WARP_TEST_TMPDIR="$PWD/work"
-                python3 ${./pkgs/cloudflare-warp/tests.py} ${./pkgs/cloudflare-warp/apply-exclusions.sh}
-                touch "$out"
-              '';
           formatting = pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
             find ${self} -name '*.nix' -exec nixfmt --check {} +
             touch "$out"
@@ -372,94 +241,24 @@
           lib.concatMapAttrs (
             name: pkg: lib.optionalAttrs (pkg ? codesign) { "${name}-codesign" = pkg.codesign; }
           ) (removeAttrs (mkPackagesFor pkgs) (builtins.attrNames fixedPlatforms))
+          // {
+            lint = import ./checks/lint.nix { inherit lib pkgs; };
+            firewall-rules = import ./firewall/check.nix { inherit pkgs; };
+            pkg-signature-sync = import ./verify/pkg-signature-sync.nix { inherit pkgs; };
+            # The modules evaluated in a NixOS system, a nix-darwin system and
+            # Home Manager on Linux and macOS (not built): each drv path is its
+            # check's only content. The macOS ones are evaluated here, so CI
+            # checks them on every change without a macOS runner.
+            nixos-modules =
+              evaluated pkgs "nixos-modules"
+                (nixosModulesTest system).config.system.build.toplevel;
+            darwin-modules = evaluated pkgs "darwin-modules" darwinModulesTest.config.system.build.toplevel;
+            home-modules = evaluated pkgs "home-modules" (homeModulesTest system).activationPackage;
+            darwin-home-modules =
+              evaluated pkgs "darwin-home-modules"
+                (homeModulesTest "aarch64-darwin").activationPackage;
+          }
         )
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          # shellcheck over every shell script, and actionlint (which runs
-          # shellcheck on the `run` scripts too) over the workflows. Its
-          # source is only those files, so other changes don't rebuild it.
-          lint =
-            pkgs.runCommand "lint"
-              {
-                nativeBuildInputs = [
-                  pkgs.actionlint
-                  pkgs.shellcheck
-                ];
-                src = lib.fileset.toSource {
-                  root = ./.;
-                  fileset = lib.fileset.unions [
-                    ./.github/workflows
-                    ./.github/actions
-                    (lib.fileset.fileFilter (file: file.hasExt "sh") ./ci)
-                    (lib.fileset.fileFilter (file: file.hasExt "sh") ./scripts)
-                    (lib.fileset.fileFilter (file: file.hasExt "sh") ./pkgs)
-                  ];
-                };
-              }
-              ''
-                cd "$src"
-                find ci scripts pkgs -name '*.sh' -exec shellcheck -x {} +
-                actionlint .github/workflows/*.yml
-                touch "$out"
-              '';
-          # firewall/updaters.lsrules, which users subscribe to by URL: valid
-          # JSON, and every rule denies a process given by code ID
-          # (identifier.<team>/<identifier>), never a path or "any", either
-          # everywhere or towards the hosts it lists.
-          firewall-rules =
-            pkgs.runCommand "firewall-rules"
-              {
-                nativeBuildInputs = [ pkgs.jq ];
-                rules = ./firewall/updaters.lsrules;
-              }
-              ''
-                jq -e '
-                  (.name | type == "string") and (.rules | type == "array" and length > 0) and
-                  all(.rules[];
-                    (.process | test("^identifier\\.[A-Z0-9]{10}/[A-Za-z0-9.-]+$")) and
-                    .action == "deny" and
-                    (.remote == "any" or (.["remote-hosts"] | type == "array" and length > 0)))
-                ' "$rules" >/dev/null || {
-                  echo "firewall/updaters.lsrules: not JSON, or a rule that isn't a deny of a code ID" >&2
-                  exit 1
-                }
-                touch "$out"
-              '';
-          # The Office apps' installer signature check is their own copy, so a
-          # change for another package doesn't rebuild them; the part that
-          # decides whether a package is trusted must stay the same in both.
-          pkg-signature-sync =
-            pkgs.runCommand "pkg-signature-sync"
-              {
-                a = ./verify/pkg-signature-check.py;
-                b = ./verify/office-pkg-signature-check.py;
-              }
-              ''
-                region() { sed -n '/^ *# BEGIN shared verification/,/^ *# END shared verification/p' "$1"; }
-                region "$a" >a
-                region "$b" >b
-                if [ "$(grep -c 'shared verification' a)" != 2 ]; then
-                  echo "pkg-signature-check.py: no BEGIN/END shared verification markers" >&2
-                  exit 1
-                fi
-                diff -u a b || {
-                  echo "verify/pkg-signature-check.py and verify/office-pkg-signature-check.py differ in their shared verification" >&2
-                  exit 1
-                }
-                touch "$out"
-              '';
-          # The modules evaluated in a NixOS system, a nix-darwin system and
-          # Home Manager on Linux and macOS (not built): each drv path is its
-          # check's only content. The macOS ones are evaluated here, so CI
-          # checks them on every change without a macOS runner.
-          nixos-modules =
-            evaluated pkgs "nixos-modules"
-              (nixosModulesTest system).config.system.build.toplevel;
-          darwin-modules = evaluated pkgs "darwin-modules" darwinModulesTest.config.system.build.toplevel;
-          home-modules = evaluated pkgs "home-modules" (homeModulesTest system).activationPackage;
-          darwin-home-modules =
-            evaluated pkgs "darwin-home-modules"
-              (homeModulesTest "aarch64-darwin").activationPackage;
-        }
       );
 
       # nixfmt over the whole tree: plain `nix fmt` needs no path.
