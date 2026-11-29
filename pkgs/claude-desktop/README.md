@@ -64,6 +64,8 @@ reads it only from managed preferences (`/Library/Managed Preferences`),
 which macOS fills from a configuration profile, not from `defaults write`.
 macOS requires the user to approve a profile, so no module can install it;
 the package ships one, `share/claude-desktop/disable-auto-updates.mobileconfig`.
+The profile keeps its original payload identifiers after the repository rename
+so existing installations retain the same profile identity.
 nix-darwin's system profile and its per-user profiles (Home Manager with
 `useUserPackages`) link only the paths in `environment.pathsToLink`, so a
 nix-darwin configuration adds the folder there first:
