@@ -34,7 +34,8 @@ inputs = {
   xr3t = {
     url = "github:xr3t/flakes";
     inputs.nixpkgs.follows = "nixpkgs";
-    # Used only by the flake's own checks; follow them to keep one copy:
+    # Used only by the flake's checks (and determinate by the nixos-shell
+    # guest); follow them to keep one copy in the lock file:
     # inputs.nix-darwin.follows = "nix-darwin";
     # inputs.home-manager.follows = "home-manager";
     # inputs.determinate.follows = "determinate";
