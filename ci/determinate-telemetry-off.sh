@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Turns Determinate Nix's telemetry off on a CI runner, after
-# DeterminateSystems/determinate-nix-action installed it: the daemon gets
+# DeterminateSystems/determinate-nix-action installed it (run by
+# .github/actions/nix): the daemon gets
 # DETSYS_IDS_TELEMETRY=disabled, Determinate's documented opt-out of all its
 # telemetry, and NIX_SENTRY_ENDPOINT="", which turns crash reports off;
 # /etc/determinate/config.json gets telemetry.sentry.endpoint null. The
-# workflows set the same two variables for the nix commands their steps run.
+# action sets the same two variables for the job's later steps.
 # Then checks that the running daemon has them.
 # Daemon names: nix-installer's configure_determinate_nixd_init_service.
 set -euo pipefail

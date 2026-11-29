@@ -388,6 +388,7 @@
                   root = ./.;
                   fileset = lib.fileset.unions [
                     ./.github/workflows
+                    ./.github/actions
                     (lib.fileset.fileFilter (file: file.hasExt "sh") ./ci)
                     (lib.fileset.fileFilter (file: file.hasExt "sh") ./scripts)
                     (lib.fileset.fileFilter (file: file.hasExt "sh") ./pkgs)

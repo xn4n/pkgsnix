@@ -23,13 +23,6 @@ concurrency:
 permissions:
   contents: read
 
-# Determinate Nix's telemetry and crash reports off for the nix commands
-# the steps run; ci/determinate-telemetry-off.sh does the same for the
-# daemon.
-env:
-  DETSYS_IDS_TELEMETRY: disabled
-  NIX_SENTRY_ENDPOINT: ""
-
 jobs:
   # Evaluation and cache lookups only, for both Linux systems. Without a
   # Cachix token (a fork) there is nothing to push, so nothing to build.
@@ -47,12 +40,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
-        with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
+      - uses: ./.github/actions/nix
       - name: List the cached packages ret.cachix.org lacks
         id: plan
         if: env.HAS_CACHIX == 'true'
@@ -80,17 +68,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
-      # Pull from ret.cachix.org, which is public: no token needed.
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: ret
-          skipPush: true
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: true
       - name: Build the missing packages
         env:
           SYSTEM: ${{ matrix.system }}
@@ -123,16 +104,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: ret
-          skipPush: true
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: true
       # The guest's Determinate Nix comes from Determinate's public binary
       # cache, so it isn't compiled here; the guest's closure, that Nix
       # included, is then pushed to ret.cachix.org. Given on the command line
@@ -165,16 +140,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: ret
-          skipPush: true
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: true
       - name: Build the macOS launcher using the cached guest
         id: launcher
         run: |
@@ -195,16 +164,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: ret
-          skipPush: true
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: true
       - name: Boot the cached guest with no builders
         env:
           # Hosted macOS runners can return HV_UNSUPPORTED from nested HVF.

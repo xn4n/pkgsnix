@@ -1,0 +1,32 @@
+name: Set up Nix
+description: >-
+  Installs Determinate Nix with its installer diagnostics off and its
+  telemetry off, for the daemon (ci/determinate-telemetry-off.sh) and for the
+  steps of the job after this one; with `cachix`, also pulls from
+  ret.cachix.org. Run after the checkout: the script comes from it.
+
+inputs:
+  cachix:
+    description: Pull from ret.cachix.org, which is public (no token, no push).
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # Determinate Nix's telemetry and crash reports off for every later step
+    # of the job, the installer's included.
+    - name: Turn Determinate Nix's telemetry off for the job's steps
+      shell: bash
+      run: printf '%s\n' DETSYS_IDS_TELEMETRY=disabled NIX_SENTRY_ENDPOINT= >>"$GITHUB_ENV"
+    - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      with:
+        # Installer diagnostics stay off.
+        diagnostic-endpoint: ""
+    - name: Turn Determinate Nix's telemetry off for the daemon
+      shell: bash
+      run: '"$GITHUB_WORKSPACE/ci/determinate-telemetry-off.sh"'
+    - if: inputs.cachix == 'true'
+      uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+      with:
+        name: ret
+        skipPush: true
