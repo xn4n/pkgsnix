@@ -6,12 +6,11 @@ team: the unified `llama` binary (`llama serve`, `llama cli`, `llama download`,
 (`llama-server`, `llama-cli`, ...). Linux only (`x86_64-linux`,
 `aarch64-linux`); on macOS and Windows llama.app is a desktop app.
 
-```nix
-inputs.xr3t.url = "github:xr3t/flakes";
-environment.systemPackages = [ inputs.xr3t.packages.${system}.llama ];
-```
+## Usage
 
-The overlay also provides `pkgs.xr3t.llama`.
+```nix
+environment.systemPackages = [ pkgs.xr3t.llama ];
+```
 
 ```sh
 llama serve    # OpenAI-compatible API and chat UI on http://localhost:9931

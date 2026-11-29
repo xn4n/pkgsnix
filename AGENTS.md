@@ -8,8 +8,11 @@ behavior. Remote: `xr3t/flakes`.
 
 Prefer a package's own README (`pkgs/<name>/README.md`) to the repository's
 `README.md`. Write what concerns a package there, and give the package a
-README if it has none: what it installs, its options, what it turns off,
-gotchas and what to recheck on a bump. What concerns several packages goes
+README if it has none, in this order: a title and what the package
+installs (systems, unfree); `## Usage`, opening with a snippet that uses
+`pkgs.xr3t.<name>` (the overlay), then its module's options; any sections of
+its own; `## Updates and telemetry`, what it turns off and how to turn it
+back on; `## Maintenance`, what to recheck on a bump. What concerns several packages goes
 in each of their READMEs. `pkgs/README.md` holds only the package table, a
 row per package; files and workflows go in `LAYOUT.md`.
 

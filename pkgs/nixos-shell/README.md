@@ -7,6 +7,8 @@ runs [Determinate Nix](https://docs.determinate.systems) (Determinate's NixOS
 module, with Determinate Nixd as its daemon) with flakes enabled, includes
 `jq` and `ripgrep` and uses QEMU user networking for outbound access.
 
+## Usage
+
 Configure the public `ret` Cachix cache, then run a revision whose Cache workflow
 has built, published and booted the VM:
 

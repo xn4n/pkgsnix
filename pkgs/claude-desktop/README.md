@@ -1,9 +1,5 @@
 # claude-desktop
 
-On macOS, `claude-desktop` runs the app's copy in Home Manager's, then
-nix-darwin's app folder when its executable, `Info.plist` and code-signature
-seal match the package's, and falls back to the store bundle.
-
 Claude Desktop for macOS (Claude, Claude Code and Cowork in one app), from
 upstream's signed, notarized universal zip. `$out/Applications/Claude.app`
 is the bundle unchanged, with a `bin/claude-desktop` launcher. Nothing is
@@ -13,11 +9,17 @@ configuration.
 Systems: `aarch64-darwin`, macOS 13 or later. Upstream also ships Linux
 `.deb` builds (beta); this flake doesn't package them yet.
 
+On macOS, `claude-desktop` runs the app's copy in Home Manager's, then
+nix-darwin's app folder when its executable, `Info.plist` and code-signature
+seal match the package's, and falls back to the store bundle.
+
+## Usage
+
 ```nix
 # nix-darwin
-environment.systemPackages = [ inputs.xr3t.packages.aarch64-darwin.claude-desktop ];
+environment.systemPackages = [ pkgs.xr3t.claude-desktop ];
 # or Home Manager
-home.packages = [ inputs.xr3t.packages.aarch64-darwin.claude-desktop ];
+home.packages = [ pkgs.xr3t.claude-desktop ];
 ```
 
 ## Integrity
@@ -92,7 +94,7 @@ and the like) apply only to its third-party-inference mode; for a Claude.ai
 account no client-side switch was found, so this package doesn't claim to
 turn telemetry off. The account's privacy settings on claude.ai still apply.
 
-## Rechecking on a bump
+## Maintenance
 
 The feed's layout and URL pattern, the bundle identifier and minimum macOS
 version, the signing team, the `disableAutoUpdates` key and where the app

@@ -21,7 +21,7 @@ the partition. The installer holds four components:
 - shortcuts to the Docs, Sheets and Slides web apps (scripts that open them
   in a browser): left out.
 
-## nix-darwin module
+## Usage
 
 ```nix
 {

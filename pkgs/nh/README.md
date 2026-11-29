@@ -4,12 +4,11 @@ Packages the official NH release binaries, pinned by version and SHA-256 hash.
 No Rust compilation is performed. Supported systems: `aarch64-darwin`,
 `aarch64-linux`, and `x86_64-linux`.
 
-```nix
-inputs.xr3t.url = "github:xr3t/flakes";
-environment.systemPackages = [ inputs.xr3t.packages.${system}.nh ];
-```
+## Usage
 
-The overlay also provides `pkgs.xr3t.nh`.
+```nix
+environment.systemPackages = [ pkgs.xr3t.nh ];
+```
 
 The wrapper adds `nix-output-monitor` to PATH, matching the nixpkgs NH wrapper.
 Nix and platform tools such as `darwin-rebuild` must be available in the caller's

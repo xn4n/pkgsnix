@@ -1,17 +1,19 @@
 # whatsapp
 
-On macOS, `whatsapp` runs the app's copy in Home Manager's, then nix-darwin's
-app folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
 The official native WhatsApp for macOS, downloaded as a ZIP from
 `web.whatsapp.com`. The signed `WhatsApp.app` is installed unchanged under
 `$out/Applications`, with a `bin/whatsapp` launcher. No compilation.
 Supports `aarch64-darwin`, macOS 12.1 or later. Unfree: overlay users must
 allow `whatsapp` in their nixpkgs configuration.
 
+On macOS, `whatsapp` runs the app's copy in Home Manager's, then nix-darwin's
+app folder when its executable, `Info.plist` and code-signature seal match the
+package's, and falls back to the store bundle.
+
+## Usage
+
 ```nix
-home.packages = [ inputs.xr3t.packages.aarch64-darwin.whatsapp ];
+home.packages = [ pkgs.xr3t.whatsapp ];
 ```
 
 ## Updates and privacy

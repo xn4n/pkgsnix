@@ -15,7 +15,7 @@ is a universal (Apple Silicon and Intel) bundle, installed untouched;
 nothing is compiled. Microsoft ships no native Linux build, so Linux is
 unsupported. macOS 15 or later, as the installers require.
 
-## nix-darwin module
+## Usage
 
 ```nix
 {
@@ -156,7 +156,7 @@ MAU is left out. Left out of the app component's scripts: quitting a running
 app, registering with MAU (not installed), the V2 reconciliation (needs receipts) and `gktool scan` (an
 optimization; Gatekeeper scans the app at its first launch instead).
 
-## Packages and updates
+## Maintenance
 
 Each app's `update.sh` (`update-lib.sh` here) follows
 Microsoft's download link (`go.microsoft.com/fwlink/?linkid=525134` for

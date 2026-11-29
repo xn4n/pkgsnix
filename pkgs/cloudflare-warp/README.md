@@ -124,7 +124,7 @@ out; `taskbar.enable` then defaults to `false`:
 {
   services.cloudflare-warp = {
     enable = true;
-    package = inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.cloudflare-warp.override {
+    package = pkgs.xr3t.cloudflare-warp.override {
       headless = true;
     };
   };

@@ -23,7 +23,7 @@ Systems: `aarch64-darwin` (macOS 13 or later), `x86_64-linux`,
 ## Usage
 
 ```nix
-home.packages = [ inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.helium ];
+home.packages = [ pkgs.xr3t.helium ];
 ```
 
 Or with the Home Manager module, which also keeps its update check off:
@@ -68,7 +68,7 @@ keeps it valid across updates. Don't run Helium with `--no-sandbox` instead.
 For GPU acceleration on a distribution other than NixOS, see the Ubuntu
 section of the [flake README](../../README.md#ubuntu-and-other-linux-distributions).
 
-## Updates
+## Updates and telemetry
 
 On macOS, Helium updates itself with Sparkle, from updates.helium.computer.
 Sparkle can't replace the bundle in the read-only Nix store or nix-darwin's

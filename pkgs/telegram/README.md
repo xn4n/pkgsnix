@@ -1,16 +1,18 @@
 # telegram
 
-On macOS, `telegram` runs the app's copy in Home Manager's, then nix-darwin's
-app folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
 Telegram's official **native macOS client**, not the cross-platform Telegram
 Desktop app. The ZIP from `osx.telegram.org` is installed as the untouched
 signed `$out/Applications/Telegram.app`, with a `bin/telegram` launcher.
 Supports `aarch64-darwin` (Apple Silicon, macOS 11 or later). No compilation.
 
+On macOS, `telegram` runs the app's copy in Home Manager's, then nix-darwin's
+app folder when its executable, `Info.plist` and code-signature seal match the
+package's, and falls back to the store bundle.
+
+## Usage
+
 ```nix
-home.packages = [ inputs.xr3t.packages.aarch64-darwin.telegram ];
+home.packages = [ pkgs.xr3t.telegram ];
 ```
 
 ## Updates and privacy

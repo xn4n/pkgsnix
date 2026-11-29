@@ -91,7 +91,7 @@ After an earlier `sudo ray up`, remove the service it installed before
 switching (on macOS, `sudo rm /Library/LaunchDaemons/com.rayfish.vpn.plist`),
 since `ray uninstall` is blocked.
 
-## Updates
+## Updates and telemetry
 
 `update.sh` checks the latest upstream release and rewrites `hashes.json`. The
 repo's daily workflow runs it, builds the Linux package, runs

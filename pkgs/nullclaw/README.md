@@ -19,11 +19,9 @@ without patching.
   inputs.xr3t.url = "github:xr3t/flakes";
   inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
 
-  environment.systemPackages = [ inputs.xr3t.packages.${system}.nullclaw ];
+  environment.systemPackages = [ pkgs.xr3t.nullclaw ];
 }
 ```
-
-Through the overlay: `pkgs.xr3t.nullclaw`.
 
 Or run it without installing:
 
@@ -144,7 +142,7 @@ cannot change files outside `stateDir`. Give it more with
 no sandbox; leave it off if the agent has to administer the machine (with
 `sudo`).
 
-## Updating
+## Updates and telemetry
 
 - `nullclaw update` detects the Nix store path and only prints instructions
   (for nixpkgs, not this flake). Upgrade with `nix flake update xr3t`.
@@ -152,8 +150,6 @@ no sandbox; leave it off if the agent has to administer the machine (with
   the current `/nix/store` path, which keeps running the old version after an
   upgrade and breaks once that path is garbage-collected. Use
   `homeManagerModules.nullclaw` instead, which installs the same service.
-
-## Updates
 
 `update.sh` bumps to the latest upstream release, run by the repo's update
 workflow. NullClaw runs as an agent with the user's access, so the workflow opens a

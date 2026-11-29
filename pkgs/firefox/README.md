@@ -28,7 +28,7 @@ follows Mozilla's releases directly, on the day they ship.
 ## Usage
 
 ```nix
-home.packages = [ inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.firefox ];
+home.packages = [ pkgs.xr3t.firefox ];
 ```
 
 The Linux package is a `wrapFirefox` wrapper, so NixOS' and Home Manager's
@@ -39,7 +39,7 @@ and native messaging hosts through its `override`:
 # NixOS
 programs.firefox = {
   enable = true;
-  package = inputs.xr3t.packages.x86_64-linux.firefox;
+  package = pkgs.xr3t.firefox;
 };
 ```
 

@@ -15,11 +15,13 @@ or CPU emulation.
   loaders and library paths are adjusted for Nix. The launcher and desktop
   entry use `bin/zed`; Vulkan and window-system libraries come from nixpkgs.
 
+## Usage
+
 ```nix
-home.packages = [ inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.zed ];
+home.packages = [ pkgs.xr3t.zed ];
 ```
 
-## Settings, updates and telemetry
+## Updates and telemetry
 
 The Home Manager module extends Home Manager's existing `programs.zed-editor`
 options. It selects this flake's package and defaults automatic update
@@ -58,7 +60,7 @@ through update PRs and CI, then are selected with `nix flake update xr3t`
 and a configuration rebuild. Updates never replace the app's signed files
 in place.
 
-## Checks and maintenance
+## Maintenance
 
 CI runs the CLI version check on every system. macOS additionally checks
 the bundle version, executable, native ARM64 Mach-O slice and the app's code

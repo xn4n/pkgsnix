@@ -7,7 +7,7 @@ binaries, patched to find their libraries in the store. `update.sh` follows
 upstream's releases and checks each download against the release's
 `SHA256SUMS`.
 
-## With Hermes
+## Usage
 
 The hermes-agent modules (NixOS and Home Manager) can point Hermes at this
 package instead of the copy `hermes computer-use install` downloads:
@@ -34,7 +34,7 @@ cua-driver manifest | jq '.binary_version, [.subcommands[] | {name, args: [.args
 against `_CUA_DRIVER_RUNTIME_CONTRACT_ARGS` in Hermes'
 `tools/computer_use/cua_backend_driver.py`.
 
-## Telemetry and updates
+## Updates and telemetry
 
 `bin/cua-driver` is a wrapper around upstream's binary:
 

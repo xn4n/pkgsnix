@@ -7,6 +7,8 @@ install/lifecycle scripts: Nix extracts both archives, pins npm/npx JavaScript
 shebangs to this runtime, and patches Linux dynamic-library paths.
 The signed macOS Node executable is not modified or re-signed.
 
+## Usage
+
 ```sh
 nix run github:xr3t/flakes#nodejs-24-lts -- --version
 nix build github:xr3t/flakes#nodejs-24-lts
@@ -16,7 +18,7 @@ Supports Apple Silicon macOS, Linux ARM64 and Linux x86_64 (glibc, not musl).
 Pi in this flake uses this runtime. Installing Pi does not replace a separately
 installed global Node, nor does it change the user's project Node selection.
 
-## Updates
+## Updates and telemetry
 
 ```sh
 pkgs/nodejs-24-lts/update.sh

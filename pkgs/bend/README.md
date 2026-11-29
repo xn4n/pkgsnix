@@ -14,14 +14,11 @@ that returns `IO` builds it with clang and runs it. `bend file.bend -o file`
 keeps the native binary. Packages from the hub, logins and the update check's
 state stay in `~/.bend`, as upstream does.
 
-## Off by default
+## Usage
 
-- **Update check:** once a day `bend` asks bend-lang.com for the latest
-  version (sending its version, OS and CPU type). The wrapper sets upstream's
-  `BEND_NO_TELEMETRY=1` when it is unset; set `BEND_NO_TELEMETRY=` (empty) to
-  turn the check back on.
-- **`bend update`** is refused: it would install a second copy into `~/.bend`.
-  Update the flake input instead.
+```nix
+home.packages = [ pkgs.xr3t.bend ];
+```
 
 ## Compiler
 
@@ -41,7 +38,16 @@ Not provided:
 
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
-## Updates
+## Updates and telemetry
+
+- **Update check:** once a day `bend` asks bend-lang.com for the latest
+  version (sending its version, OS and CPU type). The wrapper sets upstream's
+  `BEND_NO_TELEMETRY=1` when it is unset; set `BEND_NO_TELEMETRY=` (empty) to
+  turn the check back on.
+- **`bend update`** is refused: it would install a second copy into `~/.bend`.
+  Update the flake input instead.
+
+## Maintenance
 
 `update.sh` reads the version and each archive's sha256 from
 `bend-lang.com/install.sh` and checks every download against them, and

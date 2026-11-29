@@ -12,3 +12,9 @@ upstream and left untouched (`dontFixup`). Home Manager and nix-darwin link
 
 User config (`init.lua`, extra plugins, colours) still goes in
 `~/.config/lite-xl/`. `update.sh` bumps to the latest upstream release.
+
+## Usage
+
+```nix
+home.packages = [ pkgs.xr3t.lite-xl ];
+```
