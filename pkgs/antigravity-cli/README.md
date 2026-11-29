@@ -5,9 +5,21 @@ and AArch64 Linux. The package is unfree.
 
 ## Usage
 
+For a per-user installation with Home Manager and the pkgsnix overlay:
+
+```nix
+home.packages = [ pkgs.xr3t.antigravity-cli ];
+```
+
+For a system-wide installation on NixOS or nix-darwin:
+
 ```nix
 environment.systemPackages = [ pkgs.xr3t.antigravity-cli ];
 ```
+
+Allow `antigravity-cli` in the `allowUnfreePredicate` of the nixpkgs
+instance that provides `pkgs`. With `home-manager.useGlobalPkgs = true`,
+set `nixpkgs.config.allowUnfreePredicate` in the system configuration.
 
 Run `agy` to start the interactive CLI.
 
