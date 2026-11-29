@@ -13,8 +13,8 @@ the installed Pi launcher and npm use `nodejs-24-lts`.
 ## Usage
 
 ```sh
-nix run github:xr3t/flakes#pi -- --version
-nix build github:xr3t/flakes#pi
+nix run github:xr3t/pkgsnix#pi -- --version
+nix build github:xr3t/pkgsnix#pi
 ```
 
 Home Manager or nix-darwin, with `xr3t` passed as an input:

@@ -34,7 +34,7 @@ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "cl
 
 ```nix
 {
-  inputs.xr3t.url = "github:xr3t/flakes";
+  inputs.xr3t.url = "github:xr3t/pkgsnix";
   inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
 
   # nix-darwin

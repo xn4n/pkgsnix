@@ -25,7 +25,7 @@ to be set by hand. Set `TS_NO_LOGS_NO_SUPPORT` for the daemon to stop its log up
 
 ```nix
 {
-  inputs.xr3t.url = "github:xr3t/flakes";
+  inputs.xr3t.url = "github:xr3t/pkgsnix";
   inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
 
   # NixOS: nixpkgs' module runs the package's own unit.

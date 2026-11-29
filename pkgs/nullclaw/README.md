@@ -16,7 +16,7 @@ without patching.
 
 ```nix
 {
-  inputs.xr3t.url = "github:xr3t/flakes";
+  inputs.xr3t.url = "github:xr3t/pkgsnix";
   inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
 
   environment.systemPackages = [ pkgs.xr3t.nullclaw ];
@@ -26,7 +26,7 @@ without patching.
 Or run it without installing:
 
 ```sh
-nix run github:xr3t/flakes#nullclaw -- --version
+nix run github:xr3t/pkgsnix#nullclaw -- --version
 ```
 
 Configuration lives in `~/.nullclaw`, as upstream documents; start with

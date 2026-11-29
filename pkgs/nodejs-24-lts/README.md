@@ -10,8 +10,8 @@ The signed macOS Node executable is not modified or re-signed.
 ## Usage
 
 ```sh
-nix run github:xr3t/flakes#nodejs-24-lts -- --version
-nix build github:xr3t/flakes#nodejs-24-lts
+nix run github:xr3t/pkgsnix#nodejs-24-lts -- --version
+nix build github:xr3t/pkgsnix#nodejs-24-lts
 ```
 
 Supports Apple Silicon macOS, Linux ARM64 and Linux x86_64 (glibc, not musl).
