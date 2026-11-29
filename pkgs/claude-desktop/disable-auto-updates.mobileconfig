@@ -13,7 +13,7 @@
       <key>PayloadType</key>
       <string>com.anthropic.claudefordesktop</string>
       <key>PayloadIdentifier</key>
-      <string>io.github.xr3t.flakes.claude-desktop.updates.settings</string>
+      <string>io.github.xr3t.pkgsnix.claude-desktop.updates.settings</string>
       <key>PayloadUUID</key>
       <string>064C934D-2603-4B3B-8EDB-0132F9009134</string>
       <key>PayloadVersion</key>
@@ -27,7 +27,7 @@
   <key>PayloadType</key>
   <string>Configuration</string>
   <key>PayloadIdentifier</key>
-  <string>io.github.xr3t.flakes.claude-desktop.updates</string>
+  <string>io.github.xr3t.pkgsnix.claude-desktop.updates</string>
   <key>PayloadUUID</key>
   <string>B1784DFF-5265-43C2-B381-0E3FCDA925B6</string>
   <key>PayloadVersion</key>
