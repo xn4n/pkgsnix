@@ -143,14 +143,6 @@ Differences from NixOS:
   [helium](pkgs/helium/README.md#ubuntu) and [claude-code](pkgs/claude-code)
   for the AppArmor profile each needs.
 
-## Outputs
-
-- `packages.<system>.<name>`: only the packages that run on `<system>`
-- `overlays.default`: adds `pkgs.xr3t.<name>`
-- `darwinModules`, `nixosModules`, `homeManagerModules`: see [Modules](#modules)
-- `checks`, `formatter`, `devShells`: the flake's own tests and tools
-  ([LAYOUT.md](LAYOUT.md))
-
 ## Updates
 
 Packages follow their upstream releases automatically, and the pinned nixpkgs
