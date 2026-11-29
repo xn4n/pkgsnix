@@ -1,49 +1,57 @@
 # Packages
 
-Every package in this flake, what it brings and the systems it runs on. Each
-name links to the package's own README, with its options, what it turns off
-(self-update, telemetry) and how to turn that back on. For installing them,
-see [the top-level README](../README.md).
+Every package in this flake. Each name links to the package's own README:
+how to install it, its options, and what it turns off (self-update,
+telemetry) and how to turn that back on. For installing packages in
+general, see [the top-level README](../README.md#quick-start).
 
-| Package | Description |
-|---|---|
-| [1mcp](1mcp) | Unified MCP runtime that aggregates MCP servers behind one endpoint, with a NixOS service module |
-| [anoa](anoa) | Anoa headless browser (CDP, a command per action for agents) from upstream's prebuilt releases: its signed, notarized `anoa.app` on macOS (the seal checked), its Linux bundle run unpatched in an FHS environment; Apple Silicon macOS and Linux, no compilation |
-| [bend](bend) | Bend parallel functional language (runs `.bend` files directly or builds native binaries) from upstream's prebuilt release, with clang on Linux; update check off, no self-update; Apple Silicon macOS and Linux, no compilation |
-| [claude-code](claude-code) | Claude Code from upstream's native release (`latest` channel, unfree), checked against its GPG-signed manifest; self-update and error reports off, usage metrics on so flag-gated features such as Remote Control work; Apple Silicon macOS and Linux, no compilation |
-| [claude-desktop](claude-desktop) | Claude Desktop for macOS from upstream's signed app bundle (unfree), its whole code-signature seal checked, with a configuration profile that turns its self-update off; Apple Silicon, no compilation |
-| [cloudflare-warp](cloudflare-warp) | Cloudflare WARP client (`warp-cli`, the `warp-svc` daemon and tray app, or the macOS app) from upstream's deb and installer (unfree), with a nix-darwin/NixOS service module that keeps its update check off and offers an opt-in Rayfish overlay exclusion; Apple Silicon macOS and Linux, no compilation |
-| [codex](codex) | OpenAI Codex CLI from upstream's prebuilt npm release; Apple Silicon macOS and Linux, no compilation |
-| [cua-driver](cua-driver) | Desktop control driver for Hermes' computer_use; telemetry and update check off by default; Linux only, no compilation |
-| [firefox](firefox) | Mozilla Firefox's latest release from Mozilla's builds (unfree terms): the signed macOS app, and on Linux the release tarball run through nixpkgs' `wrapFirefox`, its update check and telemetry off by default; a Home Manager module extends `programs.firefox`; Apple Silicon macOS and Linux, no compilation |
-| [ghostty](ghostty) | Ghostty terminal's latest release from upstream's Ghostty.dmg; macOS only, no compilation |
-| [ghostty-tip](ghostty) | Ghostty's rolling tip build from main, bumped daily |
-| [google-chrome](google-chrome) | Google Chrome's latest Stable release from Google's signed dmg (unfree); macOS only, no compilation |
-| [google-drive](google-drive) | Google Drive for desktop from Google's signed installer (unfree), its signature and the app's seal checked, with a nix-darwin module that installs it into `/Applications` as the installer does, without Google's updater, and turns error reports off; Apple Silicon macOS only, no compilation |
-| [helium](helium) | Helium browser (Chromium-based, private by default) from upstream's signed, notarized dmg on macOS and its binary tarball on Linux, with a Home Manager module that keeps its update check off; Apple Silicon macOS and Linux, no compilation |
-| [herdr](herdr) | Herdr desktop app, herdr-core (`hc`) and the `herdr` CLI from upstream's prebuilt releases, with a nix-darwin/NixOS module that routes its updates through Nix; Apple Silicon macOS and Linux, no compilation |
-| [hermes-agent](hermes-agent) | Hermes Agent pinned to upstream's latest stable release tag (`minimal` + telegram, mcp), with upstream's NixOS and Home Manager modules; x86_64 Linux only |
-| [kiri](kiri) | Kiri container runtime (a Docker Desktop alternative with its own `docker`, Compose and buildx) from upstream's signed app bundle, its whole code-signature seal checked, with a Home Manager module that turns its update check off; Apple Silicon, no compilation |
-| [lite-xl](lite-xl) | Lite XL editor from upstream's addons release (language plugins, colour schemes) as Lite XL.app, Apple Silicon only |
-| [littlesnitch](littlesnitch) | Little Snitch for Linux network monitor (unfree freeware binary), with a NixOS service module |
-| [llama](llama) | Llama (llama.app) command line from the llama.cpp team: local models with an OpenAI-compatible API and chat UI; built from source with Vulkan, self-update off; Linux only |
-| [microsoft-excel](microsoft-excel) | Microsoft Excel from Microsoft's signed installer (unfree), its signature checked; installed with its licensing helper by the [microsoft-office](microsoft-office) nix-darwin module; macOS only, no compilation |
-| [microsoft-office](microsoft-office) | Microsoft Word, Excel and PowerPoint together, with a nix-darwin module that installs any selection of them and the licensing helper they share, keeps Microsoft AutoUpdate out and turns diagnostic data and update checks off; macOS only, no compilation |
-| [microsoft-powerpoint](microsoft-powerpoint) | Microsoft PowerPoint from Microsoft's signed installer (unfree), its signature checked; installed with its licensing helper by the [microsoft-office](microsoft-office) nix-darwin module; macOS only, no compilation |
-| [microsoft-word](microsoft-word) | Microsoft Word from Microsoft's signed installer (unfree), its signature checked; installed with its licensing helper by the [microsoft-office](microsoft-office) nix-darwin module; macOS only, no compilation |
-| [muxin](muxin) | One desktop app for many machines and their AI agents (sessions, desktops, logs, files) over ssh, with its CLI and MCP server, from upstream's prebuilt release; Apple Silicon macOS and Linux, no compilation |
-| [nh](nh) | Nix CLI helper from prebuilt upstream binaries, without Rust compilation |
-| [nixos-shell](nixos-shell) | Headless ARM NixOS guest with a QEMU terminal console, prebuilt in CI for Apple Silicon macOS |
-| [nodejs-24-lts](nodejs-24-lts) | Official prebuilt Node.js 24 LTS with independently pinned npm latest; no source compilation |
-| [nullclaw](nullclaw) | Small, fully autonomous AI assistant in one static Zig binary, with a Home Manager module that runs it as upstream's user service |
-| [nullclaw-chat-ui](nullclaw-chat-ui) | NullClaw's web chat UI as static files, to serve from any web server |
-| [opencode](opencode) | OpenCode 2 AI coding agent from upstream's prebuilt npm release, kept on Nix (no self-update); Apple Silicon macOS and Linux, no compilation |
-| [pi](pi) | Pi coding agent from published npm packages with Node.js 24 LTS; local assembly, no Pi source compilation |
-| [rayfish](rayfish) | P2P mesh VPN (iroh), with a nix-darwin/NixOS service module |
-| [rex](rex) | Rex, Superlogical's multiplexer for all work: the `rex` CLI and server from upstream's release archive (unfree, preview channel while there is no stable release), checked against its release API's sha256; no update check or telemetry upstream; Apple Silicon macOS only, no compilation |
-| [santa](santa) | Santa, North Pole Security's binary and file access authorization system, from upstream's signed installer package, the app's seal checked, with a nix-darwin module that installs it into `/Applications` as the installer does; no update check or telemetry upstream; Apple Silicon macOS only, no compilation |
-| [tailscale](tailscale) | Tailscale CLI and node agent (`tailscale`, `tailscaled`, no GUI) from upstream's static build, for NixOS' `services.tailscale`; log upload off by default, no self-update; Linux only, no compilation |
-| [telegram](telegram) | Native Telegram for macOS from its official app bundle (not Telegram Desktop); Apple Silicon, no compilation |
-| [utm](utm) | UTM virtual machine host for macOS from the upstream release dmg, no compilation |
-| [whatsapp](whatsapp) | Native WhatsApp for macOS from its official app bundle (unfree), with a Home Manager module that keeps Home Manager's copy read-only; its built-in updater checks on every launch whatever its settings say (see its README); Apple Silicon, no compilation |
-| [zed](zed) | Zed editor from official native releases; Apple Silicon macOS and Linux x86_64/ARM64, with a Home Manager module for update and telemetry defaults; no compilation |
+- **Systems:** macOS means Apple Silicon (`aarch64-darwin`); Linux means
+  both `x86_64-linux` and `aarch64-linux`.
+- **Modules:** the module kinds the package ships, as
+  `darwinModules.<name>`, `nixosModules.<name>` or
+  `homeManagerModules.<name>`.
+- **Unfree:** the flake's own `packages` allow it; with the overlay, the
+  configuration's nixpkgs has to allow it (`nixpkgs.config.allowUnfreePredicate`).
+
+| Package | What it is | Systems | Modules | Unfree |
+|---|---|---|---|---|
+| [1mcp](1mcp) | Runtime that serves many MCP servers behind one endpoint | macOS, Linux | NixOS | |
+| [anoa](anoa) | Headless browser for agents (CDP, a command per action) | macOS, Linux | | |
+| [bend](bend) | Bend, a parallel functional language | macOS, Linux | | |
+| [claude-code](claude-code) | Claude Code CLI | macOS, Linux | | yes |
+| [claude-desktop](claude-desktop) | Claude Desktop app | macOS | | yes |
+| [cloudflare-warp](cloudflare-warp) | Cloudflare WARP client, daemon and app | macOS, Linux | nix-darwin, NixOS | yes |
+| [codex](codex) | OpenAI Codex CLI | macOS, Linux | Home Manager | |
+| [cua-driver](cua-driver) | Desktop control driver for Hermes' computer use | Linux | | |
+| [firefox](firefox) | Mozilla Firefox, latest release | macOS, Linux | Home Manager | yes |
+| [ghostty](ghostty) | Ghostty terminal, latest release | macOS | | |
+| [ghostty-tip](ghostty) | Ghostty's tip build from main, bumped daily | macOS | | |
+| [google-chrome](google-chrome) | Google Chrome, Stable channel | macOS | | yes |
+| [google-drive](google-drive) | Google Drive for desktop | macOS | nix-darwin | yes |
+| [helium](helium) | Helium browser (Chromium-based, private by default) | macOS, Linux | Home Manager | |
+| [herdr](herdr) | Herdr desktop app, herdr-core (`hc`) and the `herdr` CLI | macOS, Linux | nix-darwin, NixOS | |
+| [hermes-agent](hermes-agent) | Hermes Agent, with upstream's modules | x86_64 Linux | NixOS, Home Manager | |
+| [kiri](kiri) | Kiri container runtime, a Docker Desktop alternative | macOS | Home Manager | |
+| [lite-xl](lite-xl) | Lite XL editor, with language plugins and colour schemes | macOS | | |
+| [littlesnitch](littlesnitch) | Little Snitch for Linux network monitor | Linux | NixOS | yes |
+| [llama](llama) | Local models with an OpenAI-compatible API and chat UI (built with Vulkan) | Linux | | |
+| [microsoft-excel](microsoft-excel) | Microsoft Excel; install it with `microsoft-office` | macOS | | yes |
+| [microsoft-office](microsoft-office) | Word, Excel and PowerPoint, with their licensing helper | macOS | nix-darwin | yes |
+| [microsoft-powerpoint](microsoft-powerpoint) | Microsoft PowerPoint; install it with `microsoft-office` | macOS | | yes |
+| [microsoft-word](microsoft-word) | Microsoft Word; install it with `microsoft-office` | macOS | | yes |
+| [muxin](muxin) | One app for many machines and their AI agents, over ssh | macOS, Linux | Home Manager | |
+| [nh](nh) | Nix CLI helper | macOS, Linux | | |
+| [nixos-shell](nixos-shell) | Headless ARM NixOS guest in a terminal | macOS | | |
+| [nodejs-24-lts](nodejs-24-lts) | Node.js 24 LTS with the latest npm | macOS, Linux | | |
+| [nullclaw](nullclaw) | Small autonomous AI assistant in one static binary | macOS, Linux | nix-darwin, NixOS, Home Manager | |
+| [nullclaw-chat-ui](nullclaw-chat-ui) | NullClaw's web chat UI, as static files | macOS, Linux | | |
+| [opencode](opencode) | OpenCode AI coding agent | macOS, Linux | | |
+| [pi](pi) | Pi coding agent | macOS, Linux | | |
+| [rayfish](rayfish) | Peer-to-peer mesh VPN (iroh) | macOS, Linux | nix-darwin, NixOS | |
+| [rex](rex) | Rex multiplexer CLI and server (preview channel) | macOS | | yes |
+| [santa](santa) | Santa binary and file access authorization | macOS | nix-darwin | |
+| [tailscale](tailscale) | Tailscale CLI and node agent, for nixpkgs' `services.tailscale` | Linux | | |
+| [telegram](telegram) | Native Telegram for macOS (not Telegram Desktop) | macOS | | |
+| [utm](utm) | UTM virtual machine host | macOS | | |
+| [whatsapp](whatsapp) | Native WhatsApp for macOS | macOS | Home Manager | yes |
+| [zed](zed) | Zed editor | macOS, Linux | Home Manager | |

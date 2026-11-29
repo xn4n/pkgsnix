@@ -1,3 +1,9 @@
+# Checks pull requests at their head, and a branch on Run workflow: each
+# system's runner builds the checks that differ from the newest successful
+# ancestor run (ci/check-plan.sh), and the merge job lands an update/<name>
+# branch that update.yml dispatched once every system passed. Read-only
+# token, kept out of the checkout; pushes nothing to Cachix.
+
 name: Check
 
 on:
@@ -15,13 +21,6 @@ concurrency:
 
 permissions:
   contents: read
-
-# Determinate Nix's telemetry and crash reports off for the nix commands
-# the steps run; ci/determinate-telemetry-off.sh does the same for the
-# daemon.
-env:
-  DETSYS_IDS_TELEMETRY: disabled
-  NIX_SENTRY_ENDPOINT: ""
 
 jobs:
   # Which checks each system builds, worked out on Linux: those whose
@@ -49,12 +48,7 @@ jobs:
           # The history, to find the baseline among the ancestors.
           fetch-depth: 0
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
-        with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
+      - uses: ./.github/actions/nix
       - name: Plan the checks of each system
         id: plan
         env:
@@ -83,18 +77,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
-      # Pull from ret.cachix.org, which is public: no token needed.
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        if: runner.os == 'Linux'
-        with:
-          name: ret
-          skipPush: true
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: ${{ runner.os == 'Linux' }}
       # --keep-going reports every failing check, not just the first.
       - name: Build the checks that differ from the baseline
         env:

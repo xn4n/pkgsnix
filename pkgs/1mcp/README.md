@@ -16,10 +16,10 @@ libstdc++) so it runs on NixOS; the embedded app survives the patch. It is
 never stripped.
 
 The attribute name starts with a digit, so quote it:
-`inputs.xr3t.packages.${system}."1mcp"`, `pkgs.xr3t."1mcp"`,
+`pkgs.xr3t."1mcp"`, `pkgs.xr3t."1mcp"`,
 `services."1mcp"`. `nix run github:xr3t/flakes#1mcp` needs no quotes.
 
-## Usage (NixOS)
+## Usage
 
 ```nix
 {
@@ -50,7 +50,7 @@ The attribute name starts with a digit, so quote it:
 | `hardening.enable` | `false` | systemd sandboxing for the runtime and its MCP servers: no privilege gain (no sudo), private `/tmp`, `/usr`, `/boot` and `/etc` read-only, kernel tunables and modules protected. The home directory stays writable. Off by default: upstream ships no service. |
 | `extraArgs` | `[ ]` | Extra `1mcp serve` flags, e.g. `--enable-config-reload`, `--trust-proxy loopback`. |
 
-## Updates
+## Updates and telemetry
 
 `update.sh` checks the latest upstream release and rewrites `hashes.json`.
 Consumers pick it up with `nix flake update xr3t`.

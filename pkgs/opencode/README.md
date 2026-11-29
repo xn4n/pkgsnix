@@ -26,7 +26,13 @@ runtime go to `~/.cache/opencode`, as upstream does.
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The x86_64 binary
 needs AVX2 (upstream's `-baseline` build is for older CPUs).
 
-## Updates
+## Usage
+
+```nix
+home.packages = [ pkgs.xr3t.opencode ];
+```
+
+## Updates and telemetry
 
 `update.sh` follows npm's `latest` tag of `@opencode/cli` (the version
 `opencode.ai/update/api/latest/cli/npm` reports) and pins each platform

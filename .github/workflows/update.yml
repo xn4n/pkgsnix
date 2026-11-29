@@ -1,3 +1,9 @@
+# Updates the packages from upstream and lands each update that builds
+# (ci/update-all.sh): on Linux every package that builds there, then on macOS
+# those that build only there, so each update is built on a system it runs
+# on. Updates of the packages in REVIEW, and of nixpkgs, go through a pull
+# request that check.yml merges once every system builds it.
+
 name: Update
 
 on:
@@ -23,11 +29,6 @@ permissions:
   contents: read
 
 env:
-  # Determinate Nix's telemetry and crash reports off for the nix commands
-  # the steps run; ci/determinate-telemetry-off.sh does the same for the
-  # daemon.
-  DETSYS_IDS_TELEMETRY: disabled
-  NIX_SENTRY_ENDPOINT: ""
   # These run as root (the Office apps: their licensing helper), filter the
   # network, or are agents acting with the user's access: their updates go
   # through a pull request (branch update/<name>), which check.yml merges
@@ -62,17 +63,10 @@ jobs:
           # The update step pushes with GH_TOKEN (ci/update-all.sh), so the
           # token isn't left in .git/config for the later steps.
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
-      # Pull from ret.cachix.org, which is public: no token needed.
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: ret
-          skipPush: true
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: true
 
       - name: Update packages
         env:
@@ -120,12 +114,10 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
+      - uses: ./.github/actions/nix
         with:
-          # Installer diagnostics stay off.
-          diagnostic-endpoint: ""
-      - name: Turn Determinate Nix's telemetry off
-        run: ci/determinate-telemetry-off.sh
+          # Pull from ret.cachix.org, which is public: no token needed.
+          cachix: true
       - name: Compute macOS cache key
         id: macos-cache
         run: |
@@ -140,10 +132,6 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ runner.arch }}-v3-${{ steps.macos-cache.outputs.key }}
           restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}-v3-
           gc-max-store-size-macos: 4G
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: ret
-          skipPush: true
       # macOS ships bash 3.2 and BSD tools; the update scripts run with
       # nixpkgs' bash and GNU tools, as on Linux.
       - name: Update packages

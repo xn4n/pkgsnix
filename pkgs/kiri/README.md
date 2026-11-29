@@ -17,7 +17,7 @@ or just the package, in `environment.systemPackages` (nix-darwin) or
 `home.packages`. Home Manager-managed shells require the module for the
 first-launch integration described below.
 
-## Setup
+## Usage
 
 Kiri sets itself up when the app opens, as its own installer does (`kiri
 setup`): a LaunchAgent that starts `kiri daemon` at login, `docker` and `kiri`
@@ -83,7 +83,7 @@ recheck it on a bump.
 Telemetry: none found. Crash reports are off unless turned on in
 Settings, and the code sends nothing else to an analytics service.
 
-## Rechecking on a bump
+## Maintenance
 
 The feed's layout and URL pattern, the bundle identifier and minimum macOS
 version, the signing team, the `updateAuto` key and the settings file's

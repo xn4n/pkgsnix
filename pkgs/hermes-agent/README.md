@@ -102,7 +102,7 @@ What differs:
 
   ```nix
   services.hermes-agent.settings.browser.executable_path =
-    lib.getExe inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.helium;
+    lib.getExe pkgs.xr3t.helium;
   ```
 - Each switch merges `settings` (and `terminal.cwd` from `workingDirectory`)
   into `config.yaml`; other keys set with the CLI stay. `.env` is only
@@ -190,7 +190,7 @@ Do not set `services.hermes-agent.extraDependencyGroups` or
 locally instead of using the cache. Add groups to `package.nix` here instead.
 Tools for the agent go in `extraPackages`, which leaves the package untouched.
 
-## Updates
+## Updates and telemetry
 
 `update.sh` reads the release GitHub marks latest, resolves the annotated
 tag to its commit and writes `{ version, rev, narHash }` to `hashes.json`.

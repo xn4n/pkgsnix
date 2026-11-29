@@ -20,7 +20,7 @@ generated from the binary.
 
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
-## Home Manager
+## Usage
 
 `homeManagerModules.codex` extends Home Manager's own `programs.codex`, so
 `settings` (`config.toml`), `context` (`AGENTS.md`), skills, MCP servers and
@@ -42,7 +42,7 @@ Manager uses (`~/.codex`, or `$XDG_CONFIG_HOME/codex` with
 `home.preferXdgDirectories`), so the daemon's pin is part of the generation
 instead of something the wrapper writes at run time.
 
-## Updates
+## Updates and telemetry
 
 `update.sh` follows npm's `latest` tag and pins each platform package by the
 integrity hash the registry publishes, so nothing is downloaded.

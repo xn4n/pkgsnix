@@ -21,7 +21,7 @@ Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 ## Usage
 
 ```nix
-home.packages = [ inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.muxin ];
+home.packages = [ pkgs.xr3t.muxin ];
 ```
 
 Or with the Home Manager module, which also keeps its update check off:

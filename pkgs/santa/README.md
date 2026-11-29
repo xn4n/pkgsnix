@@ -12,7 +12,7 @@ GUI agent, `santactl`, the helper services and the system extensions) and
 `bin/santactl`. The installer's launch job that migrates from Google's Santa
 is left out.
 
-## nix-darwin module
+## Usage
 
 ```nix
 {

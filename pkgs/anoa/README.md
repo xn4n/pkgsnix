@@ -1,9 +1,5 @@
 # anoa
 
-On macOS, `anoa` runs the app's copy in Home Manager's, then nix-darwin's app
-folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
 [Anoa](https://github.com/porcupine-md/anoa-browser), a headless browser with
 full CDP support and a command per action for agents, from upstream's prebuilt
 releases (MIT). Nothing is compiled.
@@ -16,11 +12,17 @@ Systems: `aarch64-darwin`, `aarch64-linux`, `x86_64-linux`.
   through its own `anoa.sh` in an FHS environment that adds the libraries the
   bundle expects from the host (udev, OpenSSL, NSS).
 
+On macOS, `anoa` runs the app's copy in Home Manager's, then nix-darwin's app
+folder when its executable, `Info.plist` and code-signature seal match the
+package's, and falls back to the store bundle.
+
+## Usage
+
 ```nix
-{ environment.systemPackages = [ inputs.xr3t.packages.${system}.anoa ]; }
+{ environment.systemPackages = [ pkgs.xr3t.anoa ]; }
 ```
 
-## Updates
+## Updates and telemetry
 
 Updates come from this flake (`nix flake update xr3t`); this package turns
 nothing off. `update.sh` follows upstream's latest GitHub release and checks

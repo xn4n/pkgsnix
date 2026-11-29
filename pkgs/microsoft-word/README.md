@@ -9,6 +9,8 @@ this flake's own `packages` allow it; through the overlay, the consuming
 nixpkgs config has to allow `microsoft-word`. macOS 15 or later; Microsoft
 ships no native Linux build.
 
+## Usage
+
 Installing the package alone (`environment.systemPackages`, `home.packages`)
 gives the app without the licensing helper, which has to run as a root
 LaunchDaemon: use the nix-darwin module in

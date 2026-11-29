@@ -42,13 +42,14 @@ for rev in $candidates; do
 done
 # Changes to the check machinery must exercise the builds too, even when
 # package derivations are unchanged (for example a new Nix installer): that
-# is check.yml and ci/. It also keeps runs from before check.yml checked out
-# a pull request's head (they built a merge commit) from being a baseline.
+# is check.yml, the Nix setup action (.github/actions/) and ci/. It also
+# keeps runs from before check.yml checked out a pull request's head (they
+# built a merge commit) from being a baseline.
 # The shared files package builds read (verify/, lib) change their
 # derivations instead, so only the checks that read them run.
-if [ -n "$base" ] && ! git diff --quiet "$base" HEAD -- .github/workflows/check.yml ci/; then
+if [ -n "$base" ] && ! git diff --quiet "$base" HEAD -- .github/workflows/check.yml .github/actions ci/; then
   base=""
-  reason="check workflow or CI scripts changed"
+  reason="check workflow, Nix setup action or CI scripts changed"
 fi
 [ -n "$base" ] || echo "Building all checks: $reason"
 echo "Baseline: ${base:-none}"

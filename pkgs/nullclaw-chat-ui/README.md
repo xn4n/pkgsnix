@@ -5,6 +5,8 @@ for NullClaw's `web` channel (WebSocket, PIN pairing, streaming replies, tool
 calls, approvals). Upstream releases ship the static SvelteKit build, so this
 package just unpacks it: no Node.js at build or run time.
 
+## Usage
+
 The files end up in `share/nullclaw-chat-ui/` (`index.html`, `_app/`, icons).
 Serve that directory with any web server and point the UI at the channel's
 WebSocket, e.g. with Caddy on the same origin:

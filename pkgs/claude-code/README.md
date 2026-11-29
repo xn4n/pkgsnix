@@ -5,8 +5,10 @@ binary `claude.ai/install.sh` installs, on its `latest` channel. Unfree:
 overlay users must allow `claude-code` in their nixpkgs configuration.
 Nothing is compiled.
 
+## Usage
+
 ```nix
-home.packages = [ inputs.xr3t.packages.${system}.claude-code ];
+home.packages = [ pkgs.xr3t.claude-code ];
 ```
 
 `libexec/claude-code/claude` is upstream's single Bun-compiled binary. On
@@ -57,7 +59,7 @@ account, `claude import`, the advisor tool, MCP tasks, Code Mode, artifact
 comments and others. To turn metrics off anyway, at that cost:
 
 ```nix
-inputs.xr3t.packages.${system}.claude-code.override { disableTelemetry = true; }
+pkgs.xr3t.claude-code.override { disableTelemetry = true; }
 ```
 
 or `DISABLE_TELEMETRY=1` in the environment.
@@ -83,7 +85,7 @@ or `DISABLE_TELEMETRY=1` in the environment.
 - **Keyring.** The Bun runtime can load libsecret, but Claude Code doesn't
   use it: on Linux it keeps its login in `~/.claude/.credentials.json`.
 
-## Rechecking on a bump
+## Maintenance
 
 The manifest layout (`claude.zst` per platform), the `--version` format the
 install check expects, the signing team ID, the variables above, and the libraries the embedded

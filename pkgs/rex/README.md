@@ -14,8 +14,10 @@ beta testers who log in with Discord, and no public release lists them.
 Rex is in testing. Until upstream publishes a stable release, the package
 follows the preview channel, as upstream's install script does.
 
+## Usage
+
 ```nix
-{ environment.systemPackages = [ inputs.xr3t.packages.aarch64-darwin.rex ]; }
+{ environment.systemPackages = [ pkgs.xr3t.rex ]; }
 ```
 
 The package doesn't install Rex's terminal type (`xterm-rex`) or its ssh

@@ -37,7 +37,7 @@ Finder, the Dock or a desktop entry:
 | `programs.herdr.package` | this flake's `herdr` | |
 | `programs.herdr.telemetry` | `"off"` | Who decides on the app's daily usage report: `"off"` keeps it off; `"app"` leaves it to Herdr's own `telemetry` setting (on when absent) |
 
-## Updates come through Nix
+## Updates and telemetry
 
 The app updates itself from `releases.herdr.dev`, which can't work from the
 read-only store. Pointing `HERDR_RELEASES_URL` at a copy of the pinned release

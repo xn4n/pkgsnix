@@ -10,7 +10,7 @@ tools and system libraries must be cached to avoid compiling those dependencies;
 check the dry run first. The npm assembly hook uses nixpkgs' cached Node tooling;
 the installed Pi launcher and npm use `nodejs-24-lts`.
 
-## Use
+## Usage
 
 ```sh
 nix run github:xr3t/flakes#pi -- --version
@@ -20,7 +20,7 @@ nix build github:xr3t/flakes#pi
 Home Manager or nix-darwin, with `xr3t` passed as an input:
 
 ```nix
-home.packages = [ inputs.xr3t.packages.${pkgs.stdenv.hostPlatform.system}.pi ];
+home.packages = [ pkgs.xr3t.pi ];
 ```
 
 Supported platforms: Apple Silicon macOS, Linux ARM64 and Linux x86_64. Only
@@ -37,7 +37,7 @@ request: updates come through this flake; setting it overrides that) and
 headers) unless `PI_TELEMETRY` or `enableInstallTelemetry` is set in Pi's
 `settings.json` (global or the project's), which then decides.
 
-## Update
+## Updates and telemetry
 
 ```sh
 pkgs/pi/update.sh

@@ -26,7 +26,7 @@ nixpkgs has to allow it:
 nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "littlesnitch" ];
 ```
 
-## NixOS module
+## Usage
 
 ```nix
 {

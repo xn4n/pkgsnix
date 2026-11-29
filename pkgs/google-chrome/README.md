@@ -1,16 +1,22 @@
 # google-chrome
 
-On macOS, `google-chrome` runs the app's copy in Home Manager's, then
-nix-darwin's app folder when its executable, `Info.plist` and code-signature
-seal match the package's, and falls back to the store bundle.
-
 Google Chrome's latest Stable release for macOS, from Google's signed,
 notarized universal dmg, installed untouched as
 `$out/Applications/Google Chrome.app` with a `bin/google-chrome` wrapper.
 Nothing is compiled. Unfree: this flake's own `packages` allow it; through the
 overlay, the consuming nixpkgs config has to allow `google-chrome`.
 
-## Updates
+On macOS, `google-chrome` runs the app's copy in Home Manager's, then
+nix-darwin's app folder when its executable, `Info.plist` and code-signature
+seal match the package's, and falls back to the store bundle.
+
+## Usage
+
+```nix
+home.packages = [ pkgs.xr3t.google-chrome ];
+```
+
+## Updates and telemetry
 
 `update.sh` takes the newest version Google serves to at least half of Stable
 users (the versionhistory API) and its download URL from Google's update
