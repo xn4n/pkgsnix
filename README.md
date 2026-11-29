@@ -15,19 +15,30 @@ Nix packages by `Prompter`.
 
 ## Quick start
 
-Try a package without installing it:
+Install Nix with flakes enabled:
+[Determinate Nix](https://docs.determinate.systems), which the checks and
+modules are tested with, or another Nix. Then try a package without
+installing it:
 
 ```sh
 nix run github:xr3t/flakes#codex -- --version
 ```
 
 Add the flake as an input and its overlay to nixpkgs, then use packages as
-`pkgs.xr3t.<name>`:
+`pkgs.xr3t.<name>`. The flake takes nixpkgs, nix-darwin and Home Manager
+from FlakeHub; `follows` makes it use the configuration's own:
 
 ```nix
-inputs.xr3t = {
-  url = "github:xr3t/flakes";
-  inputs.nixpkgs.follows = "nixpkgs";
+inputs = {
+  nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+  xr3t = {
+    url = "github:xr3t/flakes";
+    inputs.nixpkgs.follows = "nixpkgs";
+    # Used only by the flake's own checks; follow them to keep one copy:
+    # inputs.nix-darwin.follows = "nix-darwin";
+    # inputs.home-manager.follows = "home-manager";
+    # inputs.determinate.follows = "determinate";
+  };
 };
 ```
 
@@ -43,10 +54,7 @@ package's README shows how to set it up.
 Through the overlay, packages are built against the configuration's own
 nixpkgs, which has to allow the unfree ones
 (`nixpkgs.config.allowUnfreePredicate`). `xr3t.packages.<system>.<name>` is
-built against the flake's pinned nixpkgs, with them allowed. The flake's
-`nix-darwin`, `home-manager` and `determinate` inputs serve only its own
-checks and are never fetched otherwise; `follows` can point them at the
-configuration's own.
+built against the flake's pinned nixpkgs, with them allowed.
 
 ## Modules
 
@@ -63,8 +71,10 @@ no module here: it runs under nixpkgs' `services.tailscale`, with its
 ### nix-darwin
 
 The modules are checked on a nix-darwin system running Determinate Nix, with
-Determinate's nix-darwin module, which leaves `/etc/nix/nix.conf` to
-Determinate Nix:
+Determinate's nix-darwin module (`determinate.url =
+"https://flakehub.com/f/DeterminateSystems/determinate/3"`), which leaves
+`/etc/nix/nix.conf` to Determinate Nix; with another Nix, leave out the
+`determinate` lines:
 
 ```nix
 darwinConfigurations.example = nix-darwin.lib.darwinSystem {
@@ -87,8 +97,8 @@ darwinConfigurations.example = nix-darwin.lib.darwinSystem {
 
 ### Ubuntu and other Linux distributions
 
-Install Nix with flakes enabled, then add packages to a profile
-(`nix profile add github:xr3t/flakes#codex`) or use standalone Home Manager:
+Add packages to a profile (`nix profile add github:xr3t/flakes#codex`) or
+use standalone Home Manager:
 
 ```nix
 homeConfigurations.alice = home-manager.lib.homeManagerConfiguration {
@@ -97,7 +107,7 @@ homeConfigurations.alice = home-manager.lib.homeManagerConfiguration {
     overlays = [ xr3t.overlays.default ];
   };
   modules = [
-    # With Determinate Nix: Nix comes from Determinate, not Home Manager.
+    # With Determinate Nix only: Nix comes from Determinate, not Home Manager.
     determinate.homeManagerModules.default
     xr3t.homeManagerModules.helium
     (
