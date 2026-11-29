@@ -5,13 +5,13 @@ AArch64 Linux. The package includes the browser UI shipped with the CLI.
 
 ## Usage
 
-For a per-user installation with Home Manager and the pkgsnix overlay:
+Home Manager installs the package for one user with the pkgsnix overlay.
 
 ```nix
 home.packages = [ pkgs.xr3t.deepseek-harness ];
 ```
 
-For a system-wide installation on NixOS or nix-darwin:
+NixOS and nix-darwin can install the package system-wide.
 
 ```nix
 environment.systemPackages = [ pkgs.xr3t.deepseek-harness ];
