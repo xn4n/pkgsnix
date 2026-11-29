@@ -1,7 +1,13 @@
-# Workflows pin actions by commit SHA; this proposes the bumps.
+# Workflows and the Nix setup action pin actions by commit SHA; this proposes
+# the bumps, once a release is a week old, so a compromised release has time
+# to be found and pulled before it is proposed.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
