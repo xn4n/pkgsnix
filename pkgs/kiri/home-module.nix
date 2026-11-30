@@ -53,8 +53,8 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Let Kiri check its feed for a newer app (when its window opens and
-        every 6 hours) and offer to install it. false, the default, sets
+        Let Kiri check for newer Kiri and Forge releases automatically.
+        false, the default, sets
         `updateAuto` to false in `~/.kiri/ui.json` on every activation, as
         updates come through Nix, so Settings › "Check for updates
         automatically" stays on only until then. true leaves the setting to
@@ -65,6 +65,11 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages = lib.optional (cfg.package != null) cfg.package;
+    # The daemon stages manual Forge updates in this directory. A store
+    # directory prevents that write while leaving bundled Forge available.
+    home.file.".kiri/forge".source = pkgs.runCommand "kiri-managed-forge" { } ''
+      mkdir -p "$out"
+    '';
     # First launch writes shell profiles before opening the window. Seed the
     # marker and PATH in managed profiles so setup leaves store files alone.
     programs.zsh = lib.mkIf config.programs.zsh.enable {

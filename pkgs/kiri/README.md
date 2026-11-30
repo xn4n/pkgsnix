@@ -3,7 +3,10 @@
 [Kiri](https://runkiri.com), a small container runtime (one Rust daemon and a
 lightweight VM) that brings its own `docker` CLI, Compose and buildx, from
 upstream's signed, notarized `Kiri.app`. `$out/Applications/Kiri.app` is the
-bundle unchanged, with `bin/kiri` linked to its binary. Nothing is compiled.
+bundle unchanged, with `bin/kiri` linked to its binary. The bundle includes
+Kiri Forge at the version shipped by the Kiri release. The package exposes
+its relative path as `forgeRelativePath` and checks that it is executable.
+Nothing is compiled.
 
 Systems: `aarch64-darwin`, macOS 14 or later. Upstream also ships an Intel
 app, Windows and Linux builds; this flake doesn't package them yet.
@@ -72,13 +75,22 @@ and settings with the app in `environment.systemPackages`, set
 `programs.kiri.package = null`.
 
 The Home Manager module turns **Settings › Check for updates automatically**
-off, through its key (`updateAuto`) in `~/.kiri/ui.json`, on every
+off for both Kiri and Forge, through their shared key (`updateAuto`) in
+`~/.kiri/ui.json`, on every
 activation, so turning it back on in Settings lasts until the next one;
 `programs.kiri.checkUpdates = true` leaves it to Kiri. It writes the key
 only into a file the app has made: Kiri takes a missing file for its first
 start. So the check stays on until the first activation after Kiri is first
 opened. This is the app's own setting, not a documented redistribution switch;
 recheck it on a bump.
+
+The module links `~/.kiri/forge` to an empty, read-only Nix store directory.
+Kiri uses this path to stage and install Forge updates requested through the
+GUI or CLI. The menu can still check for an update, but installation fails
+when it attempts to stage it. The Forge supplied in the app bundle remains
+available and is updated with Kiri through Nix. An existing standalone Forge
+installation at this path must be moved aside before Home Manager can take
+ownership. The rest of Kiri's state remains writable.
 
 Telemetry: none found. Crash reports are off unless turned on in
 Settings, and the code sends nothing else to an analytics service.
