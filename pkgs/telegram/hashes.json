@@ -1,8 +1,8 @@
 {
   "version": "13.3.0",
-  "build": "283603",
-  "url": "https://osx.telegram.org/updates/Telegram-13.3.0.283603.app.zip",
+  "build": "283611",
+  "url": "https://osx.telegram.org/updates/Telegram-13.3.0.283611.app.zip",
   "hashes": {
-    "Telegram.app.zip": "sha256-LI3hEkZsPnGPLjnW9eRZ+JwH/k4yfHN2gyMH4C/dDyQ="
+    "Telegram.app.zip": "sha256-/25QXsExwU6VoSI+/UoKYwqGG9CX+FpSGyR7PW5DwpM="
   }
 }
