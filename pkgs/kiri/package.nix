@@ -11,6 +11,7 @@
 let
   sources = lib.importJSON ./hashes.json;
   inherit (sources) version;
+  forgeRelativePath = "Applications/Kiri.app/Contents/Resources/bin/kiri-forge";
 
   # Upstream's macOS release as its own updater installs it: Kiri.app, signed
   # and notarized, in a tar.gz whose SHA-256 the release feed publishes
@@ -56,6 +57,7 @@ stdenvNoCC.mkDerivation {
   + unpack
   + ''
     ln -s "$out/Applications/Kiri.app/Contents/MacOS/kiri" "$out/bin/kiri"
+    test -x "$out/${forgeRelativePath}"
     runHook postInstall
   '';
 
@@ -76,6 +78,9 @@ stdenvNoCC.mkDerivation {
     runHook postInstallCheck
   '';
 
+  # Relative to the package output, so consumers use the Forge from this bundle.
+  passthru.forgeRelativePath = forgeRelativePath;
+
   # The seal checked on any system: checks.<linux> runs it, so an update is
   # checked before it reaches a Mac.
   passthru.codesign =
@@ -90,6 +95,7 @@ stdenvNoCC.mkDerivation {
         unpack
         + codesignCheck "Kiri.app"
         + ''
+          test -x "${lib.removePrefix "Applications/" forgeRelativePath}"
           touch "$out"
         ''
       );
