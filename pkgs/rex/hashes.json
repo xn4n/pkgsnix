@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0-preview.25",
+  "version": "0.1.0-preview.26",
   "channel": "preview",
-  "commit": "b070aae645f5cbfac65d65d031a8b712b2ebca36",
+  "commit": "793ef503a51d9c7567b5f41e69a3100e69779572",
   "hashes": {
-    "aarch64-darwin": "sha256-zvc61ROhJvwIdFUUx6+YhyTzl8TZOcZwq+xYdbqIcn0="
+    "aarch64-darwin": "sha256-Ac9DWOwwmairsUAq9bggPjyvyuvAxEsCDFWRwgNm8Rg="
   }
 }
