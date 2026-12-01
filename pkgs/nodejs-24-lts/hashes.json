@@ -1,9 +1,9 @@
 {
-  "version": "24.22.3",
+  "version": "24.23.0",
   "hashes": {
-    "aarch64-darwin": "sha256-HWQTbIpD1kjRs7rRB5ekyZWxygMtK96Hmd5Ds38Fj+U=",
-    "aarch64-linux": "sha256-blGiraAPABHMJm9l2YkitAPXrYj4CcoqphWl/hzm6Gw=",
-    "x86_64-linux": "sha256-TysXWm1TpcYXqA26JnYjigaIzvKMbaTro1x9hE5m/Ps="
+    "aarch64-darwin": "sha256-SCa4FVQ4nlBbOTKCclVEoNvzYEcB1qHzcBgQYyIAwBc=",
+    "aarch64-linux": "sha256-KIenh+YAWIwLrGl0j4VEtWJ6/x5pV2NCJeb1mUApfXs=",
+    "x86_64-linux": "sha256-L8Ihh/8PhBQgYRErs0+o4fUWEXLwc1uKqYukWRf6I2k="
   },
   "npm": {
     "version": "12.2.3",
