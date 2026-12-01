@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 runners=(
   "x86_64-linux ubuntu-latest"
   "aarch64-linux ubuntu-24.04-arm"
-  "aarch64-darwin macos-latest"
+  "aarch64-darwin macos-15"
 )
 
 # The baseline: the newest successful Check of an ancestor of HEAD, from this
