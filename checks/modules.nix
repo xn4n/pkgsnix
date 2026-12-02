@@ -121,6 +121,7 @@ in
         (lib.optionalAttrs (darwinHome system) {
           programs = {
             kiri.enable = true;
+            tinycast.enable = true;
             whatsapp.enable = true;
           };
           targets.darwin.copyApps.readOnly = true;
