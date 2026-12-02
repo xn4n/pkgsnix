@@ -1,0 +1,8 @@
+{
+  "version": "18.25.1",
+  "hashes": {
+    "aarch64-darwin": "sha256-wtlK502lXGRN4Izj7tsKvV9KMjQPPpuOLa3il2SsUkw=",
+    "aarch64-linux": "sha256-p2r/kVvkCPFeygM9+9VVu40SN+g7CVYvdIFjb3iUVV8=",
+    "x86_64-linux": "sha256-8ryXWI1aqR9JuZIphUThN3bfBEy0uvYGh1x8yEROngA="
+  }
+}
