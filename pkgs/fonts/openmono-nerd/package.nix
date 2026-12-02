@@ -39,7 +39,6 @@ stdenvNoCC.mkDerivation {
       fc-scan "$font" >/dev/null
     done
     test "$(fc-scan --format '%{family}' "$out/share/fonts/truetype/openmono-nerd/OpenMonoNerd-Regular.ttf")" = "OpenMono Nerd"
-    cp -r licenses "$out/share/licenses/openmono-nerd/glyphs"
     runHook postInstallCheck
   '';
 
