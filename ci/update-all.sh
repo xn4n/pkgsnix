@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs package update scripts and lands each update that builds: committed to main,
+# Runs pkgs/*/update.sh and lands each update that builds: committed to main,
 # or proposed as a pull request (branch update/<name>) for the packages in
 # $REVIEW. Run by update.yml, once per $UPDATE_SYSTEM:
 #   x86_64-linux    every package that builds there, and nixpkgs weekly
@@ -39,16 +39,9 @@ ours() {
   esac
 }
 
-# The directory an update changes, or flake.lock for the nixpkgs input.
-paths() {
-  if [ "$1" = nixpkgs ]; then
-    echo flake.lock
-  elif [ -f "pkgs/$1/package.nix" ]; then
-    echo "pkgs/$1"
-  else
-    echo "pkgs/fonts/$1"
-  fi
-}
+# The path an update of <name> changes: pkgs/<name>, or flake.lock for the
+# nixpkgs input.
+paths() { if [ "$1" = nixpkgs ]; then echo flake.lock; else echo "pkgs/$1"; fi; }
 
 # Puts a checked update on update/<name>, on top of main, opens (or retitles)
 # its pull request, and starts check.yml there for the other systems, which
@@ -145,11 +138,8 @@ land() {
 }
 
 failed=0
-for script in pkgs/*/update.sh pkgs/fonts/*/update.sh; do
-  [ -f "$script" ] || continue
-  dir="$(dirname "$script")"
-  name="${dir##*/}"
-  [ "$dir" = "$(paths "$name")" ] || continue
+for script in pkgs/*/update.sh; do
+  name="$(basename "$(dirname "$script")")"
   if [ -n "$PACKAGES" ]; then
     [[ " $PACKAGES " == *" $name "* ]] || continue
   elif [[ " $ON_REQUEST " == *" $name "* ]]; then
@@ -162,8 +152,8 @@ for script in pkgs/*/update.sh pkgs/fonts/*/update.sh; do
     echo "::error::$name: update.sh failed"
     discard "$name"; failed=1; continue
   fi
-  [ -n "$(git status --porcelain -- "$dir")" ] || continue
-  version="$(jq -r .version "$dir/hashes.json" 2>/dev/null || echo new)"
+  [ -n "$(git status --porcelain -- "pkgs/$name")" ] || continue
+  version="$(jq -r .version "pkgs/$name/hashes.json" 2>/dev/null || echo new)"
   review=false
   [[ " $REVIEW " != *" $name "* ]] || review=true
   land "$name" "Update $name to v$version" "$review"
