@@ -24,6 +24,9 @@ Relaunch Tinycast to load the preference after activation. Set
 `programs.tinycast.checkUpdates = true` to let the app manage that preference
 again and enable **Automatically check for updates** in **Settings → General**.
 For a package-only installation, turn the same setting off in the app.
+Tinycast can also import that preference from its optional settings file and
+iCloud Sync. Keep `general.automaticallyCheckForUpdates` false in an imported
+settings file and turn off automatic checks on Macs that sync the preference.
 
 Manual checks remain available. Tinycast requires a writable bundle and parent
 directory to install a self-update. The Nix store is read-only, and the module
