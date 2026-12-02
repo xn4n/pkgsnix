@@ -7,9 +7,9 @@ cd "$(dirname "$0")"
 
 tag="$(curl -fsSL https://api.github.com/repos/anomalyco/openmono/releases/latest | jq -er .tag_name)"
 version="${tag#v}"
-check_version openmono-nerd "$version" '^[0-9]+\.[0-9]+$'
-skip_if_current openmono-nerd "$version"
+check_version openmononerd "$version" '^[0-9]+\.[0-9]+$'
+skip_if_current openmononerd "$version"
 
 hash="$(prefetch "https://github.com/anomalyco/openmono/releases/download/v$version/OpenMonoNerd-$version.zip")"
 jq -n --arg v "$version" --arg h "$hash" '{version: $v, hash: $h}' > hashes.json
-echo "openmono-nerd: $current -> $version"
+echo "openmononerd: $current -> $version"

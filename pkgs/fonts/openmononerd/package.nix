@@ -10,7 +10,7 @@ let
   inherit (lib.importJSON ./hashes.json) version hash;
 in
 stdenvNoCC.mkDerivation {
-  pname = "openmono-nerd";
+  pname = "openmononerd";
   inherit version;
 
   src = fetchurl {
@@ -25,20 +25,20 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     runHook preInstall
-    install -Dm644 -t "$out/share/fonts/truetype/openmono-nerd" ttf/*.ttf
-    install -Dm644 OFL.txt "$out/share/licenses/openmono-nerd/OFL.txt"
-    cp -r licenses "$out/share/licenses/openmono-nerd/glyphs"
+    install -Dm644 -t "$out/share/fonts/truetype/openmononerd" ttf/*.ttf
+    install -Dm644 OFL.txt "$out/share/licenses/openmononerd/OFL.txt"
+    cp -r licenses "$out/share/licenses/openmononerd/glyphs"
     runHook postInstall
   '';
 
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    export XDG_CACHE_HOME="$TMPDIR/openmono-nerd-cache"
-    for font in "$out"/share/fonts/truetype/openmono-nerd/*.ttf; do
+    export XDG_CACHE_HOME="$TMPDIR/openmononerd-cache"
+    for font in "$out"/share/fonts/truetype/openmononerd/*.ttf; do
       fc-scan "$font" >/dev/null
     done
-    test "$(fc-scan --format '%{family}' "$out/share/fonts/truetype/openmono-nerd/OpenMonoNerd-Regular.ttf")" = "OpenMono Nerd"
+    test "$(fc-scan --format '%{family}' "$out/share/fonts/truetype/openmononerd/OpenMonoNerd-Regular.ttf")" = "OpenMono Nerd"
     runHook postInstallCheck
   '';
 

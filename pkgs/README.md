@@ -48,7 +48,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [nullclaw](nullclaw) | Small autonomous AI assistant in one static binary | macOS, Linux | nix-darwin, NixOS, Home Manager | |
 | [nullclaw-chat-ui](nullclaw-chat-ui) | NullClaw's web chat UI, as static files | macOS, Linux | | |
 | [opencode](opencode) | OpenCode AI coding agent | macOS, Linux | | |
-| [openmono-nerd](fonts/openmono-nerd) | OpenMono Nerd monospace font | macOS, Linux | | |
+| [openmononerd](fonts/openmononerd) | OpenMono Nerd monospace font | macOS, Linux | | |
 | [pi](pi) | Pi coding agent | macOS, Linux | | |
 | [rayfish](rayfish) | Peer-to-peer mesh VPN (iroh) | macOS, Linux | nix-darwin, NixOS | |
 | [rex](rex) | Rex multiplexer CLI and server (preview channel) | macOS | | yes |
