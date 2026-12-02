@@ -87,13 +87,13 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `.github/actions/nix/action.yml` | Sets Nix up for a job (see above); with `cachix: true` also pulls from ret.cachix.org. |
-| `.github/workflows/check.yml` | Pull requests and Run workflow. `plan` picks, per system, the checks that differ from the newest successful ancestor run (`ci/check-plan.sh`); one runner per system builds them; `Validate all systems` sums them up; `merge` lands a dispatched `update/<name>` branch (`ci/merge-update.sh`). |
+| `.github/workflows/check.yml` | Pull requests and Run workflow. `plan` picks, per system, the checks that differ from the newest successful ancestor run (`ci/check-plan.sh`); macOS ARM64 builds its checks first when scheduled, then Linux builds its checks and validates formatting; `Validate all systems` sums them up; `merge` lands a dispatched `update/<name>` branch (`ci/merge-update.sh`). |
 | `.github/workflows/update.yml` | Scheduled: `ci/update-all.sh` on Linux, then on macOS for the macOS-only packages. Commits updates to `main`, or proposes those in `REVIEW` as `update/<name>` pull requests that `check.yml` merges; `ON_REQUEST` (the Office apps) only when named; nixpkgs weekly, always as a pull request. |
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that ret.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
 | `.github/workflows/microsoft-office.yml` | On request (a `build-office` label or Run workflow): builds the Office apps that differ from `main` on macOS, one at a time. |
 | `.github/dependabot.yml` | Weekly bumps of the pinned actions, once a release is a week old. |
 | `ci/update-all.sh` | Runs the `update.sh` scripts of one system, builds each update before it lands, bumps nixpkgs weekly. |
-| `ci/check-plan.sh`, `changed-checks.sh` | `check.yml`'s plan, and the checks of a system whose derivation differs from a revision's. |
+| `ci/check-plan.sh`, `changed-checks.sh`, `build-checks.sh` | Plan, identify and build checks whose derivation differs from a baseline. |
 | `ci/merge-update.sh`, `drop-approval-runs.sh` | Merges a checked update pull request (or rebases it onto `main` and checks it again), and deletes the runs GitHub holds for approval on it. |
 | `ci/cached-packages.sh`, `cache-plan.sh` | The packages pushed to ret.cachix.org (`hermes-agent`, `llama`), and those it lacks. |
 | `ci/determinate-telemetry-off.sh` | Turns the Nix daemon's telemetry off and checks it is. |

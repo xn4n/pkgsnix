@@ -5,7 +5,7 @@
 # Without <rev>, or when the checks at <rev> don't evaluate, prints them all.
 # Every check's derivation is evaluated either way, so an evaluation error
 # fails the script. formatting is left out: it takes the whole source, so it
-# always differs, and ci/check-plan.sh builds it. Evaluation only: any system
+# always differs, and ci/check-plan.sh schedules it with the Linux checks. Evaluation only: any system
 # can run it for any other (ci/check-plan.sh does, on Linux). Needs git, jq
 # and nix.
 set -euo pipefail
