@@ -91,6 +91,7 @@ and every later step, as the module checks assume.
 | `.github/workflows/update.yml` | Scheduled: `ci/update-all.sh` on Linux, then on macOS for the macOS-only packages. Commits updates to `main`, or proposes those in `REVIEW` as `update/<name>` pull requests that `check.yml` merges; `ON_REQUEST` (the Office apps) only when named; nixpkgs weekly, always as a pull request. |
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that ret.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
 | `.github/workflows/microsoft-office.yml` | On request (a `build-office` label or Run workflow): builds the Office apps that differ from `main` on macOS, one at a time. |
+| `.github/workflows/mirror-gitlab.yml` | Fast-forwards `xret/pkgsnix` on GitLab to GitHub's `main` after pushes and on an hourly schedule. Uses the `GITLAB_MIRROR_SSH_KEY` Actions secret with a GitLab project deploy key that has write access. |
 | `.github/dependabot.yml` | Weekly bumps of the pinned actions, once a release is a week old. |
 | `ci/update-all.sh` | Runs the `update.sh` scripts of one system, builds each update before it lands, bumps nixpkgs weekly. |
 | `ci/check-plan.sh`, `changed-checks.sh`, `build-checks.sh` | Plan, identify and build checks whose derivation differs from a baseline. |

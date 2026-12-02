@@ -1,0 +1,51 @@
+name: Mirror main to GitLab
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Reconcile pushes by GITHUB_TOKEN, which do not start push workflows.
+    - cron: "47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-gitlab-main
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'xr3t/pkgsnix' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push main to GitLab
+        shell: bash
+        env:
+          GITLAB_MIRROR_SSH_KEY: ${{ secrets.GITLAB_MIRROR_SSH_KEY }}
+        run: |
+          if [[ -z "$GITLAB_MIRROR_SSH_KEY" ]]; then
+            echo "::error::Configure the GITLAB_MIRROR_SSH_KEY secret."
+            exit 1
+          fi
+
+          umask 077
+          mirror_dir="$(mktemp -d "$RUNNER_TEMP/gitlab-mirror.XXXXXX")"
+          trap 'rm -rf -- "$mirror_dir"' EXIT
+          printf '%s\n' "$GITLAB_MIRROR_SSH_KEY" > "$mirror_dir/key"
+          unset GITLAB_MIRROR_SSH_KEY
+
+          # GitLab.com's published Ed25519 host key.
+          printf '%s\n' 'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf' > "$mirror_dir/known_hosts"
+          printf -v GIT_SSH_COMMAND 'ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=%q -i %q' \
+            "$mirror_dir/known_hosts" "$mirror_dir/key"
+          export GIT_SSH_COMMAND
+
+          git push git@gitlab.com:xret/pkgsnix.git HEAD:refs/heads/main
