@@ -7,7 +7,7 @@ the file's own header comment says how it works.
 
 - `pkgs/<name>/` holds everything of one package. The files a family of
   packages shares sit in one of them (`pkgs/microsoft-office` for the Office
-  apps). Nothing else goes under `pkgs/`.
+  apps). Font packages live under `pkgs/fonts/<name>/`.
 - What packages of different families share goes in a top-level folder
   named after what it holds, and a new kind gets a folder of its own:
   - `verify/`: checks that a download is upstream's (Apple code and
@@ -39,7 +39,7 @@ and every later step, as the module checks assume.
 
 | Path | Role |
 |---|---|
-| `flake.nix` | The outputs. Discovers `pkgs/*/package.nix` and the module files and builds all packages in one `makeScope`, so they can depend on each other by argument name. Filters `packages.<system>` by `meta.platforms`, except `fixedPlatforms` (packages that fetch another flake when evaluated). Lists the checks; their bodies sit next to what they check. |
+| `flake.nix` | The outputs. Discovers `pkgs/*/package.nix`, `pkgs/fonts/*/package.nix` and the module files and builds all packages in one `makeScope`, so they can depend on each other by argument name. Filters `packages.<system>` by `meta.platforms`, except `fixedPlatforms` (packages that fetch another flake when evaluated). Lists the checks; their bodies sit next to what they check. |
 | `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux each macOS download's `<name>-codesign`, `lint`, `firewall-rules`, `pkg-signature-sync` and the four module evaluations. |
 | `flake.nix` inputs | `nixpkgs`, `nix-darwin` and `home-manager` come from FlakeHub (`0.1`, rolling). The last two and `determinate` exist only for the module checks (and `determinate` for the nixos-shell guest); the first two follow `nixpkgs`, `determinate` keeps its own, as upstream recommends. |
 | `flake.nix` devShell | `nix develop`: the tools the checks run, from the same nixpkgs. Keep its list in sync when a check starts using another tool. |
@@ -51,7 +51,7 @@ and every later step, as the module checks assume.
 
 | Path | Role |
 |---|---|
-| `pkgs/<name>/package.nix` | The derivation. Prebuilt binaries read `version` and hashes from `hashes.json`. |
+| `pkgs/<name>/package.nix` | The derivation. The same package file layout applies under `pkgs/fonts/<name>/`. Prebuilt binaries read `version` and hashes from `hashes.json`. |
 | `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead. |
 | `pkgs/<name>/update.sh` | Optional. Bumps `hashes.json` to the latest upstream release; no-op when current. Sources `scripts/update-lib.sh` (or runs an `update.py` beside it). Run by `update.yml`. |
 | `pkgs/<name>/module.nix` | Optional. `self: { config, ... }: { ... }`, exported as both `darwinModules.<name>` and `nixosModules.<name>`. |

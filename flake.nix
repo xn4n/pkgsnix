@@ -65,10 +65,15 @@
         ];
       };
 
-      # Packages in the shared scope have a pkgs/<name>/package.nix.
-      pkgDirs = lib.filterAttrs (
-        name: type: type == "directory" && builtins.pathExists ./pkgs/${name}/package.nix
-      ) (builtins.readDir ./pkgs);
+      # Fonts share the package scope with the other packages.
+      packagesIn =
+        dir:
+        lib.mapAttrs (name: _: dir + "/${name}") (
+          lib.filterAttrs (
+            name: type: type == "directory" && builtins.pathExists (dir + "/${name}/package.nix")
+          ) (builtins.readDir dir)
+        );
+      pkgDirs = packagesIn ./pkgs/fonts // packagesIn ./pkgs;
       packageNames = builtins.attrNames pkgDirs;
 
       # Unfree packages this flake's own `packages` allow. Overlay users allow
@@ -106,7 +111,7 @@
         pkgs:
         let
           scope = lib.makeScope pkgs.newScope (
-            self: lib.genAttrs packageNames (name: self.callPackage ./pkgs/${name}/package.nix { })
+            self: lib.genAttrs packageNames (name: self.callPackage (pkgDirs.${name} + "/package.nix") { })
           );
         in
         lib.genAttrs packageNames (name: scope.${name});
@@ -127,14 +132,14 @@
         else
           lib.meta.availableOn pkgsFor.${system}.stdenv.hostPlatform pkg && !(pkg.meta.broken or false);
 
-      # Service modules, by file name in pkgs/<name>/: module.nix is exported for
+      # Service modules, by file name in the package directory: module.nix is exported for
       # both nix-darwin and NixOS, darwin-module.nix / nixos-module.nix for one,
       # home-module.nix for Home Manager.
       modulesFrom =
         file:
-        lib.genAttrs (builtins.filter (name: builtins.pathExists ./pkgs/${name}/${file}) packageNames) (
-          name: import ./pkgs/${name}/${file} self
-        );
+        lib.genAttrs (builtins.filter (
+          name: builtins.pathExists (pkgDirs.${name} + "/${file}")
+        ) packageNames) (name: import (pkgDirs.${name} + "/${file}") self);
       # Rolling builds: upstream replaces the file behind their URL with every
       # build, so a pin fails its hash until the next update. Left out of
       # checks; update.yml builds them when it bumps them.
