@@ -26,8 +26,8 @@ workflow; change it only when that general information changes.
 ## Layout
 
 See `LAYOUT.md`; keep it in sync when adding a kind of file or workflow.
-Packages go under `pkgs/`: one package's files in `pkgs/<name>/`, a family's
-shared files in one of its packages. What packages of different families share
+Packages go under `pkgs/`: fonts in `pkgs/fonts/<name>/`, other packages in
+`pkgs/<name>/`. Files shared by a family sit in one of its packages. What packages of different families share
 goes in a top-level folder named after what it holds, never under `pkgs/`:
 signature and install checks in `verify/`, Nix functions in `lib/`, the tools
 `update.sh` scripts use in `scripts/`, firewall rules in `firewall/`, modules

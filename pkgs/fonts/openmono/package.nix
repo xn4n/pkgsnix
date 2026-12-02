@@ -14,7 +14,7 @@ stdenvNoCC.mkDerivation {
   inherit version;
 
   src = fetchurl {
-    url = "https://github.com/anomalyco/openmono/releases/download/v${version}/OpenMono-${version}.zip";
+    url = "https://github.com/anomalyco/openmono/releases/download/v${version}/OpenMonoNerd-${version}.zip";
     inherit hash;
   };
 
@@ -27,6 +27,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     install -Dm644 -t "$out/share/fonts/truetype/openmono" ttf/*.ttf
     install -Dm644 OFL.txt "$out/share/licenses/openmono/OFL.txt"
+    cp -r licenses "$out/share/licenses/openmono/glyphs"
     runHook postInstall
   '';
 
@@ -37,12 +38,13 @@ stdenvNoCC.mkDerivation {
     for font in "$out"/share/fonts/truetype/openmono/*.ttf; do
       fc-scan "$font" >/dev/null
     done
-    test "$(fc-scan --format '%{family}' "$out/share/fonts/truetype/openmono/OpenMono-Regular.ttf")" = OpenMono
+    test "$(fc-scan --format '%{family}' "$out/share/fonts/truetype/openmono/OpenMonoNerd-Regular.ttf")" = "OpenMono Nerd"
+    cp -r licenses "$out/share/licenses/openmono/glyphs"
     runHook postInstallCheck
   '';
 
   meta = {
-    description = "Monospace font family designed for code";
+    description = "OpenMono monospace font with Nerd Fonts glyphs";
     homepage = "https://openmono.com/";
     license = lib.licenses.ofl;
     platforms = lib.platforms.unix;

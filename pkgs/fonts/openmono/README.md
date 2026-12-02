@@ -1,7 +1,7 @@
-# OpenMono
+# OpenMono Nerd
 
 [OpenMono](https://openmono.com/) is a monospace font for code, licensed under the
-SIL Open Font License 1.1. This package installs the standard family's TrueType
+SIL Open Font License 1.1. This package installs the Nerd variant’s TrueType
 faces on Linux and Apple Silicon macOS.
 
 ## Usage
@@ -19,10 +19,10 @@ For a user-level installation through Home Manager on Linux, add
 
 ## Updates and telemetry
 
-The package contains static font files and the upstream license. Updates come
+The package contains static font files and the upstream font and glyph licenses. Updates come
 through the flake.
 
 ## Maintenance
 
-The update workflow tracks the standard OpenMono release archive. The install
+The update workflow tracks the OpenMono Nerd release archive. The install
 check scans the installed TrueType faces and verifies the regular family name.
