@@ -56,6 +56,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [santa](santa) | Santa binary and file access authorization | macOS | nix-darwin | |
 | [tailscale](tailscale) | Tailscale CLI and node agent, for nixpkgs' `services.tailscale` | Linux | | |
 | [telegram](telegram) | Native Telegram for macOS (not Telegram Desktop) | macOS | | |
+| [tinycast](tinycast) | Native launcher, hotkeys, clipboard history and window management | macOS | Home Manager | |
 | [utm](utm) | UTM virtual machine host | macOS | | |
 | [whatsapp](whatsapp) | Native WhatsApp for macOS | macOS | Home Manager | yes |
 | [zed](zed) | Zed editor | macOS, Linux | Home Manager | |
