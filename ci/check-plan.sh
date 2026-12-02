@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# Plans check.yml's builds: writes `matrix` to GitHub Actions outputs, a JSON
-# list with one {system, runner, checks} entry (checks: names separated by
-# spaces) per system whose checks differ from the baseline, and [] when none
-# do, so a change that leaves a system's derivations alone starts no runner
-# for it. Also evaluates every package of every system (those checks leave
-# out too) and builds the formatting check, which takes the whole source and
-# so always differs. Otherwise evaluation only, so check.yml runs it on
-# Linux for every system. Needs gh, git, jq and nix.
+# Plans check.yml's builds. Writes the changed macOS check names and a JSON
+# Linux matrix to GitHub Actions outputs. Each Linux entry includes its
+# system, runner and check names. x86_64-linux always checks formatting.
+# Evaluation only. Needs gh, git, jq and nix.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${GH_REPO:?}"
 
-# Each system, and the runner that builds its checks.
+# The macOS runner is set in check.yml. Linux uses a per-system matrix.
 runners=(
+  "aarch64-darwin"
   "x86_64-linux ubuntu-latest"
   "aarch64-linux ubuntu-24.04-arm"
-  "aarch64-darwin macos-latest"
 )
 
 # The baseline: the newest successful Check of an ancestor of HEAD, from this
@@ -55,17 +51,24 @@ fi
 echo "Baseline: ${base:-none}"
 
 # Evaluation errors fail the job rather than silently skipping checks.
-matrix='[]'
+macos_checks=""
+linux_matrix='[]'
 for entry in "${runners[@]}"; do
   read -r system runner <<<"$entry"
   nix eval --json ".#packages.$system" \
     --apply 'ps: builtins.mapAttrs (n: p: p.drvPath) ps' >/dev/null
   checks="$(ci/changed-checks.sh "$system" "$base" | tr '\n' ' ' | sed 's/ *$//')"
+  if [ "$system" = x86_64-linux ]; then
+    # Formatting takes the whole source, so it always differs.
+    checks="formatting${checks:+ $checks}"
+  fi
   echo "To build on $system: ${checks:-nothing}"
-  [ -z "$checks" ] || matrix="$(jq -c --arg s "$system" --arg r "$runner" --arg c "$checks" \
-    '. + [{system: $s, runner: $r, checks: $c}]' <<<"$matrix")"
+  if [ "$system" = aarch64-darwin ]; then
+    macos_checks="$checks"
+  elif [ -n "$checks" ]; then
+    linux_matrix="$(jq -c --arg s "$system" --arg r "$runner" --arg c "$checks" \
+      '. + [{system: $s, runner: $r, checks: $c}]' <<<"$linux_matrix")"
+  fi
 done
 
-nix build --no-link -L .#checks.x86_64-linux.formatting
-
-echo "matrix=$matrix" >>"$GITHUB_OUTPUT"
+printf 'macos_checks=%s\nlinux_matrix=%s\n' "$macos_checks" "$linux_matrix" >>"$GITHUB_OUTPUT"

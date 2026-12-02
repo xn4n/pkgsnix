@@ -27,8 +27,8 @@ jobs:
   # derivation differs from a successful run of an ancestor (ci/check-plan.sh),
   # so a system the change leaves alone starts no runner, and a macOS runner,
   # which takes longer to get and to set up, starts only for macOS changes.
-  # No trustworthy baseline means building every check. Also evaluates every
-  # package and checks the formatting.
+  # No trustworthy baseline means building every check. This job evaluates
+  # derivations without building them.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -37,7 +37,8 @@ jobs:
       # To list the successful Check runs.
       actions: read
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      macos_checks: ${{ steps.plan.outputs.macos_checks }}
+      linux_matrix: ${{ steps.plan.outputs.linux_matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,20 +57,37 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: ci/check-plan.sh
 
-  # One runner per system with checks to build, building just those. No store
-  # cache between runs: most packages here are upstream's binaries, and
-  # restoring and saving a store took longer than fetching what a few
-  # changed checks need. Linux pulls the packages that compile for minutes
-  # from ret.cachix.org (ci/cached-packages.sh), which holds nothing for
-  # macOS.
-  build:
-    name: check (${{ matrix.system }})
+  macos:
+    name: check (aarch64-darwin)
     needs: plan
-    if: needs.plan.outputs.matrix != '[]'
+    if: needs.plan.outputs.macos_checks != ''
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - name: Build the changed macOS checks
+        env:
+          SYSTEM: aarch64-darwin
+          CHECKS: ${{ needs.plan.outputs.macos_checks }}
+        run: ci/build-checks.sh
+
+  # Run Linux only after macOS passes, or if the plan found no macOS work.
+  # Linux pulls cached packages from the public ret.cachix.org cache.
+  linux:
+    name: check (${{ matrix.system }})
+    needs: [plan, macos]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.macos.result == 'success' ||
+      (needs.macos.result == 'skipped' && needs.plan.outputs.macos_checks == ''))
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        include: ${{ fromJSON(needs.plan.outputs.linux_matrix) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -79,25 +97,18 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/nix
         with:
-          # Pull from ret.cachix.org, which is public: no token needed.
-          cachix: ${{ runner.os == 'Linux' }}
-      # --keep-going reports every failing check, not just the first.
-      - name: Build the checks that differ from the baseline
+          cachix: true
+      - name: Build the changed Linux checks
         env:
           SYSTEM: ${{ matrix.system }}
           CHECKS: ${{ matrix.checks }}
-        run: |
-          installables=()
-          for check in $CHECKS; do
-            installables+=(".#checks.$SYSTEM.\"$check\"")
-          done
-          nix build --no-link --keep-going -L "${installables[@]}"
+        run: ci/build-checks.sh
 
   # One status for every system, for the merge job below. Not required by a
   # branch rule: one would also reject update.yml's direct pushes to main.
   validated:
     name: Validate all systems
-    needs: [plan, build]
+    needs: [plan, macos, linux]
     if: always()
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -105,11 +116,13 @@ jobs:
       - name: Check build results
         env:
           PLAN: ${{ needs.plan.result }}
-          BUILD: ${{ needs.build.result }}
-          MATRIX: ${{ needs.plan.outputs.matrix }}
+          MACOS: ${{ needs.macos.result }}
+          MACOS_CHECKS: ${{ needs.plan.outputs.macos_checks }}
+          LINUX: ${{ needs.linux.result }}
         run: |
           [[ "$PLAN" == success ]]
-          [[ "$BUILD" == success || ( "$BUILD" == skipped && "$MATRIX" == "[]" ) ]]
+          [[ "$MACOS" == success || ( "$MACOS" == skipped && -z "$MACOS_CHECKS" ) ]]
+          [[ "$LINUX" == success ]]
 
   # An update/<name> branch that update.yml proposed and every system above
   # built (a system may be skipped, but only when the plan found nothing for
