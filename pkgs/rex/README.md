@@ -4,12 +4,12 @@
 all work: the `rex` command, which is both the CLI and the Rex server, from
 upstream's release archive (unfree). Nothing is compiled.
 
-Systems: `aarch64-darwin` only. Upstream also builds the binary for Intel
-Macs, Linux and Windows; this package covers Apple Silicon macOS.
+Systems: Apple Silicon macOS (`aarch64-darwin`), and Linux on x86-64 and
+ARM64 (`x86_64-linux` and `aarch64-linux`). Linux x86-64 requires SSE4.2.
 
-The package holds `bin/rex` as released, its linker signature intact. It
-doesn't include Rex for Mac, the app: its downloads are available only to
-beta testers who log in with Discord, and no public release lists them.
+The macOS binary keeps its linker signature. On Linux the binary uses the
+Nix store loader and can locate PAM at runtime. Rex for Mac is distributed
+separately to beta testers through Discord sign-in.
 
 Rex is in testing. Until upstream publishes a stable release, the package
 follows the preview channel, as upstream's install script does.
@@ -47,7 +47,6 @@ request: Rex runs shells and agents with the user's access.
 
 ## Maintenance
 
-On a bump, check that the release still lists `rex-darwin-arm64.zip` with
-the `rex` binary alone at its top level, and what upstream's
-[Nix flake](https://pkgs.superlogical.com/rex/nix/preview.tar.gz) installs
-on macOS beside `bin/rex`.
+On a bump, check that each platform archive still contains `rex` at its top
+level. The Linux binary patching follows upstream’s
+[Nix flake](https://pkgs.superlogical.com/rex/nix/preview.tar.gz).

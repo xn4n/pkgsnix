@@ -3,6 +3,10 @@
   stdenvNoCC,
   fetchurl,
   unzip,
+  stdenv,
+  patchelf,
+  glibc,
+  pam,
 }:
 
 let
@@ -10,31 +14,50 @@ let
   # rewrite them. Downloads are named after the commit they were built from.
   sources = lib.importJSON ./hashes.json;
   inherit (sources) version channel commit;
+  inherit (stdenv.hostPlatform) system isLinux;
+  platforms = {
+    aarch64-darwin = "darwin-arm64";
+    aarch64-linux = "linux-arm64";
+    x86_64-linux = "linux-amd64";
+  };
+  platform = platforms.${system};
 in
 stdenvNoCC.mkDerivation {
   pname = "rex";
   inherit version;
 
-  # Upstream's release archive for Apple Silicon: the rex binary alone (the
+  # Upstream's release archive: the rex binary alone (the
   # CLI and the server), with no enclosing directory.
   src = fetchurl {
-    url = "https://blob.superlogical.com/download/rex/${channel}/${commit}/rex-darwin-arm64.zip";
-    hash = sources.hashes.aarch64-darwin;
+    url = "https://blob.superlogical.com/download/rex/${channel}/${commit}/rex-${platform}.zip";
+    hash = sources.hashes.${system};
   };
 
-  nativeBuildInputs = [ unzip ];
+  nativeBuildInputs = [ unzip ] ++ lib.optional isLinux patchelf;
   sourceRoot = ".";
 
   dontConfigure = true;
   dontBuild = true;
-  # The binary carries the linker's ad-hoc signature, which Apple Silicon
-  # needs to run it: stripping or patching would break it.
+  # Preserve the Apple Silicon signature and the Linux runpath for PAM,
+  # which Rex loads at runtime.
   dontStrip = true;
   dontFixup = true;
 
   installPhase = ''
     runHook preInstall
     install -Dm755 rex "$out/bin/rex"
+  ''
+  + lib.optionalString isLinux ''
+    # Set the runpath before the interpreter to avoid patchelf#674.
+    patchelf --set-rpath "${
+      lib.makeLibraryPath [
+        glibc
+        pam
+      ]
+    }" "$out/bin/rex"
+    patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} "$out/bin/rex"
+  ''
+  + ''
     runHook postInstall
   '';
 
@@ -51,9 +74,7 @@ stdenvNoCC.mkDerivation {
     homepage = "https://www.superlogical.com/rex/docs";
     license = lib.licenses.unfree;
     mainProgram = "rex";
-    # Upstream also builds for Intel Macs; this flake declares only Apple
-    # Silicon.
-    platforms = [ "aarch64-darwin" ];
+    platforms = builtins.attrNames platforms;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 }

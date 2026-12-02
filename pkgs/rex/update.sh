@@ -24,13 +24,19 @@ skip_if_current rex "$version"
 commit="$(jq -er .commit <<<"$release")"
 [[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "rex: unexpected commit '$commit'" >&2; exit 1; }
 
-# The macOS archive holds only the rex binary, for Apple Silicon.
-artifact="$(jq -ec '.artifacts[] | select(.os == "darwin" and .arch == "arm64" and .filename == "rex-darwin-arm64.zip")' <<<"$release")"
-url="https://blob.superlogical.com/download/rex/$channel/$commit/rex-darwin-arm64.zip"
-[ "$(jq -er .downloadUrl <<<"$artifact")" = "$url" ] ||
-  { echo "rex: the release API lists another download URL than $url" >&2; exit 1; }
-hash="$(prefetch "$url" "$(jq -er .sha256 <<<"$artifact")")"
+hashes='{}'
+for target in aarch64-darwin=darwin-arm64 aarch64-linux=linux-arm64 x86_64-linux=linux-amd64; do
+  system=${target%%=*}
+  platform=${target#*=}
+  filename="rex-$platform.zip"
+  artifact="$(jq -ec --arg filename "$filename" '.artifacts[] | select(.filename == $filename)' <<<"$release")"
+  url="https://blob.superlogical.com/download/rex/$channel/$commit/$filename"
+  [ "$(jq -er .downloadUrl <<<"$artifact")" = "$url" ] ||
+    { echo "rex: the release API lists another download URL than $url" >&2; exit 1; }
+  hash="$(prefetch "$url" "$(jq -er .sha256 <<<"$artifact")")"
+  hashes="$(jq --arg system "$system" --arg hash "$hash" '. + {($system): $hash}' <<<"$hashes")"
+done
 
-jq -n --arg v "$version" --arg c "$channel" --arg r "$commit" --arg h "$hash" \
-  '{version: $v, channel: $c, commit: $r, hashes: {"aarch64-darwin": $h}}' > hashes.json
+jq -n --arg v "$version" --arg c "$channel" --arg r "$commit" --argjson h "$hashes" \
+  '{version: $v, channel: $c, commit: $r, hashes: $h}' > hashes.json
 echo "rex: $current -> $version"
