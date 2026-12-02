@@ -10,11 +10,11 @@ With the overlay enabled in NixOS or nix-darwin, add the font to the system
 configuration.
 
 ```nix
-fonts.packages = [ pkgs.xr3t.openmono ];
+fonts.packages = [ pkgs.xr3t.openmono-nerd ];
 ```
 
 For a user-level installation through Home Manager on Linux, add
-`pkgs.xr3t.openmono` to `home.packages` and set
+`pkgs.xr3t.openmono-nerd` to `home.packages` and set
 `fonts.fontconfig.enable = true;`.
 
 ## Updates and telemetry
