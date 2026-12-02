@@ -18,6 +18,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [1mcp](1mcp) | Runtime that serves many MCP servers behind one endpoint | macOS, Linux | NixOS | |
 | [anoa](anoa) | Headless browser for agents (CDP, a command per action) | macOS, Linux | | |
 | [antigravity-cli](antigravity-cli) | Google Antigravity CLI (`agy`) | macOS, Linux | | yes |
+| [atuin](atuin) | Searchable shell history and session tracking | macOS, Linux | | |
 | [bend](bend) | Bend, a parallel functional language | macOS, Linux | | |
 | [claude-code](claude-code) | Claude Code CLI | macOS, Linux | | yes |
 | [claude-desktop](claude-desktop) | Claude Desktop app | macOS | | yes |
