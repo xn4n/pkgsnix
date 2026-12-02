@@ -137,9 +137,9 @@
       # home-module.nix for Home Manager.
       modulesFrom =
         file:
-        lib.genAttrs (builtins.filter (name: builtins.pathExists (pkgDirs.${name} + "/${file}")) packageNames) (
-          name: import (pkgDirs.${name} + "/${file}") self
-        );
+        lib.genAttrs (builtins.filter (
+          name: builtins.pathExists (pkgDirs.${name} + "/${file}")
+        ) packageNames) (name: import (pkgDirs.${name} + "/${file}") self);
       # Rolling builds: upstream replaces the file behind their URL with every
       # build, so a pin fails its hash until the next update. Left out of
       # checks; update.yml builds them when it bumps them.
