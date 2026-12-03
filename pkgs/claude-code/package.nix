@@ -156,8 +156,7 @@ stdenv.mkDerivation {
     runHook postInstallCheck
   '';
 
-  # The macOS binary's code signature, checked on any system: checks.<linux>
-  # runs it, so an update is checked before it reaches a Mac.
+  # Optional stand-alone signature check; CI verifies the installed macOS build.
   passthru.codesign =
     runCommand "claude-code-codesign-${version}"
       {

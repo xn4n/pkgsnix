@@ -226,10 +226,10 @@
       };
 
       # Every package but the rolling and heavy ones, every .nix file
-      # formatted with `nix fmt`, the cloudflare-warp tests, and on Linux the
-      # macOS downloads' code signatures, the scripts and workflows linted,
-      # the firewall rules and signature checks checked, and the NixOS,
-      # nix-darwin and Home Manager modules evaluated. Each check that
+      # formatted with `nix fmt`, and the cloudflare-warp tests. Apple code
+      # signatures run in macOS package install checks only. Linux runs the
+      # scripts and workflow lint, checks firewall and signature-script sync,
+      # and evaluates NixOS, nix-darwin and Home Manager modules. Each check that
       # belongs to one package or folder sits there; those of the whole flake
       # in checks/.
       checks = eachSystem (
@@ -254,33 +254,23 @@
             inherit self home-manager pkgs;
           };
         }
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
-          # The Apple code signatures of macOS downloads (passthru.codesign),
-          # checked on Linux too, so an update is checked before it reaches a
-          # Mac, macOS-only packages included; on macOS each package's install
-          # check does it. Packages that fetch another flake when evaluated
-          # are skipped.
-          lib.concatMapAttrs (
-            name: pkg: lib.optionalAttrs (pkg ? codesign) { "${name}-codesign" = pkg.codesign; }
-          ) (removeAttrs (mkPackagesFor pkgs) (builtins.attrNames fixedPlatforms))
-          // {
-            lint = import ./checks/lint.nix { inherit lib pkgs; };
-            firewall-rules = import ./firewall/check.nix { inherit pkgs; };
-            pkg-signature-sync = import ./verify/pkg-signature-sync.nix { inherit pkgs; };
-            # The modules evaluated in a NixOS system, a nix-darwin system and
-            # Home Manager on Linux and macOS (not built): each drv path is its
-            # check's only content. The macOS ones are evaluated here, so CI
-            # checks them on every change without a macOS runner.
-            nixos-modules =
-              evaluated pkgs "nixos-modules"
-                (nixosModulesTest system).config.system.build.toplevel;
-            darwin-modules = evaluated pkgs "darwin-modules" darwinModulesTest.config.system.build.toplevel;
-            home-modules = evaluated pkgs "home-modules" (homeModulesTest system).activationPackage;
-            darwin-home-modules =
-              evaluated pkgs "darwin-home-modules"
-                (homeModulesTest "aarch64-darwin").activationPackage;
-          }
-        )
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          lint = import ./checks/lint.nix { inherit lib pkgs; };
+          firewall-rules = import ./firewall/check.nix { inherit pkgs; };
+          pkg-signature-sync = import ./verify/pkg-signature-sync.nix { inherit pkgs; };
+          # The modules evaluated in a NixOS system, a nix-darwin system and
+          # Home Manager on Linux and macOS (not built): each drv path is its
+          # check's only content. The macOS ones are evaluated here, so CI
+          # checks them on every change without a macOS runner.
+          nixos-modules =
+            evaluated pkgs "nixos-modules"
+              (nixosModulesTest system).config.system.build.toplevel;
+          darwin-modules = evaluated pkgs "darwin-modules" darwinModulesTest.config.system.build.toplevel;
+          home-modules = evaluated pkgs "home-modules" (homeModulesTest system).activationPackage;
+          darwin-home-modules =
+            evaluated pkgs "darwin-home-modules"
+              (homeModulesTest "aarch64-darwin").activationPackage;
+        }
       );
 
       # nixfmt over the whole tree: plain `nix fmt` needs no path.

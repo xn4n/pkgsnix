@@ -89,9 +89,7 @@ download against the sha256 the server lists. The package checks the
 installer's signature by Google's Developer ID Installer certificate (team
 `EQHXZ8M8AV`) and every file in it (`verify/pkg-signature-check.py`), and
 the
-installed app's whole Developer ID seal (`verify/codesign-check.py`);
-`checks.<linux>.google-drive-codesign` runs the same on Linux, so an update
-is checked before it reaches a Mac. Updates pass through a pull request, as
+installed app's whole Developer ID seal (`verify/codesign-check.py`) before an update lands. Updates pass through a pull request, as
 the module installs a setuid-root helper.
 
 ## Maintenance

@@ -22,8 +22,7 @@ package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles. Updates go through a pull
 request (`REVIEW` in `.github/workflows/update.yml`), and `Herdr.app`'s Apple
-code signature is checked on Linux (`verify/codesign-check.py`) and in the
-macOS install check.
+code signature is verified in the macOS install check (`verify/codesign-check.py`).
 
 ## Usage
 

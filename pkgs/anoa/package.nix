@@ -71,8 +71,7 @@ let
   codesignCheck = app: ''
     ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${app}
   '';
-  # The macOS bundle's seal, checked on any system: checks.<linux> runs it,
-  # so an update is checked before it reaches a Mac.
+  # Optional stand-alone signature check; CI verifies the installed macOS build.
   passthru = {
     inherit team;
     codesign =

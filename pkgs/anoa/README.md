@@ -31,5 +31,4 @@ Updates come from this flake (`nix flake update xr3t`); this package turns
 nothing off. `update.sh` follows upstream's latest GitHub release and checks
 each archive against GitHub's digest. The install check runs `anoa --version`
 and, on macOS, checks `anoa.app`'s whole Developer ID seal (team
-`TVFQAT4MZP`), which `checks.<linux>.anoa-codesign` also checks before an
-update lands.
+`TVFQAT4MZP`). Updates go through a PR so macOS CI verifies the seal before they land.

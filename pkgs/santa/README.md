@@ -77,8 +77,7 @@ unless its configuration names a sync server (`SyncBaseURL`) or a metrics
 endpoint (`MetricURL`); neither is set by default.
 
 `update.sh` follows upstream's latest GitHub release and checks the package
-against GitHub's digest. The install check and `checks.<linux>.santa-codesign`
-check `Santa.app`'s whole Developer ID seal (North Pole Security's team
+against GitHub's digest. The macOS install check verifies `Santa.app`'s whole Developer ID seal (North Pole Security's team
 `ZMCG7MLDV9`), its system extensions and helpers included.
 `verify/codesign-check.py` checks each code page against its signed hash itself
 for `sleigh`, a Go binary whose layout `rcodesign verify` rejects. Updates

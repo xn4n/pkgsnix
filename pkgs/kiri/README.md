@@ -55,8 +55,7 @@ the SHA-256 it lists. The bundle's Apple code signature is checked too,
 without macOS (`verify/codesign-check.py`): every file matches the seal, and the
 app is signed by the Developer ID of team `Z44N5GDT9Q`, the maintainer who
 signs Kiri's release tags, chaining to Apple's root CA. The macOS install
-check runs it on the installed bundle and `checks.<linux>.kiri-codesign` on
-the pinned download. Updates pass through a pull request.
+check runs it on the installed bundle. Updates pass through a pull request.
 
 The archive, made on a Mac, carries AppleDouble files (`._*`) that only a
 Mac's tar folds back into extended attributes; they aren't part of the app

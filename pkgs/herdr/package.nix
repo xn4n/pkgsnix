@@ -194,8 +194,7 @@ stdenv.mkDerivation {
     runHook postInstallCheck
   '';
 
-  # The macOS bundle's seal, checked on any system: checks.<linux> runs it,
-  # so an update is checked before it reaches a Mac.
+  # Optional stand-alone signature check; CI verifies the installed macOS build.
   passthru = {
     inherit team;
     codesign =

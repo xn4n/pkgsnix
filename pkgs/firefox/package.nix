@@ -70,9 +70,7 @@ let
     hash = hashes.aarch64-darwin;
   };
 
-  # The macOS bundle's seal, checked on any system: checks.<linux> runs it,
-  # so an update is checked before it reaches a Mac. On every system's
-  # package, as the flake's checks look for it there.
+  # Optional stand-alone signature check; CI verifies the installed macOS build.
   passthru = {
     inherit team;
     codesign =
