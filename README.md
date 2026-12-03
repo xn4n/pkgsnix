@@ -154,64 +154,68 @@ allows it; each package's README says how.
 
 ## Questions
 
-**How is this different from upstream's own Nix flake?** Where upstream
-ships one, the package and its modules here are built from it, pinned to the
-same release (`hermes-agent`, `rex`): the options are upstream's, and
-`pkgs.xr3t.<name>` and `<kind>Modules.<name>` stay the way to use them. What
-this flake adds is one input for every package, updates on its schedule, and
-self-update, update checks and telemetry turned off.
+**What is this flake for?** One input that gathers prebuilt apps and
+upstream's own flakes, so a configuration adds `github:xr3t/pkgsnix` once
+instead of an input per program. Each package is upstream's release as
+published, looked for twice a day; where upstream ships a Nix flake, the
+package and its modules are built from it at the same release
+(`hermes-agent`, `rex`).
 
-**Does the overlay replace anything in nixpkgs?** No. It only adds
-`pkgs.xr3t`; `pkgs.codex` and every other nixpkgs attribute stay nixpkgs'.
+**Follow nixpkgs or not?** The flake's own nixpkgs is FlakeHub's `0.1`, the
+one the checks run against.
 
-**How quickly do new releases arrive?** The update workflow runs twice a
-day. Most updates land on `main` as soon as they build; those of packages
-that run as root or with the user's access go through a pull request and
-land once every system's checks pass. A package still behind after a day
-can be reported as an issue.
+- With `inputs.nixpkgs.follows`, the configuration's nixpkgs builds
+  everything: one nixpkgs in the lock and in the store. Where that nixpkgs is
+  FlakeHub's `0.1` too, only its revision differs from the checked one.
+- Without it, `xr3t.packages.<system>.<name>` is exactly what CI built and
+  cached, at the cost of a second nixpkgs in the lock and the store.
 
-**How is one version kept, or an update rolled back?** `nix flake update
-xr3t` moves every package at once, and the configuration's own generations
-(or `nix profile rollback`) undo it. To hold a package back, add the flake a
-second time at an older commit and take that package from it:
+On macOS no package compiles, so following costs nothing. On Linux it
+decides whether the compiled packages come from the cache (next questions).
+
+**Does anything compile locally?** Not on macOS: every package there is
+upstream's binary, downloaded and checked against its hash. On Linux,
+`hermes-agent` (x86_64 only) is built from upstream's own lock whatever the configuration
+follows, and comes from `ret.cachix.org`. `llama` comes from it as
+`xr3t.packages.<system>.llama` without `follows`; with `follows`, or
+through the overlay, it compiles. The `nixos-shell` guest is in the cache
+for the flake's own lock only: run it from the flake
+(`nix run github:xr3t/pkgsnix/<commit>#nixos-shell`), not from a
+configuration that follows nixpkgs. The cache:
 
 ```nix
-inputs.xr3t-pinned.url = "github:xr3t/pkgsnix/<commit>";
-# ...
-environment.systemPackages = [ xr3t-pinned.packages.${pkgs.stdenv.hostPlatform.system}.codex ];
+nix.settings = {
+  extra-substituters = [ "https://ret.cachix.org" ];
+  extra-trusted-public-keys = [ "ret.cachix.org-1:HMnojVQWxSIXaxj3+q1s3RzzCPXXIIamAMCYeMEcNP8=" ];
+};
 ```
 
 **Why does evaluation fail with "has an unfree license"?** The overlay
 builds against the configuration's nixpkgs, which refuses unfree packages
-until they are allowed, by name:
+until they are allowed by name:
 
 ```nix
 nixpkgs.config.allowUnfreePredicate =
   pkg: builtins.elem (lib.getName pkg) [ "claude-code" "rex" ];
 ```
 
-`xr3t.packages.<system>.<name>` allows them already.
+`xr3t.packages.<system>.<name>` and `nix run` allow them already.
 
-**Does anything get compiled?** Almost never: most packages are upstream's
-binaries, downloaded and checked. The two that compile for minutes,
-`hermes-agent` and `llama`, are in the `ret.cachix.org` cache (see
-[hermes-agent](pkgs/hermes-agent/README.md#usage) for its key). `llama`
-is fetched from it as `xr3t.packages.<system>.llama` while the input keeps
-the flake's own nixpkgs (no `follows`); through the overlay it is built
-against the configuration's nixpkgs, and compiled.
+**Does the overlay replace anything in nixpkgs?** No. It only adds
+`pkgs.xr3t`; `pkgs.codex` and every other nixpkgs attribute stay nixpkgs'.
 
-**Intel Macs or 32-bit Linux?** Not built or checked: the flake's systems
-are Apple Silicon macOS and x86_64 and aarch64 Linux, and each package
-covers those of them upstream ships a native binary for, as the package
-table lists.
+**How is a version held back or rolled back?** Through the configuration's
+own `flake.lock`: `nix flake update xr3t` moves every package at once, and
+reverting the lock or switching to an earlier generation undoes it. A URL
+with a commit (`github:xr3t/pkgsnix/<commit>`) holds the whole flake there.
 
-**Lix, or Nix without Determinate?** Any Nix with flakes works. CI and the
-module checks run Determinate Nix, so the `determinate` lines in the
-examples above are optional.
+**Which systems?** Apple Silicon macOS and x86_64 and aarch64 Linux, each
+package on those its upstream ships a native binary for (the package
+table). Intel Macs are not built.
 
-**Can packages be used without the overlay?** Yes: as
-`xr3t.packages.<system>.<name>`, built against the flake's pinned nixpkgs,
-or straight from the command line (`nix run`, `nix profile add`).
+**Which Nix?** CI, the checks and the module examples use Determinate Nix.
+Another Nix with flakes enabled installs the packages too, but isn't
+checked; leave out the `determinate` lines with it.
 
 ## References
 
