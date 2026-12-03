@@ -4,6 +4,8 @@
 supported coding agent sessions. The package installs the official MIT-licensed
 CLI for Apple Silicon macOS and x86-64 and ARM64 Linux.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 Home Manager's built-in Atuin module configures the shell integration. With

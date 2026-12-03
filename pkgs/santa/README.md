@@ -12,6 +12,9 @@ GUI agent, `santactl`, the helper services and the system extensions) and
 `bin/santactl`. The installer's launch job that migrates from Google's Santa
 is left out.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

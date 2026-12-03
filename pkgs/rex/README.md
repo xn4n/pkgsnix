@@ -25,6 +25,9 @@ separately to beta testers through Discord sign-in.
 Rex is in testing. Until upstream publishes a stable release, the package
 follows the preview channel, as upstream's install script does.
 
+**How it's installed:** upstream's prebuilt release, with the files and
+modules of upstream's own Nix flake; nothing compiles.
+
 ## Usage
 
 ```nix

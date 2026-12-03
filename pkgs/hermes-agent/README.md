@@ -27,6 +27,10 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
 - `meta.platforms` is `x86_64-linux` only, so other CI runners skip the build
   and the Cachix cache only holds its x86_64-linux closure.
 
+**How it's installed:** built by upstream's own Nix flake, which compiles
+it. CI builds it for `x86_64-linux` and pushes it to `ret.cachix.org`, so a
+configuration with that cache downloads it instead (see Usage).
+
 ## Usage
 
 Two modules, both upstream's from the pinned commit with

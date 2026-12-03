@@ -7,6 +7,10 @@ runs [Determinate Nix](https://docs.determinate.systems) (Determinate's NixOS
 module, with Determinate Nixd as its daemon) with flakes enabled, includes
 `jq` and `ripgrep` and uses QEMU user networking for outbound access.
 
+**How it's installed:** a NixOS guest built from nixpkgs. CI builds the
+guest and its launcher and pushes them to `ret.cachix.org`; running a commit
+the Cache workflow has built downloads them instead (see Usage).
+
 ## Usage
 
 Configure the public `ret` Cachix cache, then run a revision whose Cache workflow

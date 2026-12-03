@@ -18,6 +18,9 @@ is the command's name from before, as upstream's packages install it.
 
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

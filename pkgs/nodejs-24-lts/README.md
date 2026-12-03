@@ -7,6 +7,9 @@ install/lifecycle scripts: Nix extracts both archives, pins npm/npx JavaScript
 shebangs to this runtime, and patches Linux dynamic-library paths.
 The signed macOS Node executable is not modified or re-signed.
 
+**How it's installed:** assembled from the official Node.js and npm release
+archives; nothing compiles.
+
 ## Usage
 
 ```sh

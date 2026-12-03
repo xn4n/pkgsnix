@@ -25,6 +25,9 @@ to allow `firefox` and `firefox-unwrapped`.
 nixpkgs packages the same Mozilla builds as `firefox-bin`; this package
 follows Mozilla's releases directly, on the day they ship.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

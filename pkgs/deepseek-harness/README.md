@@ -3,6 +3,10 @@
 Packages the upstream `dsh` CLI for Apple Silicon macOS and x86_64 and
 AArch64 Linux. The package includes the browser UI shipped with the CLI.
 
+**How it's installed:** assembled from upstream's published npm packages,
+with dependencies lifted past their advisories (see Security overrides);
+nothing compiles.
+
 ## Usage
 
 Home Manager installs the package for one user with the pkgsnix overlay.

@@ -13,6 +13,9 @@ upstream and left untouched (`dontFixup`). Home Manager and nix-darwin link
 User config (`init.lua`, extra plugins, colours) still goes in
 `~/.config/lite-xl/`. `update.sh` bumps to the latest upstream release.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

@@ -9,6 +9,9 @@ On macOS, `telegram` runs the app's copy in Home Manager's, then nix-darwin's
 app folder when its executable, `Info.plist` and code-signature seal match the
 package's, and falls back to the store bundle.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

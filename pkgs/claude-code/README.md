@@ -5,6 +5,8 @@ binary `claude.ai/install.sh` installs, on its `latest` channel. Unfree:
 overlay users must allow `claude-code` in their nixpkgs configuration.
 Nothing is compiled.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 ```nix

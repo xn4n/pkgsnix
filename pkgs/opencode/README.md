@@ -26,6 +26,8 @@ runtime go to `~/.cache/opencode`, as upstream does.
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The x86_64 binary
 needs AVX2 (upstream's `-baseline` build is for older CPUs).
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 ```nix

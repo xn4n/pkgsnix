@@ -15,6 +15,8 @@ pinned by hash in `hashes.json` (the same checksums as upstream's
 Nothing is compiled, and the binary is installed unmodified (no strip, no
 patchelf): the license allows redistribution only of the original binary.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## License: unfree
 
 The daemon and CLI are proprietary freeware (free to use and redistribute

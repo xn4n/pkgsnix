@@ -15,6 +15,8 @@ checksums for:
 On Linux the binaries are patched with `autoPatchelfHook` so they
 run on NixOS.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 ```nix

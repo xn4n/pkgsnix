@@ -15,6 +15,9 @@ is a universal (Apple Silicon and Intel) bundle, installed untouched;
 nothing is compiled. Microsoft ships no native Linux build, so Linux is
 unsupported. macOS 15 or later, as the installers require.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

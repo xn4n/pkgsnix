@@ -10,6 +10,10 @@ tools and system libraries must be cached to avoid compiling those dependencies;
 check the dry run first. The npm assembly hook uses nixpkgs' cached Node tooling;
 the installed Pi launcher and npm use `nodejs-24-lts`.
 
+**How it's installed:** assembled from upstream's published npm packages,
+with dependencies lifted past their advisories (see Security overrides);
+nothing compiles.
+
 ## Usage
 
 ```sh

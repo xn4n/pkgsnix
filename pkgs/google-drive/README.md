@@ -21,6 +21,9 @@ the partition. The installer holds four components:
 - shortcuts to the Docs, Sheets and Slides web apps (scripts that open them
   in a browser): left out.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

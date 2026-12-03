@@ -4,6 +4,9 @@
 history and window management. The package installs upstream's signed app for
 Apple Silicon on macOS 26 or later, under the AGPL-3.0-or-later license.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 With the overlay enabled in nix-darwin:
