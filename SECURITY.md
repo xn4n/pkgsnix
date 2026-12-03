@@ -36,7 +36,11 @@ fixes; there are no release branches.
 - **Dependencies follow upstream's lock.** A package assembled from
   upstream's own lockfile installs exactly what that lock names, advisories
   included; they close when upstream ships a new lock and the next update
-  picks it up.
+  picks it up. The npm packages (`pi`, `deepseek-harness`) are the
+  exception: `security-overrides.json` lifts a vulnerable dependency to its
+  first patched release within the same major version, changing nothing
+  else in the lock, and the update drops each override once upstream's own
+  pins reach it.
 - **Rolling builds.** `ghostty-tip` follows upstream builds that are
   replaced in place; its pin only downloads until the next build.
 
@@ -166,6 +170,7 @@ one. On macOS (launchd) there is none.
 |---|---|---|
 | `littlesnitch` | upstream's own unit | its capability bounding set and sandbox |
 | `hermes-agent` | upstream's NixOS module, its own system user | upstream's hardening |
+| `rex` | upstream's NixOS module: a shared server as its own system user `rex`, or a login server as root (PAM) that runs a server per account as that account | none |
 | `rayfish` | upstream's unit, root (TUN device, routes, resolver) | none |
 | `cloudflare-warp` | upstream's `warp-svc.service` on NixOS, its launchd job on macOS; root (tunnel, routes, DNS) | its capability bounding set only |
 | `tailscale` | no module here: nixpkgs' `services.tailscale` with this package's upstream unit; root (TUN device, routes, firewall) | none |

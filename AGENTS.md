@@ -9,7 +9,9 @@ behavior. Remote: `xr3t/pkgsnix`.
 Prefer a package's own README (`pkgs/<name>/README.md`) to the repository's
 `README.md`. Write what concerns a package there, and give the package a
 README if it has none, in this order: a title and what the package
-installs (systems, unfree); `## Usage`, opening with a snippet that uses
+installs (systems, unfree), ending with a `**How it's installed:**` line
+(which way of "What a package installs", and for a compiled one, where it is
+cached); `## Usage`, opening with a snippet that uses
 `pkgs.xr3t.<name>` (the overlay), then its module's options; any sections of
 its own; `## Updates and telemetry`, what it turns off and how to turn it
 back on; `## Maintenance`, what to recheck on a bump. What concerns several packages goes
@@ -69,6 +71,58 @@ upstream native release is missing; leave that system unsupported and say so.
    (gotchas, what to recheck on a bump) go in that README or as comments in
    the package's own files, not in this file.
 4. `git add` new files; flakes ignore untracked files.
+
+### What a package installs
+
+Nothing compiles on the user's machine. In order of preference:
+
+1. Upstream's own Nix flake, where it compiles nothing (it installs
+   upstream's release binaries) or upstream caches what it builds.
+2. Upstream's prebuilt release, signed where upstream signs it (a macOS
+   app's Developer ID and notarization), as its installer ships it. A flake
+   that compiles from source isn't used; take only what it adds to the
+   release (modules, data files), as `rex` does.
+3. Assembled from published artifacts without compiling (`pi`, from npm
+   packages).
+4. Compiled here only where upstream publishes no usable binary (`llama`,
+   and `hermes-agent` through upstream's flake and lock): then the package
+   goes in `ci/cached-packages.sh`, so CI pushes it to
+   `ret.cachix.org`. That cache holds 5 GB in all; check what a package's
+   closure adds before caching it.
+
+### Upstream's own Nix flake
+
+Where upstream ships a Nix flake that compiles nothing, reuse it rather than
+rewrite it, and still
+expose the package as `pkgs.xr3t.<name>` and its modules under
+`<kind>Modules.<name>`. Pin the flake in `hashes.json` by a locked reference
+(a commit and `narHash`, or a release's immutable tarball URL and its hash),
+never as an input of `flake.nix`: `update.sh` bumps it with the package, and
+consumers' lock files don't grow an entry per package.
+
+- A package built from source with upstream's lock (`hermes-agent`): call
+  the flake's package through `builtins.getFlake` and list the package in
+  `fixedPlatforms`. It builds against upstream's nixpkgs, not the
+  consumer's.
+- A prebuilt binary (`rex`): build it in `package.nix` against the
+  consumer's nixpkgs, as upstream's flake does, and take the files the
+  release archive lacks from the flake fetched at build time (`fetchzip`).
+  Import its modules unchanged, with `self` set to this flake so their
+  `package` defaults to this flake's, from the same pin fetched at
+  evaluation (`builtins.fetchTarball`, `pkgs/<name>/upstream.nix`).
+- `update.sh` cross-checks what the flake pins (versions, URLs, sha256s)
+  against upstream's release data, and the README names the flake and what
+  of it is used, with what to diff on a bump.
+
+### npm dependencies with an advisory
+
+An npm package assembled from a lock (`pi`, `deepseek-harness`) lifts a
+dependency with a published advisory to its first patched release in
+`pkgs/<name>/security-overrides.json` (`"<package>": "^<patched>"`), when
+that release keeps the major version upstream asks for; `update.sh` applies
+the file with `npm_security_overrides`, which also drops an override once
+upstream's own pins meet it. A fix that needs a new major version waits for
+upstream.
 
 For a macOS profile command that launches an executable inside an app bundle,
 use `lib/app-copy-launcher.nix` so it prefers a matching installed copy and

@@ -19,6 +19,9 @@ package's, and falls back to the store bundle.
   agents in the background. The app looks for it on `PATH` (and in
   `~/.local/bin`), so installing this package is enough.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 Through the module (nix-darwin or NixOS), which also covers launches from

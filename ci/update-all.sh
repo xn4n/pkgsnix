@@ -43,9 +43,22 @@ ours() {
 # nixpkgs input.
 paths() { if [ "$1" = nixpkgs ]; then echo flake.lock; else echo "pkgs/$1"; fi; }
 
+# The body of <name>'s pull request, for a reviewer: the versions, where
+# upstream says what changed (meta.changelog, else meta.homepage), and the
+# files the update touches. Read before the update is committed.
+describe() {
+  local name=$1 old=$2 new=$3 link
+  link="$(nix eval --raw ".#packages.$UPDATE_SYSTEM.\"$name\".meta" \
+    --apply 'm: m.changelog or m.homepage or ""' 2>/dev/null || true)"
+  printf 'Updates %s from %s to %s.\n' "\`$name\`" "${old:-nothing}" "$new"
+  [ -z "$link" ] || printf '\nUpstream: %s\n' "$link"
+  # git status, not git diff: it lists the files an update adds too.
+  printf '\nChanged files:\n\n%s\n%s\n%s\n' '```' "$(git status --short -- "pkgs/$name")" '```'
+}
+
 # Puts a checked update on update/<name>, on top of main, opens (or retitles)
-# its pull request, and starts check.yml there for the other systems, which
-# merges it once they all pass: this token's pushes start no workflow
+# its pull request with $body, and starts check.yml there for the other
+# systems, which merges it once they all pass: this token's pushes start no workflow
 # themselves.
 propose() {
   local name=$1 title=$2 branch="update/$1" commit commit_sha
@@ -59,10 +72,9 @@ propose() {
   git_auth push -qf origin "HEAD:refs/heads/$branch"
   git switch -q main
   if [ "$(gh pr view "$branch" --json state -q .state 2>/dev/null)" = OPEN ]; then
-    gh pr edit "$branch" --title "$title" >/dev/null
+    gh pr edit "$branch" --title "$title" --body "$body" >/dev/null
   else
-    gh pr create --head "$branch" --base main --title "$title" \
-      --body "Automated update of \`$name\`, built by the Update workflow on $UPDATE_SYSTEM; check.yml runs the other systems and merges this pull request once all of them pass." ||
+    gh pr create --head "$branch" --base main --title "$title" --body "$body" ||
       { echo "::error::$name: could not open a pull request (Settings → Actions → allow GitHub Actions to create pull requests)"; failed=1; }
   fi
   gh workflow run check.yml --ref "$branch" ||
@@ -137,6 +149,9 @@ land() {
   fi
 }
 
+# Ends every pull request body.
+footer="Built by the Update workflow on $UPDATE_SYSTEM; check.yml runs the other systems and merges this pull request once all of them pass."
+
 failed=0
 for script in pkgs/*/update.sh; do
   name="$(basename "$(dirname "$script")")"
@@ -156,6 +171,9 @@ for script in pkgs/*/update.sh; do
   version="$(jq -r .version "pkgs/$name/hashes.json" 2>/dev/null || echo new)"
   review=false
   [[ " $REVIEW " != *" $name "* ]] || review=true
+  old="$(git show "HEAD:pkgs/$name/hashes.json" 2>/dev/null | jq -r '.version // empty' || true)"
+  body="$(describe "$name" "$old" "$version")"
+  body+=$'\n'"$footer"
   land "$name" "Update $name to v$version" "$review"
 done
 
@@ -193,6 +211,24 @@ if [ "$UPDATE_SYSTEM" = x86_64-linux ] &&
           if ((i == ${#moved[@]} - 1)); then title+=" and ${moved[i]}"; else title+=", ${moved[i]}"; fi
         done
       fi
+      # The body lists each input that moved, with a comparison link for
+      # those on GitHub.
+      body="Updates the flake's inputs:"$'\n'
+      for input in "${inputs[@]}"; do
+        [ "$(locked "$input")" != "${before[$input]}" ] || continue
+        old_rev="$(jq -r '.rev // empty' <<<"${before[$input]}")"
+        new_rev="$(locked "$input" | jq -r '.rev // empty')"
+        body+=$'\n'"- \`$input\`: ${old_rev:0:12} → ${new_rev:0:12}"
+        case $input in
+          nixpkgs) repo=NixOS/nixpkgs ;;
+          nix-darwin) repo=nix-darwin/nix-darwin ;;
+          home-manager) repo=nix-community/home-manager ;;
+          *) repo="" ;;
+        esac
+        [ -z "$repo" ] || [ -z "$old_rev" ] || [ -z "$new_rev" ] ||
+          body+=" (https://github.com/$repo/compare/$old_rev...$new_rev)"
+      done
+      body+=$'\n\n'"$footer"
       land nixpkgs "$title" true
     fi
   else

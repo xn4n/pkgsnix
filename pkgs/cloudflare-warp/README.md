@@ -21,6 +21,9 @@ installer's payload untouched (`dontFixup`: patching would break its code
 signature and the system extension inside it) into `$out/Applications`, with
 `warp-cli`, `warp-dex` and `warp-diag` in `$out/bin`.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## License: unfree
 
 The client is proprietary. This flake's own `packages` allow it. Through the

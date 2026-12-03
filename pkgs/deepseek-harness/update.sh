@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Follow the official npm latest channel, including release candidates.
+# Follow the official npm latest channel, including release candidates, with
+# the security overrides of security-overrides.json on top.
 set -euo pipefail
 cd "$(dirname "$0")"
 # shellcheck source-path=SCRIPTDIR source=../../scripts/update-lib.sh
@@ -13,10 +14,14 @@ skip_if_current deepseek-harness "$version"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cp install-lock/package*.json "$tmp/"
-jq --arg v "$version" '.dependencies["@deepseek-ai/dsh"] = $v' install-lock/package.json > "$tmp/package.json"
+# Resolved first without the overrides, from the current lock so unchanged
+# resolutions stay as they are.
+cp install-lock/package-lock.json "$tmp/"
+jq --arg v "$version" '.dependencies["@deepseek-ai/dsh"] = $v | del(.overrides)' \
+  install-lock/package.json > "$tmp/package.json"
 nix shell --inputs-from ../.. nixpkgs#nodejs_24 --command npm install --prefix "$tmp" --cache "$tmp/cache" \
   --registry "$registry" --package-lock-only --ignore-scripts --no-audit --no-fund
+npm_security_overrides "$tmp" security-overrides.json
 
 integrity="$(jq -er .dist.integrity <<<"$release")"
 jq -e --arg v "$version" --arg integrity "$integrity" '

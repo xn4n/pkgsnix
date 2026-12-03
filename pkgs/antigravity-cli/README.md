@@ -3,6 +3,8 @@
 Packages Google's native `agy` binaries for Apple Silicon macOS and x86_64
 and AArch64 Linux. The package is unfree.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 Home Manager installs the package for one user with the pkgsnix overlay.

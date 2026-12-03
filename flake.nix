@@ -197,8 +197,28 @@
 
       overlays.default = import ./overlays { inherit mkPackagesFor; };
 
-      darwinModules = modulesFrom "module.nix" // modulesFrom "darwin-module.nix";
-      nixosModules = modulesFrom "module.nix" // modulesFrom "nixos-module.nix";
+      # The unfree packages' names (lib.getName), for a configuration that
+      # uses the overlay to allow them all (modules/overlay.nix does):
+      #   nixpkgs.config.allowUnfreePackages = xr3t.lib.unfreePackages;
+      # The flake's own packages build with this list, so it holds every
+      # unfree package they need.
+      lib.unfreePackages = allowedUnfree;
+
+      # The packages' modules, and `default` (modules/overlay.nix): the
+      # overlay with this flake's unfree packages allowed. Home Manager has
+      # none: with useGlobalPkgs it refuses nixpkgs settings.
+      darwinModules =
+        modulesFrom "module.nix"
+        // modulesFrom "darwin-module.nix"
+        // {
+          default = import ./modules/overlay.nix self;
+        };
+      nixosModules =
+        modulesFrom "module.nix"
+        // modulesFrom "nixos-module.nix"
+        // {
+          default = import ./modules/overlay.nix self;
+        };
       # Home Manager modules of the packages, and read-only-apps
       # (modules/read-only-apps.nix), which belongs to no one package.
       homeManagerModules = modulesFrom "home-module.nix" // {

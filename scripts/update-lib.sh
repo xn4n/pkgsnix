@@ -95,3 +95,37 @@ write_hashes() {
   jq -n --arg v "$version" --argjson h "$hashes" \
     '{version: $v, hashes: ($h | to_entries | sort_by(.key) | from_entries)}' > hashes.json
 }
+
+# npm_security_overrides DIR FILE: overrides the vulnerable npm packages FILE
+# names ({ "<package>": "^<first patched version>" }) in DIR's package-lock.json,
+# which must hold the resolution without them, and keeps every other
+# resolution. First drops from FILE each override that every copy of its
+# package in the lock already meets, so an override lasts only until
+# upstream's own pins catch up. The remaining ones join package.json's
+# `overrides`, beside any of upstream's. Needs jq and nix (npm from the flake's
+# nixpkgs).
+npm_security_overrides() {
+  local dir=$1 file=$2 name patched oldest cache
+  [ -s "$file" ] || return 0
+  for name in $(jq -r 'keys[]' "$file"); do
+    patched="$(jq -er --arg n "$name" '.[$n] | ltrimstr("^")' "$file")"
+    oldest="$(jq -r --arg n "$name" '.packages | to_entries[]
+        | select(.key | endswith("node_modules/" + $n)) | .value.version' "$dir/package-lock.json" |
+      sort -V | head -n1)"
+    if [ -z "$oldest" ] || [ "$(printf '%s\n%s\n' "$patched" "$oldest" | sort -V | head -n1)" = "$patched" ]; then
+      echo "$file: the lock resolves $name to ${oldest:-nothing}; dropping its override" >&2
+      jq --arg n "$name" 'del(.[$n])' "$file" > "$file.new" && mv "$file.new" "$file"
+    fi
+  done
+  [ "$(jq length "$file")" != 0 ] || return 0
+  jq --slurpfile o "$file" '.overrides = ((.overrides // {}) + $o[0])' "$dir/package.json" > "$dir/package.json.new"
+  mv "$dir/package.json.new" "$dir/package.json"
+  cache="$(mktemp -d)"
+  nix shell --inputs-from "$(dirname "${BASH_SOURCE[0]}")/.." nixpkgs#nodejs_24 --command \
+    npm install --prefix "$dir" --cache "$cache" --registry https://registry.npmjs.org \
+    --package-lock-only --ignore-scripts --no-audit --no-fund >&2
+  rm -rf "$cache"
+  jq -e '.packages | del(.[""]) | all(.[]; (.resolved | startswith("https://registry.npmjs.org/"))
+      and (.integrity | startswith("sha512-")))' "$dir/package-lock.json" >/dev/null ||
+    { echo "$dir: the overridden lock holds a package from outside the npm registry" >&2; exit 1; }
+}

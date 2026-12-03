@@ -20,6 +20,9 @@ or just the package, in `environment.systemPackages` (nix-darwin) or
 `home.packages`. Home Manager-managed shells require the module for the
 first-launch integration described below.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 Kiri sets itself up when the app opens, as its own installer does (`kiri

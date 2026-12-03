@@ -20,6 +20,8 @@ generated from the binary.
 
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 `homeManagerModules.codex` extends Home Manager's own `programs.codex`, so

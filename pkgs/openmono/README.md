@@ -6,6 +6,8 @@ faces on Linux and Apple Silicon macOS.
 
 The optional Nerd variant adds Nerd Fonts glyphs and ships four TrueType faces.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 With the overlay enabled in NixOS or nix-darwin, add the font to the system

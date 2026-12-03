@@ -12,6 +12,8 @@ binaries, not compiled locally. It has SHA-256 checksums for:
 The Linux binaries are statically linked against musl, so they run on NixOS
 without patching.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 ```nix

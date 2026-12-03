@@ -15,6 +15,9 @@ or CPU emulation.
   loaders and library paths are adjusted for Nix. The launcher and desktop
   entry use `bin/zed`; Vulkan and window-system libraries come from nixpkgs.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 ```nix

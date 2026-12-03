@@ -3,6 +3,29 @@
 Modules that belong to no one package. Each package's own modules live in
 `pkgs/<name>/` and are described in that package's README.
 
+## default
+
+`darwinModules.default` and `nixosModules.default` (`overlay.nix`) add the
+overlay, so packages are `pkgs.xr3t.<name>`, and allow every unfree package
+of this flake:
+
+```nix
+imports = [ xr3t.darwinModules.default ];
+```
+
+It sets `nixpkgs.overlays` and `nixpkgs.config.allowUnfreePackages`
+(`xr3t.lib.unfreePackages`). Both merge with the configuration's own
+definitions: its overlays and unfree packages stay, and an
+`allowUnfreePredicate` still applies to the packages outside the list.
+Where the configuration sets `nixpkgs.pkgs`, the overlay still applies but
+`nixpkgs.config` is ignored: that `pkgs` has to allow the unfree packages
+itself.
+
+Home Manager has no `default`: with `home-manager.useGlobalPkgs`, which
+uses the system's nixpkgs (and so its overlay), Home Manager refuses
+`nixpkgs` settings. Standalone Home Manager sets both in the `pkgs` it is
+given (see the top-level README).
+
 ## read-only-apps
 
 `homeManagerModules.read-only-apps` keeps Home Manager's copies of macOS apps

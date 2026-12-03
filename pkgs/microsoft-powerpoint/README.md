@@ -9,6 +9,9 @@ this flake's own `packages` allow it; through the overlay, the consuming
 nixpkgs config has to allow `microsoft-powerpoint`. macOS 15 or later; Microsoft
 ships no native Linux build.
 
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
 ## Usage
 
 Installing the package alone (`environment.systemPackages`, `home.packages`)

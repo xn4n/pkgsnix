@@ -43,6 +43,7 @@ and every later step, as the module checks assume.
 | `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux each macOS download's `<name>-codesign`, `lint`, `firewall-rules`, `pkg-signature-sync` and the four module evaluations. |
 | `flake.nix` inputs | `nixpkgs`, `nix-darwin` and `home-manager` come from FlakeHub (`0.1`, rolling). The last two and `determinate` exist only for the module checks (and `determinate` for the nixos-shell guest); the first two follow `nixpkgs`, `determinate` keeps its own, as upstream recommends. |
 | `flake.nix` devShell | `nix develop`: the tools the checks run, from the same nixpkgs. Keep its list in sync when a check starts using another tool. |
+| `flake.nix` `lib` | `lib.unfreePackages`: the unfree names the flake's own packages allow (`allowedUnfree`), for an overlay user's `allowUnfreePackages`. |
 | `overlays/default.nix` | `pkgs.xr3t.<name>`, built against the consumer's nixpkgs. |
 | `checks/modules.nix` | The NixOS, nix-darwin and Home Manager (Linux and macOS) configurations the module checks evaluate, with every module of a kind imported and enabled, on a system running Determinate Nix. |
 | `checks/lint.nix` | shellcheck over the shell scripts, actionlint over the workflows. |
@@ -52,14 +53,16 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `pkgs/<name>/package.nix` | The derivation. Prebuilt binaries read `version` and hashes from `hashes.json`. |
-| `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead. |
+| `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead; `rex` adds its upstream flake's release URL and hash (`flake`). |
 | `pkgs/<name>/update.sh` | Optional. Bumps `hashes.json` to the latest upstream release; no-op when current. Sources `scripts/update-lib.sh` (or runs an `update.py` beside it). Run by `update.yml`. |
 | `pkgs/<name>/module.nix` | Optional. `self: { config, ... }: { ... }`, exported as both `darwinModules.<name>` and `nixosModules.<name>`. |
 | `pkgs/<name>/nixos-module.nix`, `darwin-module.nix` | The same, exported only to `nixosModules` or `darwinModules`. |
 | `pkgs/<name>/home-module.nix` | The same, exported as `homeManagerModules.<name>`. |
 | `pkgs/<name>/checks.nix`, `tests.nix` | Optional. Checks of the package beyond its build (`cloudflare-warp`, `kiri`), wired up in `flake.nix`. |
+| `pkgs/<name>/security-overrides.json` | Optional. npm packages lifted to their first patched release on top of the lock (`pi`, `deepseek-harness`), applied and pruned by `npm_security_overrides`. |
 | `pkgs/<name>/*.asc` | Optional. An upstream release signing key, pinned by fingerprint in `update.sh` (`claude-code`). |
 | `pkgs/<name>/*.mobileconfig` | Optional. A macOS configuration profile for a setting the app reads only from managed preferences (`claude-desktop`). |
+| `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex`). |
 | `pkgs/<name>/README.md` | What the package installs, its options, what it turns off, gotchas and what to recheck on a bump. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order. |
 | `pkgs/nixos-shell/vm.nix` | The NixOS guest's configuration, imported by `nixosConfigurations.nixos-shell`; not exported as a module. |
@@ -77,8 +80,9 @@ and every later step, as the module checks assume.
 | `lib/app-copy-launcher.nix`, `.sh` | The command for an executable inside a macOS app bundle: runs Home Manager's or nix-darwin's copy when it is this build, else the store's. |
 | `lib/read-only-app-copies.nix` | Keeps apps in Home Manager's copy folder read-only between activations. |
 | `lib/hardening.nix` | The systemd sandboxing the opt-in `hardening.enable` options share. |
+| `modules/overlay.nix` | `darwinModules.default` and `nixosModules.default`: the overlay, with `lib.unfreePackages` allowed. |
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
-| `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`. |
+| `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
 | `scripts/macos-app-release.py` | Picks the newest stable WhatsApp or Telegram build from their Sparkle feeds. |
 | `firewall/updaters.lsrules`, `check.nix` | The updater rule group users subscribe to by raw URL, and its check (valid JSON, every rule a deny of a code ID). |
 

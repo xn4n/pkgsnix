@@ -4,6 +4,8 @@ Packages the official NH release binaries, pinned by version and SHA-256 hash.
 No Rust compilation is performed. Supported systems: `aarch64-darwin`,
 `aarch64-linux`, and `x86_64-linux`.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 ```nix

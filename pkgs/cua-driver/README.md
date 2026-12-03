@@ -7,6 +7,8 @@ binaries, patched to find their libraries in the store. `update.sh` follows
 upstream's releases and checks each download against the release's
 `SHA256SUMS`.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 The hermes-agent modules (NixOS and Home Manager) can point Hermes at this

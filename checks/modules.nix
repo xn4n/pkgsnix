@@ -26,32 +26,38 @@ in
     system:
     nixpkgs.lib.nixosSystem {
       modules = modulesToTest self.nixosModules ++ [
-        {
-          nixpkgs.hostPlatform = system;
-          boot.loader.grub.enable = false;
-          fileSystems."/" = {
-            device = "none";
-            fsType = "tmpfs";
-          };
-          system.stateVersion = "25.11";
-          users.users.alice.isNormalUser = true;
-          programs.herdr.enable = true;
-          services = {
-            "1mcp" = {
-              enable = true;
-              user = "alice";
-              settings.mcpServers = { };
+        (
+          { pkgs, ... }:
+          {
+            nixpkgs.hostPlatform = system;
+            boot.loader.grub.enable = false;
+            fileSystems."/" = {
+              device = "none";
+              fsType = "tmpfs";
             };
-            cloudflare-warp.enable = true;
-            littlesnitch.enable = true;
-            rayfish.enable = true;
-            # nixpkgs' module, running this flake's package and its unit.
-            tailscale = {
-              enable = true;
-              package = self.packages.${system}.tailscale;
+            system.stateVersion = "25.11";
+            users.users.alice.isNormalUser = true;
+            # Unfree, through the overlay: nixosModules.default allows it.
+            environment.systemPackages = [ pkgs.xr3t.rex ];
+            programs.herdr.enable = true;
+            services = {
+              "1mcp" = {
+                enable = true;
+                user = "alice";
+                settings.mcpServers = { };
+              };
+              cloudflare-warp.enable = true;
+              littlesnitch.enable = true;
+              rayfish.enable = true;
+              rex.enable = true;
+              # nixpkgs' module, running this flake's package and its unit.
+              tailscale = {
+                enable = true;
+                package = self.packages.${system}.tailscale;
+              };
             };
-          };
-        }
+          }
+        )
       ];
     };
 
@@ -61,27 +67,32 @@ in
   darwinModulesTest = nix-darwin.lib.darwinSystem {
     modules = modulesToTest self.darwinModules ++ [
       determinate.darwinModules.default
-      {
-        # Determinate Nix manages /etc/nix/nix.conf, not nix-darwin.
-        determinateNix.enable = true;
-        nixpkgs.hostPlatform = "aarch64-darwin";
-        system.stateVersion = 6;
-        system.primaryUser = "alice";
-        programs = {
-          google-drive.enable = true;
-          herdr.enable = true;
-          # PowerPoint left off, so the selection is exercised too.
-          microsoft-office = {
-            word.enable = true;
-            excel.enable = true;
+      (
+        { pkgs, ... }:
+        {
+          # Determinate Nix manages /etc/nix/nix.conf, not nix-darwin.
+          determinateNix.enable = true;
+          nixpkgs.hostPlatform = "aarch64-darwin";
+          system.stateVersion = 6;
+          system.primaryUser = "alice";
+          # Unfree, through the overlay: darwinModules.default allows it.
+          environment.systemPackages = [ pkgs.xr3t.claude-desktop ];
+          programs = {
+            google-drive.enable = true;
+            herdr.enable = true;
+            # PowerPoint left off, so the selection is exercised too.
+            microsoft-office = {
+              word.enable = true;
+              excel.enable = true;
+            };
           };
-        };
-        services = {
-          cloudflare-warp.enable = true;
-          rayfish.enable = true;
-          santa.enable = true;
-        };
-      }
+          services = {
+            cloudflare-warp.enable = true;
+            rayfish.enable = true;
+            santa.enable = true;
+          };
+        }
+      )
     ];
   };
 
@@ -109,6 +120,10 @@ in
             firefox.enable = true;
             helium.enable = true;
             muxin.enable = true;
+            rex.enable = true;
+            # Home Manager writes ~/.ssh/config, where programs.rex adds its
+            # ssh guard, only with this.
+            ssh.enable = true;
             zed-editor.enable = true;
           };
           services.nullclaw.enable = true;
@@ -117,6 +132,8 @@ in
         # 26.05, set so it doesn't warn about the new XDG default.
         (lib.optionalAttrs (!darwinHome system) {
           programs.firefox.configPath = ".mozilla/firefox";
+          # Linux only: on macOS the Rex app runs the server.
+          services.rex.enable = true;
         })
         (lib.optionalAttrs (darwinHome system) {
           programs = {

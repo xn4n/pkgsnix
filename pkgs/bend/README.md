@@ -14,6 +14,8 @@ that returns `IO` builds it with clang and runs it. `bend file.bend -o file`
 keeps the native binary. Packages from the hub, logins and the update check's
 state stay in `~/.bend`, as upstream does.
 
+**How it's installed:** upstream's prebuilt release; nothing compiles.
+
 ## Usage
 
 ```nix
