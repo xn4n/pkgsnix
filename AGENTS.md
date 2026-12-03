@@ -70,9 +70,27 @@ upstream native release is missing; leave that system unsupported and say so.
    the package's own files, not in this file.
 4. `git add` new files; flakes ignore untracked files.
 
+### What a package installs
+
+Nothing compiles on the user's machine. In order of preference:
+
+1. Upstream's own Nix flake, where it compiles nothing (it installs
+   upstream's release binaries) or upstream caches what it builds.
+2. Upstream's prebuilt release, signed where upstream signs it (a macOS
+   app's Developer ID and notarization), as its installer ships it. A flake
+   that compiles from source isn't used; take only what it adds to the
+   release (modules, data files), as `rex` does.
+3. Assembled from published artifacts without compiling (`pi`, from npm
+   packages).
+4. Compiled here only where upstream publishes no usable binary (`llama`):
+   then the package goes in `ci/cached-packages.sh`, so CI pushes it to
+   `ret.cachix.org`. That cache holds 5 GB in all; check what a package's
+   closure adds before caching it.
+
 ### Upstream's own Nix flake
 
-Where upstream ships a Nix flake, reuse it rather than rewrite it, and still
+Where upstream ships a Nix flake that compiles nothing, reuse it rather than
+rewrite it, and still
 expose the package as `pkgs.xr3t.<name>` and its modules under
 `<kind>Modules.<name>`. Pin the flake in `hashes.json` by a locked reference
 (a commit and `narHash`, or a release's immutable tarball URL and its hash),
