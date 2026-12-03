@@ -29,10 +29,9 @@ if not re.fullmatch(r"[A-Z0-9]{10}", TEAM):
     sys.exit(f"codesign-check: bad team ID {TEAM!r}")
 
 CD_MAGIC = 0xFADE0C02
-# Only SHA-256 code directories: a SHA-1 one (type 1) hashes the code pages
-# with a hash that collisions are known for. Apple's tools sign with
-# SHA-256 since macOS 10.11; an older signature also carries a SHA-1 one
-# beside it, which the single code directory required below refuses anyway.
+# Only SHA-256 code directories are used for pages, special slots and
+# cdhashes. A legacy SHA-1 primary is allowed only with a SHA-256 alternate
+# whose full digest is bound by the signer's CMS hash-agility-v2 attribute.
 HASHES = {2: hashlib.sha256}
 # Code directory special slots.
 INFO_SLOT, RESOURCES_SLOT = 1, 3
@@ -42,8 +41,8 @@ class Bad(Exception):
     pass
 
 
-def run(*args):
-    result = subprocess.run(args, capture_output=True)
+def run(*args, input=None):
+    result = subprocess.run(args, input=input, capture_output=True)
     if result.returncode != 0:
         raise Bad(f"{' '.join(args[:3])}: {result.stderr.decode(errors='replace').strip()}")
     return result.stdout
@@ -66,8 +65,80 @@ def slices(path):
     raise Bad(f"{path}: not a Mach-O file")
 
 
-def code_directory(path, index):
-    """The one code directory of a slice, which its CMS signature covers."""
+# DER tag and content for each immediate child, never searching nested blobs
+# for an OID: certificates and unsigned attributes are not signed attributes.
+def der_items(data):
+    while data:
+        if len(data) < 2 or data[0] & 31 == 31:
+            raise Bad("invalid CMS DER tag")
+        tag, size = data[0], data[1]
+        head = 2
+        if size & 128:
+            width = size & 127
+            if not 1 <= width <= 4 or len(data) < 2 + width or not data[2]:
+                raise Bad("invalid CMS DER length")
+            head += width
+            size = int.from_bytes(data[2:head], "big")
+            if size < 128:
+                raise Bad("non-minimal CMS DER length")
+        end = head + size
+        if end > len(data):
+            raise Bad("truncated CMS DER")
+        yield tag, data[head:end]
+        data = data[end:]
+
+
+def der_children(data, tag):
+    items = list(der_items(data))
+    if len(items) != 1 or items[0][0] != tag:
+        raise Bad("unexpected CMS DER wrapper")
+    return list(der_items(items[0][1]))
+
+
+def cms_sha256_agility(pem):
+    """The full SHA-256 digest from Apple's signed hash-agility-v2 attribute.
+
+    Call only after verifying the same CMS with OpenSSL. Limit support to
+    one SignerInfo so its signedAttrs belong to the verified signer.
+    """
+    # rcodesign's PKCS7 PEM can contain indefinite-length BER.
+    der = run("openssl", "cms", "-cmsout", "-inform", "PEM", "-outform", "DER", input=pem)
+    outer = der_children(der, 0x30)
+    # PKCS #7 signedData; SHA-256; Apple hash-agility-v2 (respectively).
+    if len(outer) != 2 or outer[0] != (6, bytes.fromhex("2a864886f70d010702")) or outer[1][0] != 0xa0:
+        raise Bad("expected CMS SignedData")
+    body = der_children(outer[1][1], 0x30)
+    if len(body) < 4 or body[-1][0] != 0x31:
+        raise Bad("missing CMS signerInfos")
+    signer = der_children(body[-1][1], 0x30)
+    if len(signer) < 6 or signer[3][0] != 0xa0:
+        raise Bad("missing CMS signedAttrs")
+    agility_oid = (6, bytes.fromhex("2a864886f763640902"))
+    sha256_oid = (6, bytes.fromhex("608648016503040201"))
+    hashes = []
+    found = False
+    for tag, attr in der_items(signer[3][1]):
+        fields = list(der_items(attr))
+        if tag != 0x30 or len(fields) != 2 or fields[0][0] != 6 or fields[1][0] != 0x31:
+            raise Bad("invalid CMS signed attribute")
+        if fields[0] != agility_oid:
+            continue
+        if found:
+            raise Bad("duplicate CMS hash-agility-v2 attribute")
+        found = True
+        for kind, value in der_items(fields[1][1]):
+            fields = list(der_items(value))
+            if kind != 0x30 or len(fields) != 2 or fields[0][0] != 6 or fields[1][0] != 4:
+                raise Bad("invalid CMS hash-agility-v2 value")
+            if fields[0] == sha256_oid:
+                hashes.append(fields[1][1])
+    if len(hashes) != 1 or len(hashes[0]) != hashlib.sha256().digest_size:
+        raise Bad("expected one full SHA-256 digest in signed CMS hash-agility-v2")
+    return hashes[0]
+
+
+def code_directory(path, index, cms):
+    """The SHA-256 directory authenticated by the already verified CMS."""
     flag = [] if index is None else ["--universal-index", str(index)]
     blob = run("rcodesign", "extract", *flag, "signature-raw", path)
     if len(blob) < 12 or struct.unpack_from(">I", blob)[0] != 0xFADE0CC0:
@@ -79,16 +150,20 @@ def code_directory(path, index):
         magic, length = struct.unpack_from(">II", blob, offset)
         if magic == CD_MAGIC:
             cds.append((kind, blob[offset : offset + length]))
-    # With alternate code directories, the cdhashes the seal records would
-    # rest on a CMS attribute this script doesn't read; refuse rather than
-    # trust them unchecked.
-    if [kind for kind, _ in cds] != [0]:
-        raise Bad(f"{path}: expected exactly one code directory, found kinds {[hex(k) for k, _ in cds]}")
-    cd = cds[0][1]
-    if cd != run("rcodesign", "extract", *flag, "code-directory-raw", path):
-        raise Bad(f"{path}: code directory mismatch")
-    if len(cd) < 40 or cd[37] not in HASHES:
-        raise Bad(f"{path}: code directory hash type {cd[37] if len(cd) > 37 else None}, expected SHA-256 (2)")
+    kinds = [kind for kind, _ in cds]
+    if kinds not in ([0], [0, 0x1000]):
+        raise Bad(f"{path}: unsupported code directory kinds {[hex(kind) for kind in kinds]}")
+    primary = cds[0][1]
+    if primary != run("rcodesign", "extract", *flag, "code-directory-raw", path):
+        raise Bad(f"{path}: primary code directory mismatch")
+    cd = cds[-1][1]
+    if len(cd) < 40 or cd[37] not in HASHES or cd[36] != hashlib.sha256().digest_size:
+        raise Bad(f"{path}: expected a full SHA-256 code directory")
+    if len(cds) == 2:
+        if len(primary) < 40 or primary[37] != 1 or primary[36] != hashlib.sha1().digest_size:
+            raise Bad(f"{path}: expected a legacy SHA-1 primary before the SHA-256 alternate")
+        if hashlib.sha256(cd).digest() != cms_sha256_agility(cms):
+            raise Bad(f"{path}: SHA-256 alternate does not match the signed CMS digest")
     return cd
 
 
@@ -97,8 +172,9 @@ def check_cms(path, index):
     flag = [] if index is None else ["--universal-index", str(index)]
     with tempfile.TemporaryDirectory() as tmp:
         cms, cd, signer = (os.path.join(tmp, n) for n in ("cms.pem", "cd.bin", "signer.pem"))
+        pem = run("rcodesign", "extract", *flag, "cms-pem", path)
         with open(cms, "wb") as f:
-            f.write(run("rcodesign", "extract", *flag, "cms-pem", path))
+            f.write(pem)
         with open(cd, "wb") as f:
             f.write(run("rcodesign", "extract", *flag, "code-directory-raw", path))
         # Apple marks its Developer ID extension critical, which openssl
@@ -109,6 +185,7 @@ def check_cms(path, index):
             "-CAfile", ROOT_CA, "-purpose", "any", "-ignore_critical", "-no_check_time",
             "-out", os.devnull, "-signer", signer)
         check_signer(path, signer)
+        return pem
 
 
 # Apple's certificate extension for a Developer ID Application certificate.
@@ -202,8 +279,8 @@ def check_macho(path):
             raise Bad(f"rcodesign verify {path}: {chr(10).join(lines)}")
     cds = {}
     for index, (offset, _) in zip(slices(path), slice_ranges(path)):
-        check_cms(path, index)
-        cd = code_directory(path, index)
+        cms = check_cms(path, index)
+        cd = code_directory(path, index, cms)
         check_pages(path, offset, cd)
         cds[digest(cd, cd)[:20]] = cd
     return cds
