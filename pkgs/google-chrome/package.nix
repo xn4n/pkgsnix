@@ -5,6 +5,7 @@
   fetchurl,
   runCommand,
   undmg,
+  _7zz,
   openssl,
   rcodesign,
 }:
@@ -77,14 +78,16 @@ stdenvNoCC.mkDerivation {
           nativeBuildInputs = [
             openssl
             rcodesign
-            undmg
+            _7zz
           ];
         }
         (
-          ''
-            undmg ${src}
-          ''
-          + codesignCheck ''"Google Chrome.app"''
+          import ../../lib/unpack-dmg-app.nix {
+            inherit lib;
+            src = src;
+            bundle = "Google Chrome.app";
+          }
+          + codesignCheck ''"$dmgApp"''
           + ''
             touch "$out"
           ''
