@@ -1,10 +1,10 @@
 {
-  "version": "0.1.0-preview.27",
+  "version": "1.0.0-preview.1",
   "channel": "preview",
-  "commit": "e48af6d4128c107af629ecf395bd41f43d8d3670",
+  "commit": "011a9bdf320fa186361db5cc134ff0aa5bf9bd83",
   "hashes": {
-    "aarch64-darwin": "sha256-iCVA3she1pNArWAxecfzr0q2rT/UsZEnUZrNtLr9k60=",
-    "aarch64-linux": "sha256-X6RCQJUWurFxrHrafqK8FdtCItbQY3dPUaW3SVO1B2Q=",
-    "x86_64-linux": "sha256-EQteLDP2qjdDA0sS5iQlCZTVwfpXCyxDKZDQPfIB4oY="
+    "aarch64-darwin": "sha256-i5AJtNWMHibkZoGtA7UiHvEu8J5SiYIQYmHC21Ws8Yg=",
+    "aarch64-linux": "sha256-66yEes9YE5UvJ25suKVQiNrrwezuMBCcdUSji08hbdM=",
+    "x86_64-linux": "sha256-xJuoulzNITSq+qhK1rsHUPb3YaxLsrta79dt2YgzZmM="
   }
 }
