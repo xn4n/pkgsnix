@@ -43,12 +43,20 @@ inputs = {
 };
 ```
 
+On nix-darwin and NixOS, one module adds the overlay and allows this
+flake's unfree packages (Claude Code, Rex, Chrome, ...):
+
+```nix
+imports = [ xr3t.darwinModules.default ]; # NixOS: xr3t.nixosModules.default
+environment.systemPackages = [ pkgs.xr3t.codex ];
+```
+
+Elsewhere (standalone Home Manager, `import nixpkgs`), the same two
+settings:
+
 ```nix
 nixpkgs.overlays = [ xr3t.overlays.default ];
-# Allow every unfree package of this flake (Claude Code, Rex, Chrome, ...).
-nixpkgs.config.allowUnfreePredicate =
-  pkg: builtins.elem (lib.getName pkg) xr3t.lib.unfreePackages;
-environment.systemPackages = [ pkgs.xr3t.codex ];
+nixpkgs.config.allowUnfreePackages = xr3t.lib.unfreePackages;
 ```
 
 The [package table](pkgs/README.md) lists every package, the systems it runs
@@ -57,13 +65,16 @@ package's README shows how to set it up.
 
 Through the overlay, packages are built against the configuration's own
 nixpkgs, which has to allow the unfree ones: `xr3t.lib.unfreePackages`
-lists them all. `xr3t.packages.<system>.<name>` is built against the flake's
-pinned nixpkgs, with them allowed.
+lists them all. `allowUnfreePackages` adds to the configuration's own
+unfree packages and `allowUnfreePredicate` rather than replacing them.
+`xr3t.packages.<system>.<name>` is built against the flake's pinned
+nixpkgs, with them allowed.
 
 ## Modules
 
 | Output | For | Holds |
 |---|---|---|
+| `darwinModules.default`, `nixosModules.default` | nix-darwin, NixOS | the overlay, with this flake's unfree packages allowed |
 | `darwinModules.<name>` | nix-darwin | launchd daemons, and apps that must sit in `/Applications` (`google-drive`, `santa`, `microsoft-office`) |
 | `nixosModules.<name>` | NixOS | systemd services |
 | `homeManagerModules.<name>` | Home Manager | per-user settings and services, and `read-only-apps`, which keeps Home Manager's copies of macOS apps read-only ([modules/](modules/README.md#read-only-apps)) |
@@ -84,13 +95,13 @@ Determinate's nix-darwin module (`determinate.url =
 darwinConfigurations.example = nix-darwin.lib.darwinSystem {
   modules = [
     determinate.darwinModules.default
+    xr3t.darwinModules.default
     xr3t.darwinModules.rayfish
     (
       { pkgs, ... }:
       {
         determinateNix.enable = true;
         nixpkgs.hostPlatform = "aarch64-darwin";
-        nixpkgs.overlays = [ xr3t.overlays.default ];
         environment.systemPackages = [ pkgs.xr3t.ghostty ];
         services.rayfish.enable = true;
       }
@@ -109,6 +120,7 @@ homeConfigurations.alice = home-manager.lib.homeManagerConfiguration {
   pkgs = import nixpkgs {
     system = "x86_64-linux";
     overlays = [ xr3t.overlays.default ];
+    config.allowUnfreePackages = xr3t.lib.unfreePackages;
   };
   modules = [
     # With Determinate Nix only: Nix comes from Determinate, not Home Manager.
