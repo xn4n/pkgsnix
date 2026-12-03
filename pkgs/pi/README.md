@@ -37,6 +37,16 @@ request: updates come through this flake; setting it overrides that) and
 headers) unless `PI_TELEMETRY` or `enableInstallTelemetry` is set in Pi's
 `settings.json` (global or the project's), which then decides.
 
+## Security overrides
+
+`security-overrides.json` lifts dependencies with a published advisory to
+their first patched release, through npm `overrides` beside upstream's own
+in `install-lock/package.json`, where upstream's installer lock still names
+a vulnerable one (`ws`, `minimatch`, `cross-spawn`). Each stays within the
+major version upstream asks for, and nothing else in upstream's lock
+changes. On each bump, `update.sh` applies them to upstream's new lock and
+drops each override that lock already meets.
+
 ## Updates and telemetry
 
 ```sh
@@ -52,7 +62,8 @@ npm release metadata, with tarball URL checks. The resulting lockfile pins all
 runtime packages and their integrity hashes. It fails rather than falling back
 to source builds when upstream's versioned installer files are unavailable.
 `hashes.json` is the release version marker used by this repo's update workflow;
-actual dependency hashes live in `install-lock/package-lock.json`.
+actual dependency hashes live in `install-lock/package-lock.json`. After a bump,
+`update.sh` applies `security-overrides.json` (see above).
 
 Update Pi through this flake, not `pi update self`. Node and npm pins are updated
 separately by `pkgs/nodejs-24-lts/update.sh`; they no longer wait for nixpkgs to

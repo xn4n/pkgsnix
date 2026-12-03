@@ -36,7 +36,11 @@ fixes; there are no release branches.
 - **Dependencies follow upstream's lock.** A package assembled from
   upstream's own lockfile installs exactly what that lock names, advisories
   included; they close when upstream ships a new lock and the next update
-  picks it up.
+  picks it up. The npm packages (`pi`, `deepseek-harness`) are the
+  exception: `security-overrides.json` lifts a vulnerable dependency to its
+  first patched release within the same major version, changing nothing
+  else in the lock, and the update drops each override once upstream's own
+  pins reach it.
 - **Rolling builds.** `ghostty-tip` follows upstream builds that are
   replaced in place; its pin only downloads until the next build.
 

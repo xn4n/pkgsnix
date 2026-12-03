@@ -93,6 +93,16 @@ consumers' lock files don't grow an entry per package.
   against upstream's release data, and the README names the flake and what
   of it is used, with what to diff on a bump.
 
+### npm dependencies with an advisory
+
+An npm package assembled from a lock (`pi`, `deepseek-harness`) lifts a
+dependency with a published advisory to its first patched release in
+`pkgs/<name>/security-overrides.json` (`"<package>": "^<patched>"`), when
+that release keeps the major version upstream asks for; `update.sh` applies
+the file with `npm_security_overrides`, which also drops an override once
+upstream's own pins meet it. A fix that needs a new major version waits for
+upstream.
+
 For a macOS profile command that launches an executable inside an app bundle,
 use `lib/app-copy-launcher.nix` so it prefers a matching installed copy and
 falls back to the packaged bundle. Preserve the launcher’s arguments and

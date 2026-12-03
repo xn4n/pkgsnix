@@ -19,6 +19,16 @@ environment.systemPackages = [ pkgs.xr3t.deepseek-harness ];
 
 Run `dsh web` to start the local UI.
 
+## Security overrides
+
+`security-overrides.json` lifts dependencies with a published advisory to
+their first patched release, through npm `overrides` in
+`install-lock/package.json`, where upstream's exact pins still name a
+vulnerable one (`undici`, `fflate`, `@modelcontextprotocol/client`). Each
+stays within the major version upstream asks for, and nothing else in the
+lock changes. `update.sh` resolves every release without them first and
+drops each override that upstream's pins already meet.
+
 ## Updates and telemetry
 
 Nix updates the CLI from the official npm `latest` channel, which can point
@@ -28,6 +38,9 @@ Set `DSH_TELEMETRY_MODE=FEEDBACK_ONLY` in the environment or Harness
 
 ## Maintenance
 
-`update.sh` refreshes the npm lockfile and verifies the CLI dependency's
-integrity against the npm registry. On each bump, check `dsh --version`
-and that `dsh web --help` loads with the pinned Node.js runtime.
+`update.sh` refreshes the npm lockfile, applies `security-overrides.json`
+and verifies the CLI dependency's integrity against the npm registry. On
+each bump, check `dsh --version` and that `dsh web --help` loads with the
+pinned Node.js runtime. A new advisory against a dependency gets an entry
+in `security-overrides.json` (`"<package>": "^<first patched version>"`)
+when its patched release keeps the major version.
