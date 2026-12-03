@@ -11,7 +11,8 @@ general, see [the top-level README](../README.md#quick-start).
   `darwinModules.<name>`, `nixosModules.<name>` or
   `homeManagerModules.<name>`.
 - **Unfree:** the flake's own `packages` allow it; with the overlay, the
-  configuration's nixpkgs has to allow it (`nixpkgs.config.allowUnfreePredicate`).
+  configuration's nixpkgs has to allow it (`nixpkgs.config.allowUnfreePredicate`,
+  with the names in `xr3t.lib.unfreePackages`).
 
 | Package | What it is | Systems | Modules | Unfree |
 |---|---|---|---|---|

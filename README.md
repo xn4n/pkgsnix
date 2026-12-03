@@ -45,6 +45,9 @@ inputs = {
 
 ```nix
 nixpkgs.overlays = [ xr3t.overlays.default ];
+# Allow every unfree package of this flake (Claude Code, Rex, Chrome, ...).
+nixpkgs.config.allowUnfreePredicate =
+  pkg: builtins.elem (lib.getName pkg) xr3t.lib.unfreePackages;
 environment.systemPackages = [ pkgs.xr3t.codex ];
 ```
 
@@ -53,9 +56,9 @@ on (Apple Silicon macOS, x86_64 and aarch64 Linux) and its modules; each
 package's README shows how to set it up.
 
 Through the overlay, packages are built against the configuration's own
-nixpkgs, which has to allow the unfree ones
-(`nixpkgs.config.allowUnfreePredicate`). `xr3t.packages.<system>.<name>` is
-built against the flake's pinned nixpkgs, with them allowed.
+nixpkgs, which has to allow the unfree ones: `xr3t.lib.unfreePackages`
+lists them all. `xr3t.packages.<system>.<name>` is built against the flake's
+pinned nixpkgs, with them allowed.
 
 ## Modules
 
@@ -192,14 +195,11 @@ nix.settings = {
 
 **Why does evaluation fail with "has an unfree license"?** The overlay
 builds against the configuration's nixpkgs, which refuses unfree packages
-until they are allowed by name:
-
-```nix
-nixpkgs.config.allowUnfreePredicate =
-  pkg: builtins.elem (lib.getName pkg) [ "claude-code" "rex" ];
-```
-
-`xr3t.packages.<system>.<name>` and `nix run` allow them already.
+until they are allowed: the `allowUnfreePredicate` line of the quick start
+allows all of this flake's. A configuration with unfree packages of its own
+adds their names to the list
+(`xr3t.lib.unfreePackages ++ [ "slack" ]`). `xr3t.packages.<system>.<name>`
+and `nix run` allow them already.
 
 **Does the overlay replace anything in nixpkgs?** No. It only adds
 `pkgs.xr3t`; `pkgs.codex` and every other nixpkgs attribute stay nixpkgs'.

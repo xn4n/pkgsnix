@@ -43,6 +43,7 @@ and every later step, as the module checks assume.
 | `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux each macOS download's `<name>-codesign`, `lint`, `firewall-rules`, `pkg-signature-sync` and the four module evaluations. |
 | `flake.nix` inputs | `nixpkgs`, `nix-darwin` and `home-manager` come from FlakeHub (`0.1`, rolling). The last two and `determinate` exist only for the module checks (and `determinate` for the nixos-shell guest); the first two follow `nixpkgs`, `determinate` keeps its own, as upstream recommends. |
 | `flake.nix` devShell | `nix develop`: the tools the checks run, from the same nixpkgs. Keep its list in sync when a check starts using another tool. |
+| `flake.nix` `lib` | `lib.unfreePackages`: the unfree names the flake's own packages allow (`allowedUnfree`), for an overlay user's `allowUnfreePredicate`. |
 | `overlays/default.nix` | `pkgs.xr3t.<name>`, built against the consumer's nixpkgs. |
 | `checks/modules.nix` | The NixOS, nix-darwin and Home Manager (Linux and macOS) configurations the module checks evaluate, with every module of a kind imported and enabled, on a system running Determinate Nix. |
 | `checks/lint.nix` | shellcheck over the shell scripts, actionlint over the workflows. |

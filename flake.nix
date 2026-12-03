@@ -197,6 +197,14 @@
 
       overlays.default = import ./overlays { inherit mkPackagesFor; };
 
+      # The unfree packages' names (lib.getName), for a configuration that
+      # uses the overlay to allow them all:
+      #   nixpkgs.config.allowUnfreePredicate =
+      #     pkg: builtins.elem (lib.getName pkg) xr3t.lib.unfreePackages;
+      # The flake's own packages build with this list, so it holds every
+      # unfree package they need.
+      lib.unfreePackages = allowedUnfree;
+
       darwinModules = modulesFrom "module.nix" // modulesFrom "darwin-module.nix";
       nixosModules = modulesFrom "module.nix" // modulesFrom "nixos-module.nix";
       # Home Manager modules of the packages, and read-only-apps
