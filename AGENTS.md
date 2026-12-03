@@ -9,7 +9,9 @@ behavior. Remote: `xr3t/pkgsnix`.
 Prefer a package's own README (`pkgs/<name>/README.md`) to the repository's
 `README.md`. Write what concerns a package there, and give the package a
 README if it has none, in this order: a title and what the package
-installs (systems, unfree); `## Usage`, opening with a snippet that uses
+installs (systems, unfree), ending with a `**How it's installed:**` line
+(which way of "What a package installs", and for a compiled one, where it is
+cached); `## Usage`, opening with a snippet that uses
 `pkgs.xr3t.<name>` (the overlay), then its module's options; any sections of
 its own; `## Updates and telemetry`, what it turns off and how to turn it
 back on; `## Maintenance`, what to recheck on a bump. What concerns several packages goes
