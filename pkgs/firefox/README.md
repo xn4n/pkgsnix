@@ -104,8 +104,8 @@ defaults write org.mozilla.firefox DisableTelemetry -bool true
 firefox.com offers it) and checks every download against the release's
 `SHA256SUMS`, whose signature by Mozilla's release key
 (`14F26682D0916CDD81E37B6D61B7B526D98F0353`) it checks first. On macOS, the
-install check and `checks.<linux>.firefox-codesign` check the bundle's whole
-Developer ID seal (Mozilla's team `43AQ936H96`).
+install check verifies the bundle's whole Developer ID seal (Mozilla's team
+`43AQ936H96`) before a PR lands.
 
 ## Maintenance
 

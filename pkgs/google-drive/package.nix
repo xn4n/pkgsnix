@@ -104,8 +104,7 @@ stdenvNoCC.mkDerivation {
 
   passthru = {
     inherit team;
-    # The seal checked on any system: checks.<linux> runs it, so an update
-    # is checked before it reaches a Mac.
+    # Optional stand-alone signature check; CI verifies the installed macOS build.
     codesign =
       runCommand "google-drive-codesign-${version}"
         {

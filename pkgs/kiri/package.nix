@@ -81,8 +81,7 @@ stdenvNoCC.mkDerivation {
   # Relative to the package output, so consumers use the Forge from this bundle.
   passthru.forgeRelativePath = forgeRelativePath;
 
-  # The seal checked on any system: checks.<linux> runs it, so an update is
-  # checked before it reaches a Mac.
+  # Optional stand-alone signature check; CI verifies the installed macOS build.
   passthru.codesign =
     runCommand "kiri-codesign-${version}"
       {

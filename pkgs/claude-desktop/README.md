@@ -42,9 +42,7 @@ Apple code signature, without macOS (`verify/codesign-check.py`, with
 - no file sits outside the seal, except those Apple's rules omit and the
   stapled notarization ticket.
 
-The macOS install check runs this on the installed bundle and
-`checks.<linux>.claude-desktop-codesign` on the pinned download, so an
-update that fails it never reaches a Mac. Updates pass through a pull
+The macOS install check runs this on the installed bundle before an update lands. Updates pass through a pull
 request.
 
 ## Updates and telemetry

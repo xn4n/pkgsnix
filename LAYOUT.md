@@ -40,7 +40,7 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `flake.nix` | The outputs. Discovers `pkgs/*/package.nix` and the module files and builds all packages in one `makeScope`, so they can depend on each other by argument name. Filters `packages.<system>` by `meta.platforms`, except `fixedPlatforms` (packages that fetch another flake when evaluated). Lists the checks; their bodies sit next to what they check. |
-| `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux each macOS download's `<name>-codesign`, `lint`, `firewall-rules`, `pkg-signature-sync` and the four module evaluations. |
+| `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux `lint`, `firewall-rules`, `pkg-signature-sync` and the four module evaluations. |
 | `flake.nix` inputs | `nixpkgs`, `nix-darwin` and `home-manager` come from FlakeHub (`0.1`, rolling). The last two and `determinate` exist only for the module checks (and `determinate` for the nixos-shell guest); the first two follow `nixpkgs`, `determinate` keeps its own, as upstream recommends. |
 | `flake.nix` devShell | `nix develop`: the tools the checks run, from the same nixpkgs. Keep its list in sync when a check starts using another tool. |
 | `flake.nix` `lib` | `lib.unfreePackages`: the unfree names the flake's own packages allow (`allowedUnfree`), for an overlay user's `allowUnfreePackages`. |
@@ -75,7 +75,7 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `verify/check-app.py` | Install check for a macOS app bundle: executable present, version (and optionally build and architecture) the pinned ones. |
-| `verify/codesign-check.py`, `apple-root-ca.pem` | Checks Apple code signatures without macOS: every slice intact and signed by the given team's Developer ID chaining to Apple's root CA (pinned by fingerprint), and for a bundle its whole seal. A package's `passthru.codesign` becomes `checks.<linux>.<name>-codesign`. |
+| `verify/codesign-check.py`, `apple-root-ca.pem` | Checks Apple code signatures without macOS: every slice intact and signed by the given team's Developer ID chaining to Apple's root CA (pinned by fingerprint), and for a bundle its whole seal. CI runs the signature check in each macOS package's install check, not again on Linux. |
 | `verify/pkg-signature-check.py`, `office-pkg-signature-check.py` | Checks a macOS installer package without macOS: signed by the team's Developer ID Installer certificate, every file matching its recorded checksum. The Office apps keep their own copy so other changes don't rebuild them; `pkg-signature-sync.nix` fails when the two differ between their `shared verification` markers. |
 | `lib/app-copy-launcher.nix`, `.sh` | The command for an executable inside a macOS app bundle: runs Home Manager's or nix-darwin's copy when it is this build, else the store's. |
 | `lib/read-only-app-copies.nix` | Keeps apps in Home Manager's copy folder read-only between activations. |

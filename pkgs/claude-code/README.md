@@ -34,8 +34,7 @@ The macOS binary's Apple code signature is checked too, without macOS
 (`verify/codesign-check.py`, with `rcodesign` and `openssl`): it must be intact
 and signed with a Developer ID Application certificate of Anthropic's team
 `Q6L2SF6YDW` that chains to Apple's root CA. The macOS install check runs it
-on the installed binary, and `checks.<linux>.claude-code-codesign` on the
-pinned download, so an update that fails it never reaches a Mac.
+on the installed binary before an update can land.
 
 The wrapper sets these, all documented in
 [upstream's environment variables](https://code.claude.com/docs/en/env-vars):

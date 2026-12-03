@@ -6,7 +6,6 @@
   fetchurl,
   runCommand,
   undmg,
-  _7zz,
   openssl,
   rcodesign,
   makeWrapper,
@@ -113,16 +112,14 @@ let
           nativeBuildInputs = [
             openssl
             rcodesign
-            _7zz
+            undmg
           ];
         }
         (
-          import ../../lib/unpack-dmg-app.nix {
-            inherit lib;
-            src = dmg;
-            bundle = "Helium.app";
-          }
-          + codesignCheck ''"$dmgApp"''
+          ''
+            undmg ${dmg}
+          ''
+          + codesignCheck "Helium.app"
           + ''
             touch "$out"
           ''

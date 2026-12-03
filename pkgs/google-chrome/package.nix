@@ -5,7 +5,6 @@
   fetchurl,
   runCommand,
   undmg,
-  _7zz,
   openssl,
   rcodesign,
 }:
@@ -68,8 +67,7 @@ stdenvNoCC.mkDerivation {
     runHook postInstallCheck
   '';
 
-  # The seal checked on any system: checks.<linux> runs it, so an update is
-  # checked before it reaches a Mac.
+  # Optional stand-alone signature check; CI verifies the installed macOS build.
   passthru = {
     inherit team;
     codesign =
@@ -78,16 +76,14 @@ stdenvNoCC.mkDerivation {
           nativeBuildInputs = [
             openssl
             rcodesign
-            _7zz
+            undmg
           ];
         }
         (
-          import ../../lib/unpack-dmg-app.nix {
-            inherit lib;
-            src = src;
-            bundle = "Google Chrome.app";
-          }
-          + codesignCheck ''"$dmgApp"''
+          ''
+            undmg ${src}
+          ''
+          + codesignCheck ''"Google Chrome.app"''
           + ''
             touch "$out"
           ''
