@@ -4,7 +4,10 @@
   stdenv,
   stdenvNoCC,
   fetchurl,
+  runCommand,
   undmg,
+  openssl,
+  rcodesign,
   makeWrapper,
   patchelf,
   addDriverRunpath,
@@ -92,16 +95,44 @@ let
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 
+  # imput LLC's Apple Developer ID team, which signs Helium.app.
+  team = "S4Q33XPHB4";
+  codesignCheck = app: ''
+    ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${app}
+  '';
+  dmg = fetchurl {
+    url = "https://github.com/imputnet/helium-macos/releases/download/${version}/helium_${version}_arm64-macos.dmg";
+    hash = hashes.aarch64-darwin;
+  };
+  passthru = {
+    inherit team;
+    codesign =
+      runCommand "helium-codesign-${version}"
+        {
+          nativeBuildInputs = [
+            openssl
+            rcodesign
+            undmg
+          ];
+        }
+        (
+          ''
+            undmg ${dmg}
+          ''
+          + codesignCheck "Helium.app"
+          + ''
+            touch "$out"
+          ''
+        );
+  };
+
   # Upstream's signed, notarized Helium.app for Apple Silicon; nothing is
   # compiled.
   darwin = stdenvNoCC.mkDerivation {
     pname = "helium";
     inherit version;
 
-    src = fetchurl {
-      url = "https://github.com/imputnet/helium-macos/releases/download/${version}/helium_${version}_arm64-macos.dmg";
-      inherit hash;
-    };
+    src = dmg;
 
     nativeBuildInputs = [ undmg ];
     sourceRoot = ".";
@@ -124,12 +155,20 @@ let
     '';
 
     doInstallCheck = true;
+    nativeInstallCheckInputs = [
+      openssl
+      rcodesign
+    ];
     installCheckPhase = ''
       runHook preInstallCheck
       ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/Helium.app" "$version"
+    ''
+    + codesignCheck ''"$out/Applications/Helium.app"''
+    + ''
       runHook postInstallCheck
     '';
 
+    inherit passthru;
     meta = meta // {
       changelog = "https://github.com/imputnet/helium-macos/releases/tag/${version}";
     };
@@ -276,6 +315,7 @@ let
       runHook postInstallCheck
     '';
 
+    inherit passthru;
     meta = meta // {
       changelog = "https://github.com/imputnet/helium-linux/releases/tag/${version}";
     };

@@ -3,7 +3,10 @@
   python3,
   stdenvNoCC,
   fetchurl,
+  runCommand,
   undmg,
+  openssl,
+  rcodesign,
 }:
 
 let
@@ -12,16 +15,23 @@ let
   # from the version, so it is pinned too.
   sources = lib.importJSON ./hashes.json;
   inherit (sources) version url hashes;
-in
-stdenvNoCC.mkDerivation {
-  pname = "google-chrome";
-  inherit version;
 
-  # Google's signed, notarized universal Google Chrome.app; nothing is compiled.
+  # Google LLC's Apple Developer ID team, which signs Google Chrome.app.
+  team = "EQHXZ8M8AV";
+  codesignCheck = app: ''
+    ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${app}
+  '';
+
   src = fetchurl {
     inherit url;
     hash = hashes."GoogleChrome.dmg";
   };
+in
+stdenvNoCC.mkDerivation {
+  pname = "google-chrome";
+  inherit version src;
+
+  # Google's signed, notarized universal Google Chrome.app; nothing is compiled.
 
   nativeBuildInputs = [ undmg ];
   sourceRoot = ".";
@@ -44,11 +54,42 @@ stdenvNoCC.mkDerivation {
   '';
 
   doInstallCheck = true;
+  nativeInstallCheckInputs = [
+    openssl
+    rcodesign
+  ];
   installCheckPhase = ''
     runHook preInstallCheck
     ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/Google Chrome.app" "$version"
+  ''
+  + codesignCheck ''"$out/Applications/Google Chrome.app"''
+  + ''
     runHook postInstallCheck
   '';
+
+  # The seal checked on any system: checks.<linux> runs it, so an update is
+  # checked before it reaches a Mac.
+  passthru = {
+    inherit team;
+    codesign =
+      runCommand "google-chrome-codesign-${version}"
+        {
+          nativeBuildInputs = [
+            openssl
+            rcodesign
+            undmg
+          ];
+        }
+        (
+          ''
+            undmg ${src}
+          ''
+          + codesignCheck ''"Google Chrome.app"''
+          + ''
+            touch "$out"
+          ''
+        );
+  };
 
   meta = {
     description = "Google Chrome web browser, latest Stable channel release (upstream Google Chrome.app)";

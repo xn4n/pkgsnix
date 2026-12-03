@@ -3,12 +3,15 @@
   python3,
   stdenv,
   fetchurl,
+  runCommand,
   undmg,
   autoPatchelfHook,
   makeDesktopItem,
   copyDesktopItems,
   runtimeShell,
   curl,
+  openssl,
+  rcodesign,
   fontconfig,
   libglvnd,
   libxcb,
@@ -33,14 +36,24 @@ let
 
   # app/Herdr.dmg and app/latest.json always point at the latest release, so
   # pin the versioned copies next to them.
-  app = fetchurl {
-    url =
-      if isDarwin then
-        "https://releases.herdr.dev/app/${sources.app}/Herdr.dmg"
-      else
-        "https://releases.herdr.dev/app/${sources.app}/herdr-app-${target}.tar.gz";
-    hash = hashes."app-${system}";
+  dmg = fetchurl {
+    url = "https://releases.herdr.dev/app/${sources.app}/Herdr.dmg";
+    hash = hashes."app-aarch64-darwin";
   };
+  app =
+    if isDarwin then
+      dmg
+    else
+      fetchurl {
+        url = "https://releases.herdr.dev/app/${sources.app}/herdr-app-${target}.tar.gz";
+        hash = hashes."app-${system}";
+      };
+
+  # Herdr, Inc.'s Apple Developer ID team, which signs Herdr.app.
+  team = "2W9652Q7QR";
+  codesignCheck = appPath: ''
+    ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${appPath}
+  '';
 
   # herdr-core (`hc`) runs the terminals in the background; the app finds it on
   # PATH.
@@ -153,8 +166,12 @@ stdenv.mkDerivation {
 
   # The CLI and herdr-core run; the app, which needs a display, is checked
   # without running it: its libraries resolve (Linux), its bundle names
-  # its version (macOS).
+  # its version and carries an intact Developer ID signature (macOS).
   doInstallCheck = true;
+  nativeInstallCheckInputs = lib.optionals isDarwin [
+    openssl
+    rcodesign
+  ];
   installCheckPhase = ''
     runHook preInstallCheck
     test "$(HOME="$TMPDIR" "$out/bin/herdr" --version)" = "herdr ${sources.cli}"
@@ -165,6 +182,7 @@ stdenv.mkDerivation {
       ''
         ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/Herdr.app" "${sources.app}"
       ''
+      + codesignCheck ''"$out/Applications/Herdr.app"''
     else
       ''
         if LD_TRACE_LOADED_OBJECTS=1 "$out/libexec/herdr-app" | grep "not found"; then
@@ -175,6 +193,30 @@ stdenv.mkDerivation {
   + ''
     runHook postInstallCheck
   '';
+
+  # The macOS bundle's seal, checked on any system: checks.<linux> runs it,
+  # so an update is checked before it reaches a Mac.
+  passthru = {
+    inherit team;
+    codesign =
+      runCommand "herdr-codesign-${sources.app}"
+        {
+          nativeBuildInputs = [
+            openssl
+            rcodesign
+            undmg
+          ];
+        }
+        (
+          ''
+            undmg ${dmg}
+          ''
+          + codesignCheck "Herdr.app"
+          + ''
+            touch "$out"
+          ''
+        );
+  };
 
   meta = {
     description = "Herdr desktop app with herdr-core (hc), which keeps its terminals and agents running, and the herdr CLI";

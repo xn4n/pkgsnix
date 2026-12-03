@@ -30,7 +30,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [deepseek-harness](deepseek-harness) | DeepSeek Harness CLI (`dsh`) | macOS, Linux | | |
 | [firefox](firefox) | Mozilla Firefox, latest release | macOS, Linux | Home Manager | yes |
 | [ghostty](ghostty) | Ghostty terminal, latest release | macOS | | |
-| [ghostty-tip](ghostty) | Ghostty's tip build from main, bumped daily | macOS | | |
+| [ghostty-tip](ghostty-tip) | Ghostty's tip build from main, bumped daily | macOS | | |
 | [google-chrome](google-chrome) | Google Chrome, Stable channel | macOS | | yes |
 | [google-drive](google-drive) | Google Drive for desktop | macOS | nix-darwin | yes |
 | [helium](helium) | Helium browser (Chromium-based, private by default) | macOS, Linux | Home Manager | |

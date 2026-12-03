@@ -123,7 +123,10 @@ in
             rex.enable = true;
             # Home Manager writes ~/.ssh/config, where programs.rex adds its
             # ssh guard, only with this.
-            ssh.enable = true;
+            ssh = {
+              enable = true;
+              enableDefaultConfig = false;
+            };
             zed-editor.enable = true;
           };
           services.nullclaw.enable = true;

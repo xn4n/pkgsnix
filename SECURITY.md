@@ -64,10 +64,10 @@ before the update lands:
   `pkgs/claude-code`.
 - **Apple code signatures** (`verify/codesign-check.py`), on Linux before an
   update lands and again in the macOS install check: Claude Code's macOS
-  binary, and the whole app bundles of Claude Desktop, Google Drive,
-  Firefox, Anoa and Santa, must carry an intact Developer ID signature of
-  their vendor's team chaining to Apple's root CA, a bundle's seal covering
-  every file in it.
+  binary, and the whole app bundles of Claude Desktop, Google Chrome, Google
+  Drive, Firefox, Helium, Herdr, Kiri, Anoa, Santa, Telegram, Tinycast, UTM
+  and WhatsApp, must carry an intact Developer ID signature of their vendor's
+  team chaining to Apple's root CA, a bundle's seal covering every file in it.
 - **Installer signatures** (`verify/pkg-signature-check.py`,
   `verify/office-pkg-signature-check.py`): Microsoft publishes no checksum
   of its Office installers, so each installer's table of contents must be

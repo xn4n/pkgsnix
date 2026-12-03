@@ -3,7 +3,10 @@
   python3,
   stdenvNoCC,
   fetchurl,
+  runCommand,
   undmg,
+  openssl,
+  rcodesign,
 }:
 
 let
@@ -13,16 +16,23 @@ let
   # app's own (5.0.9); update.sh writes both.
   inherit (sources) version hashes;
   appVersion = sources.appVersion or version;
-in
-stdenvNoCC.mkDerivation {
-  pname = "utm";
-  inherit version;
 
-  # Upstream's signed, notarized universal UTM.app; nothing is compiled.
+  # Turing Software, LLC's Apple Developer ID team, which signs UTM.app.
+  team = "WDNLXAD4W8";
+  codesignCheck = app: ''
+    ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${app}
+  '';
+
   src = fetchurl {
     url = "https://github.com/utmapp/UTM/releases/download/v${version}/UTM.dmg";
     hash = hashes."UTM.dmg";
   };
+in
+stdenvNoCC.mkDerivation {
+  pname = "utm";
+  inherit version src;
+
+  # Upstream's signed, notarized universal UTM.app; nothing is compiled.
 
   nativeBuildInputs = [ undmg ];
   sourceRoot = ".";
@@ -50,11 +60,42 @@ stdenvNoCC.mkDerivation {
   '';
 
   doInstallCheck = true;
+  nativeInstallCheckInputs = [
+    openssl
+    rcodesign
+  ];
   installCheckPhase = ''
     runHook preInstallCheck
     ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/UTM.app" "${appVersion}"
+  ''
+  + codesignCheck ''"$out/Applications/UTM.app"''
+  + ''
     runHook postInstallCheck
   '';
+
+  # The seal checked on any system: checks.<linux> runs it, so an update is
+  # checked before it reaches a Mac.
+  passthru = {
+    inherit team;
+    codesign =
+      runCommand "utm-codesign-${version}"
+        {
+          nativeBuildInputs = [
+            openssl
+            rcodesign
+            undmg
+          ];
+        }
+        (
+          ''
+            undmg ${src}
+          ''
+          + codesignCheck "UTM.app"
+          + ''
+            touch "$out"
+          ''
+        );
+  };
 
   meta = {
     description = "Virtual machine host for macOS based on QEMU and Virtualization.framework (upstream UTM.app)";

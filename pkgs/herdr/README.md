@@ -20,7 +20,10 @@ package's, and falls back to the store bundle.
   `~/.local/bin`), so installing this package is enough.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
-unchanged so its signature holds; nothing compiles.
+unchanged so its signature holds; nothing compiles. Updates go through a pull
+request (`REVIEW` in `.github/workflows/update.yml`), and `Herdr.app`'s Apple
+code signature is checked on Linux (`verify/codesign-check.py`) and in the
+macOS install check.
 
 ## Usage
 

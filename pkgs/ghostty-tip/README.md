@@ -1,0 +1,37 @@
+# ghostty-tip
+
+[Ghostty](https://ghostty.org/)'s rolling [`tip`](https://github.com/ghostty-org/ghostty/releases/tag/tip)
+build from `main`, built by `pkgs/ghostty/package.nix` (`tip = true`) from
+upstream's `Ghostty.dmg` as `$out/Applications/Ghostty.app` plus a
+`bin/ghostty` launcher. Nothing is compiled: the derivation unpacks the dmg and
+copies the signed, notarized bundle untouched (`dontFixup`).
+
+macOS only (universal binary). `version` in `hashes.json` is
+`<build date>-<short commit>`, bumped daily by `update.sh`. See
+[ghostty](../ghostty/README.md) for outputs (`man`, `shell_integration`,
+`terminfo`, `vim`), the launcher copy selection and bundle ID notes.
+
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
+
+## Usage
+
+```nix
+home.packages = [ pkgs.xr3t.ghostty-tip ];
+```
+
+## Updates and telemetry
+
+The built-in Sparkle updater still checks its channel and can replace Home
+Manager's writable copy in `~/Applications/Home Manager Apps` unless
+`homeManagerModules.read-only-apps` keeps it read-only (see the
+[modules README](../../modules/README.md#read-only-apps)). Turn it off in
+Ghostty's config (e.g. `programs.ghostty.settings.auto-update = "off"`).
+
+## Maintenance
+
+- **Tip pins expire.** Every tip build replaces `Ghostty.dmg` at the same URL,
+  so a pinned tip hash only downloads until the next build. Stay on the daily
+  bump.
+- **No upstream checksums.** `update.sh` downloads `Ghostty.dmg` to hash it
+  when the tip release asset changes.
