@@ -41,4 +41,7 @@ jobs:
           rolling: true
           # The action downloads the flakehub-push binary, from upstream's
           # main branch unless told otherwise: the same commit as the action.
+          # The branch, which defaults to main, wins over the revision, so it
+          # is cleared.
+          source-branch: ""
           source-revision: e001ee821cdb763ef120c01f1048bfb2f938bb9c
