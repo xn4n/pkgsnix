@@ -94,11 +94,12 @@ and every later step, as the module checks assume.
 | `.github/workflows/check.yml` | Pull requests and Run workflow. `plan` picks, per system, the checks that differ from the newest successful ancestor run (`ci/check-plan.sh`); macOS ARM64 builds its checks first when scheduled, then Linux builds its checks and validates formatting; `Validate all systems` sums them up; `merge` lands a dispatched `update/<name>` branch (`ci/merge-update.sh`). |
 | `.github/workflows/update.yml` | Scheduled: `ci/update-all.sh` on Linux, then on macOS for the macOS-only packages. Commits updates to `main`, or proposes those in `REVIEW` as `update/<name>` pull requests that `check.yml` merges; `ON_REQUEST` (the Office apps) only when named; nixpkgs weekly, always as a pull request. |
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that ret.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
+| `.github/workflows/flakehub.yml` | From `main` only: publishes the flake to FlakeHub as `xr3t/pkgsnix`, a rolling release (`0.1.<commit count>`). Started by a push to `main`, and by `update.yml` and `ci/merge-update.sh` after they land an update. |
 | `.github/workflows/microsoft-office.yml` | On request (a `build-office` label or Run workflow): builds the Office apps that differ from `main` on macOS, one at a time. |
 | `.github/dependabot.yml` | Weekly bumps of the pinned actions, once a release is a week old. |
 | `ci/update-all.sh` | Runs the `update.sh` scripts of one system, builds each update before it lands, bumps nixpkgs weekly. |
 | `ci/check-plan.sh`, `changed-checks.sh`, `build-checks.sh` | Plan, identify and build checks whose derivation differs from a baseline. |
-| `ci/merge-update.sh`, `drop-approval-runs.sh` | Merges a checked update pull request (or rebases it onto `main` and checks it again), and deletes the runs GitHub holds for approval on it. |
+| `ci/merge-update.sh`, `drop-approval-runs.sh` | Merges a checked update pull request (or rebases it onto `main` and checks it again), starting `cache.yml` and `flakehub.yml` after a merge, and deletes the runs GitHub holds for approval on it. |
 | `ci/cached-packages.sh`, `cache-plan.sh` | The packages pushed to ret.cachix.org (`hermes-agent`, `llama`), and those it lacks. |
 | `ci/determinate-telemetry-off.sh` | Turns the Nix daemon's telemetry off and checks it is. |
 | `ci/macos-cache-key.sh` | The key of the macOS store cache `update.yml` keeps between runs. |

@@ -43,6 +43,11 @@ inputs = {
 };
 ```
 
+The flake is also on FlakeHub as
+[`xr3t/pkgsnix`](https://flakehub.com/flake/xr3t/pkgsnix), a rolling release
+of `main`: `url = "https://flakehub.com/f/xr3t/pkgsnix/0.1";` follows it
+like the GitHub URL does.
+
 On nix-darwin and NixOS, one module adds the overlay and allows this
 flake's unfree packages (Claude Code, Rex, Chrome, ...):
 

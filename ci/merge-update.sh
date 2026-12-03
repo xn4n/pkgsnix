@@ -4,9 +4,9 @@
 # on main is then the tree that was built. When main has moved past it,
 # rebases the update onto main instead, pushes it and starts check.yml there
 # again (which cancels the run this is in), and that run merges it once it
-# passes. After a merge, deletes the branch and starts cache.yml on main:
-# merges and pushes with this token start no workflow themselves. Run by
-# check.yml's merge job. Needs gh, git and jq.
+# passes. After a merge, deletes the branch and starts cache.yml and
+# flakehub.yml on main: merges and pushes with this token start no workflow
+# themselves. Run by check.yml's merge job. Needs gh, git and jq.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${BRANCH:?}" "${SHA:?}" "${GH_REPO:?}"
@@ -48,6 +48,8 @@ if [ "$(behind)" = 0 ]; then
     gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" >/dev/null
     gh workflow run cache.yml --ref main ||
       echo "::warning::could not start cache.yml on main"
+    gh workflow run flakehub.yml --ref main ||
+      echo "::warning::could not start flakehub.yml on main"
     exit 0
   fi
   # main may have moved on in the meantime: rebase then, as below.
