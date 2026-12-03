@@ -45,6 +45,7 @@ in
             cloudflare-warp.enable = true;
             littlesnitch.enable = true;
             rayfish.enable = true;
+            rex.enable = true;
             # nixpkgs' module, running this flake's package and its unit.
             tailscale = {
               enable = true;
@@ -109,6 +110,10 @@ in
             firefox.enable = true;
             helium.enable = true;
             muxin.enable = true;
+            rex.enable = true;
+            # Home Manager writes ~/.ssh/config, where programs.rex adds its
+            # ssh guard, only with this.
+            ssh.enable = true;
             zed-editor.enable = true;
           };
           services.nullclaw.enable = true;
@@ -117,6 +122,8 @@ in
         # 26.05, set so it doesn't warn about the new XDG default.
         (lib.optionalAttrs (!darwinHome system) {
           programs.firefox.configPath = ".mozilla/firefox";
+          # Linux only: on macOS the Rex app runs the server.
+          services.rex.enable = true;
         })
         (lib.optionalAttrs (darwinHome system) {
           programs = {

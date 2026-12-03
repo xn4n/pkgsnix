@@ -1,10 +1,14 @@
 {
-  "version": "1.0.0-preview.1",
+  "version": "1.0.0-preview.2",
   "channel": "preview",
-  "commit": "011a9bdf320fa186361db5cc134ff0aa5bf9bd83",
+  "commit": "538cc2db9cb48842d599701a652fdeff32f3364e",
+  "flake": {
+    "url": "https://pkgs.superlogical.com/rex/nix/preview/1.0.0-preview.2.tar.gz",
+    "hash": "sha256-01VKEtXs3VNi4szYFp/1DvDb48JZnLiK8AQFykMY9LI="
+  },
   "hashes": {
-    "aarch64-darwin": "sha256-i5AJtNWMHibkZoGtA7UiHvEu8J5SiYIQYmHC21Ws8Yg=",
-    "aarch64-linux": "sha256-66yEes9YE5UvJ25suKVQiNrrwezuMBCcdUSji08hbdM=",
-    "x86_64-linux": "sha256-xJuoulzNITSq+qhK1rsHUPb3YaxLsrta79dt2YgzZmM="
+    "aarch64-darwin": "sha256-boiD3OfVmEd5d3gZD+4UYuvFPRhV+O7ZB3e6Y4nWXqQ=",
+    "aarch64-linux": "sha256-aL0ZIVP23nhY9ysSk43Xavjpj/THd9+hDo6yqvuiTjs=",
+    "x86_64-linux": "sha256-gIt215vjxHM8fKFc1CLYEUDFOacrPiM8z3oJs0AzA6U="
   }
 }

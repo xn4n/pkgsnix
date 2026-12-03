@@ -131,9 +131,10 @@ homeConfigurations.alice = home-manager.lib.homeManagerConfiguration {
 Differences from NixOS:
 
 - `nixosModules` don't apply, so the system services (`rayfish`,
-  `cloudflare-warp`, `littlesnitch`, `1mcp`, `tailscale`) aren't set up; the
-  units have to come from elsewhere, such as upstream's installer. User
-  services from Home Manager modules (`services.nullclaw`) run as on NixOS.
+  `cloudflare-warp`, `littlesnitch`, `1mcp`, `tailscale`, `rex`) aren't set
+  up; the units have to come from elsewhere, such as upstream's installer.
+  User services from Home Manager modules (`services.nullclaw`,
+  `services.rex`) run as on NixOS.
 - Programs from Nix don't see the distribution's OpenGL and Vulkan drivers
   until `targets.genericLinux.enable`'s activation `sudo` command has linked
   Nix's into `/run/opengl-driver`; the GUI apps and `llama`'s Vulkan backend
@@ -150,6 +151,67 @@ is bumped weekly. Pick them up with `nix flake update xr3t`.
 
 Self-updates, update checks and telemetry are turned off wherever the program
 allows it; each package's README says how.
+
+## Questions
+
+**How is this different from upstream's own Nix flake?** Where upstream
+ships one, the package and its modules here are built from it, pinned to the
+same release (`hermes-agent`, `rex`): the options are upstream's, and
+`pkgs.xr3t.<name>` and `<kind>Modules.<name>` stay the way to use them. What
+this flake adds is one input for every package, updates on its schedule, and
+self-update, update checks and telemetry turned off.
+
+**Does the overlay replace anything in nixpkgs?** No. It only adds
+`pkgs.xr3t`; `pkgs.codex` and every other nixpkgs attribute stay nixpkgs'.
+
+**How quickly do new releases arrive?** The update workflow runs twice a
+day. Most updates land on `main` as soon as they build; those of packages
+that run as root or with the user's access go through a pull request and
+land once every system's checks pass. A package still behind after a day
+can be reported as an issue.
+
+**How is one version kept, or an update rolled back?** `nix flake update
+xr3t` moves every package at once, and the configuration's own generations
+(or `nix profile rollback`) undo it. To hold a package back, add the flake a
+second time at an older commit and take that package from it:
+
+```nix
+inputs.xr3t-pinned.url = "github:xr3t/pkgsnix/<commit>";
+# ...
+environment.systemPackages = [ xr3t-pinned.packages.${pkgs.stdenv.hostPlatform.system}.codex ];
+```
+
+**Why does evaluation fail with "has an unfree license"?** The overlay
+builds against the configuration's nixpkgs, which refuses unfree packages
+until they are allowed, by name:
+
+```nix
+nixpkgs.config.allowUnfreePredicate =
+  pkg: builtins.elem (lib.getName pkg) [ "claude-code" "rex" ];
+```
+
+`xr3t.packages.<system>.<name>` allows them already.
+
+**Does anything get compiled?** Almost never: most packages are upstream's
+binaries, downloaded and checked. The two that compile for minutes,
+`hermes-agent` and `llama`, are in the `ret.cachix.org` cache (see
+[hermes-agent](pkgs/hermes-agent/README.md#usage) for its key). `llama`
+is fetched from it as `xr3t.packages.<system>.llama` while the input keeps
+the flake's own nixpkgs (no `follows`); through the overlay it is built
+against the configuration's nixpkgs, and compiled.
+
+**Intel Macs or 32-bit Linux?** Not built or checked: the flake's systems
+are Apple Silicon macOS and x86_64 and aarch64 Linux, and each package
+covers those of them upstream ships a native binary for, as the package
+table lists.
+
+**Lix, or Nix without Determinate?** Any Nix with flakes works. CI and the
+module checks run Determinate Nix, so the `determinate` lines in the
+examples above are optional.
+
+**Can packages be used without the overlay?** Yes: as
+`xr3t.packages.<system>.<name>`, built against the flake's pinned nixpkgs,
+or straight from the command line (`nix run`, `nix profile add`).
 
 ## References
 

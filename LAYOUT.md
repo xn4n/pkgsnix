@@ -52,7 +52,7 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `pkgs/<name>/package.nix` | The derivation. Prebuilt binaries read `version` and hashes from `hashes.json`. |
-| `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead. |
+| `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead; `rex` adds its upstream flake's release URL and hash (`flake`). |
 | `pkgs/<name>/update.sh` | Optional. Bumps `hashes.json` to the latest upstream release; no-op when current. Sources `scripts/update-lib.sh` (or runs an `update.py` beside it). Run by `update.yml`. |
 | `pkgs/<name>/module.nix` | Optional. `self: { config, ... }: { ... }`, exported as both `darwinModules.<name>` and `nixosModules.<name>`. |
 | `pkgs/<name>/nixos-module.nix`, `darwin-module.nix` | The same, exported only to `nixosModules` or `darwinModules`. |
@@ -60,6 +60,7 @@ and every later step, as the module checks assume.
 | `pkgs/<name>/checks.nix`, `tests.nix` | Optional. Checks of the package beyond its build (`cloudflare-warp`, `kiri`), wired up in `flake.nix`. |
 | `pkgs/<name>/*.asc` | Optional. An upstream release signing key, pinned by fingerprint in `update.sh` (`claude-code`). |
 | `pkgs/<name>/*.mobileconfig` | Optional. A macOS configuration profile for a setting the app reads only from managed preferences (`claude-desktop`). |
+| `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex`). |
 | `pkgs/<name>/README.md` | What the package installs, its options, what it turns off, gotchas and what to recheck on a bump. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order. |
 | `pkgs/nixos-shell/vm.nix` | The NixOS guest's configuration, imported by `nixosConfigurations.nixos-shell`; not exported as a module. |

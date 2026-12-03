@@ -166,6 +166,7 @@ one. On macOS (launchd) there is none.
 |---|---|---|
 | `littlesnitch` | upstream's own unit | its capability bounding set and sandbox |
 | `hermes-agent` | upstream's NixOS module, its own system user | upstream's hardening |
+| `rex` | upstream's NixOS module: a shared server as its own system user `rex`, or a login server as root (PAM) that runs a server per account as that account | none |
 | `rayfish` | upstream's unit, root (TUN device, routes, resolver) | none |
 | `cloudflare-warp` | upstream's `warp-svc.service` on NixOS, its launchd job on macOS; root (tunnel, routes, DNS) | its capability bounding set only |
 | `tailscale` | no module here: nixpkgs' `services.tailscale` with this package's upstream unit; root (TUN device, routes, firewall) | none |

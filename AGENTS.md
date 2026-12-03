@@ -70,6 +70,29 @@ upstream native release is missing; leave that system unsupported and say so.
    the package's own files, not in this file.
 4. `git add` new files; flakes ignore untracked files.
 
+### Upstream's own Nix flake
+
+Where upstream ships a Nix flake, reuse it rather than rewrite it, and still
+expose the package as `pkgs.xr3t.<name>` and its modules under
+`<kind>Modules.<name>`. Pin the flake in `hashes.json` by a locked reference
+(a commit and `narHash`, or a release's immutable tarball URL and its hash),
+never as an input of `flake.nix`: `update.sh` bumps it with the package, and
+consumers' lock files don't grow an entry per package.
+
+- A package built from source with upstream's lock (`hermes-agent`): call
+  the flake's package through `builtins.getFlake` and list the package in
+  `fixedPlatforms`. It builds against upstream's nixpkgs, not the
+  consumer's.
+- A prebuilt binary (`rex`): build it in `package.nix` against the
+  consumer's nixpkgs, as upstream's flake does, and take the files the
+  release archive lacks from the flake fetched at build time (`fetchzip`).
+  Import its modules unchanged, with `self` set to this flake so their
+  `package` defaults to this flake's, from the same pin fetched at
+  evaluation (`builtins.fetchTarball`, `pkgs/<name>/upstream.nix`).
+- `update.sh` cross-checks what the flake pins (versions, URLs, sha256s)
+  against upstream's release data, and the README names the flake and what
+  of it is used, with what to diff on a bump.
+
 For a macOS profile command that launches an executable inside an app bundle,
 use `lib/app-copy-launcher.nix` so it prefers a matching installed copy and
 falls back to the packaged bundle. Preserve the launcher’s arguments and

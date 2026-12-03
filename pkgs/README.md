@@ -52,7 +52,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [openmono](openmono) | OpenMono monospace font with an optional Nerd variant | macOS, Linux | | |
 | [pi](pi) | Pi coding agent | macOS, Linux | | |
 | [rayfish](rayfish) | Peer-to-peer mesh VPN (iroh) | macOS, Linux | nix-darwin, NixOS | |
-| [rex](rex) | Rex multiplexer CLI and server (preview channel) | macOS, Linux | | yes |
+| [rex](rex) | Rex multiplexer CLI and server (preview channel), with upstream's modules | macOS, Linux | NixOS, Home Manager | yes |
 | [santa](santa) | Santa binary and file access authorization | macOS | nix-darwin | |
 | [tailscale](tailscale) | Tailscale CLI and node agent, for nixpkgs' `services.tailscale` | Linux | | |
 | [telegram](telegram) | Native Telegram for macOS (not Telegram Desktop) | macOS | | |
