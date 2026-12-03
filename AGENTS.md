@@ -82,8 +82,9 @@ Nothing compiles on the user's machine. In order of preference:
    release (modules, data files), as `rex` does.
 3. Assembled from published artifacts without compiling (`pi`, from npm
    packages).
-4. Compiled here only where upstream publishes no usable binary (`llama`):
-   then the package goes in `ci/cached-packages.sh`, so CI pushes it to
+4. Compiled here only where upstream publishes no usable binary (`llama`,
+   and `hermes-agent` through upstream's flake and lock): then the package
+   goes in `ci/cached-packages.sh`, so CI pushes it to
    `ret.cachix.org`. That cache holds 5 GB in all; check what a package's
    closure adds before caching it.
 
