@@ -106,8 +106,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      # To start check.yml on update/<name>: pushes made with this token
-      # start no workflows, but a dispatch does.
+      # To start check.yml on update/<name>, and flakehub.yml on main: pushes
+      # made with this token start no workflows, but a dispatch does.
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -144,3 +144,11 @@ jobs:
         run: >-
           nix shell --inputs-from . nixpkgs#bash nixpkgs#coreutils
           nixpkgs#gnugrep nixpkgs#gnused --command ci/update-all.sh
+      # Publishes what both jobs landed on main: this token's pushes start no
+      # workflow.
+      - name: Start the FlakeHub workflow on main
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run flakehub.yml --ref main

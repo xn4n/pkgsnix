@@ -1,0 +1,44 @@
+# Publishes main to FlakeHub as xr3t/pkgsnix, a rolling release
+# (0.1.<commit count>): the flake has no tagged releases, since updates land
+# on main as they come. Runs on a push to main (a merged pull request), and
+# is started by update.yml and ci/merge-update.sh after they land an update,
+# since what they push or merge with their token starts no workflow.
+# FlakeHub authenticates the job through its GitHub OIDC token; no secret.
+
+name: FlakeHub
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer main replaces an older one's release.
+concurrency:
+  group: flakehub
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # FlakeHub's login: the job's OIDC token names this repository.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - uses: DeterminateSystems/flakehub-push@e001ee821cdb763ef120c01f1048bfb2f938bb9c # v7
+        with:
+          name: xr3t/pkgsnix
+          visibility: public
+          rolling: true
+          # The action downloads the flakehub-push binary, from upstream's
+          # main branch unless told otherwise: the same commit as the action.
+          source-revision: e001ee821cdb763ef120c01f1048bfb2f938bb9c
