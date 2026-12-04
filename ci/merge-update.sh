@@ -48,8 +48,10 @@ if [ "$(behind)" = 0 ]; then
     gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" >/dev/null
     gh workflow run cache.yml --ref main ||
       echo "::warning::could not start cache.yml on main"
-    gh workflow run flakehub.yml --ref main ||
-      echo "::warning::could not start flakehub.yml on main"
+    if [[ "${FLAKEHUB_PUBLISH:-}" == true ]]; then
+      gh workflow run flakehub.yml --ref main ||
+        echo "::warning::could not start flakehub.yml on main"
+    fi
     exit 0
   fi
   # main may have moved on in the meantime: rebase then, as below.

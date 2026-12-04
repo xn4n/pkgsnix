@@ -134,7 +134,7 @@ jobs:
   # account, so this merges directly.
   merge:
     needs: validated
-    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/update/')
+    if: ${{ !cancelled() && needs.validated.result == 'success' && github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'update/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -157,4 +157,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
+          FLAKEHUB_PUBLISH: ${{ vars.FLAKEHUB_PUBLISH }}
         run: ci/merge-update.sh
