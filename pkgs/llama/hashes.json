@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
-  "build": "12774",
-  "commit": "1715275",
+  "version": "1.1.1",
+  "build": "12977",
+  "commit": "1579b02",
   "hashes": {
-    "src": "sha256-0O3An2dgjy3HGF6T3ZDiEPwnv26+6B8os7htE6ocG8I=",
-    "ui": "sha256-ht6xhA/6YOGw1D0eLv3b0IoJk2k7nJoNgCVL/Iq2+tA="
+    "src": "sha256-TbaztJwADE4M3BsdAQ/tz44UuzHWDRU6uWZWInzjgLw=",
+    "ui": "sha256-hUorowyw9lDEk7obrC4yYEelo77u+OGyWA8KMs5dKxo="
   }
 }
