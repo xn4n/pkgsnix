@@ -123,7 +123,18 @@ forget() {
 land() {
   local name=$1 title=$2 review=$3
   if $review && proposed "$name"; then
-    echo "$name: already proposed on update/$name"
+    local branch="update/$name" head status
+    # An unchanged proposal can outlive a failed or cancelled Check run.
+    head="$(git rev-parse FETCH_HEAD)"
+    if ! status="$(gh run list --workflow check.yml --branch "$branch" --commit "$head" \
+      --event workflow_dispatch --limit 1 --json status,conclusion \
+      --jq '.[0] | if . == null then "missing" elif .status == "completed" then .conclusion else "active" end')"; then
+      echo "::error::$name: could not inspect Check runs on $branch"
+      failed=1
+    elif [[ "$status" != active ]]; then
+      gh workflow run check.yml --ref "$branch" ||
+        { echo "::error::$name: could not restart check.yml on $branch"; failed=1; }
+    fi
     discard "$name"; return 0
   fi
   # Evaluate every system's checks, then build this system's, so packages

@@ -147,7 +147,7 @@ jobs:
       # Publishes what both jobs landed on main: this token's pushes start no
       # workflow.
       - name: Start the FlakeHub workflow on main
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && vars.FLAKEHUB_PUBLISH == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

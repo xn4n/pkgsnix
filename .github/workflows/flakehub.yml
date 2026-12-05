@@ -3,7 +3,8 @@
 # on main as they come. Runs on a push to main (a merged pull request), and
 # is started by update.yml and ci/merge-update.sh after they land an update,
 # since what they push or merge with their token starts no workflow.
-# FlakeHub authenticates the job through its GitHub OIDC token; no secret.
+# Set the repository variable FLAKEHUB_PUBLISH to true after configuring
+# the xr3t organization on FlakeHub. The publisher uses GitHub OIDC.
 
 name: FlakeHub
 
@@ -22,7 +23,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.FLAKEHUB_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
