@@ -42,8 +42,9 @@ stdenvNoCC.mkDerivation {
     ${python3.interpreter} ${../../verify/check-app.py} "$app" "$version" "${build}" arm64
     test -x "$app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
     /usr/bin/codesign --verify --deep --strict "$app"
+    # Superlogical, Inc. signs the published installer with this Developer ID team.
     /usr/bin/codesign --verify --strict \
-      -R='anchor apple generic and identifier "com.superlogical.rex" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$app"
+      -R='anchor apple generic and identifier "com.superlogical.rex" and certificate leaf[subject.OU] = "AG92C3PT77" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$app"
     runHook postInstallCheck
   '';
 

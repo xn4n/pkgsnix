@@ -36,4 +36,5 @@ The package leaves those app preferences unchanged. Upstream documents
 `update.sh` pins the stable Apple Silicon appcast release, including its
 build number and versioned disk image. The macOS install check verifies
 the bundle version, build, native arm64 executable, bundled server and
-Apple Developer ID signature; Linux does not unpack or verify the disk image.
+Superlogical Developer ID signature; Linux does not unpack or verify the disk
+image.
