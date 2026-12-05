@@ -19,11 +19,11 @@ The package installs what upstream's flake installs:
   `TERM=xterm-rex` from reaching hosts that lack the entry.
 
 The macOS binary keeps its linker signature. On Linux the binary uses the
-Nix store loader and can locate PAM at runtime. Rex for Mac is distributed
-separately to beta testers through Discord sign-in.
+Nix store loader and can locate PAM at runtime. The native macOS GUI and
+its embedded server are packaged separately as [`rex-app`](../rex-app).
 
-Rex is in testing. Until upstream publishes a stable release, the package
-follows the preview channel, as upstream's install script does.
+The package follows the stable release when available and otherwise follows
+the preview channel, as upstream's install script does.
 
 **How it's installed:** upstream's prebuilt release, with the files and
 modules of upstream's own Nix flake; nothing compiles.

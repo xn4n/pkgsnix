@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "build": "2275",
+  "url": "https://blob.superlogical.com/public/rex-app/stable-arm64/Rex-1.0.0-2275.dmg",
+  "hashes": {
+    "aarch64-darwin": "sha256-w0t06YzNvrMYlFU08jy0kzDZpFo+xNfl1x9dsSR5q2I="
+  }
+}
