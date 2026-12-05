@@ -65,6 +65,7 @@ and every later step, as the module checks assume.
 | `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex`). |
 | `pkgs/<name>/README.md` | What the package installs, its options, what it turns off, gotchas and what to recheck on a bump. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order. |
+| `pkgs/rex/app/` | The macOS app derivation, stable DMG pin and updater; exported as `rex-app` independently of the standalone `rex` package. |
 | `pkgs/nixos-shell/vm.nix` | The NixOS guest's configuration, imported by `nixosConfigurations.nixos-shell`; not exported as a module. |
 | `pkgs/microsoft-office/builder.nix`, `update-lib.sh` | The builder and update helpers the Office apps share: the installer's signature checked, the app and its licensing helper extracted, the version taken from the signed `Distribution`. |
 | `pkgs/google-drive/apfs-cat.py` | Copies a file out of an APFS image (Google Drive's dmg), which `undmg` and 7-Zip can't read. |
@@ -83,7 +84,7 @@ and every later step, as the module checks assume.
 | `modules/overlay.nix` | `darwinModules.default` and `nixosModules.default`: the overlay, with `lib.unfreePackages` allowed. |
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
-| `scripts/macos-app-release.py` | Picks the newest stable WhatsApp or Telegram build from their Sparkle feeds. |
+| `scripts/macos-app-release.py` | Picks the newest stable Rex, WhatsApp or Telegram build from their Sparkle feeds. |
 | `firewall/updaters.lsrules`, `check.nix` | The updater rule group users subscribe to by raw URL, and its check (valid JSON, every rule a deny of a code ID). |
 
 ### CI

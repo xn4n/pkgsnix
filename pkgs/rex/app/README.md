@@ -5,7 +5,7 @@ and multiplexer with its embedded Rex Server, as
 `$out/Applications/Rex.app`. This package is unfree and targets Apple
 Silicon running macOS 15 or later. Upstream also ships an Intel app, but
 this flake does not export Intel macOS packages. The separate
-[`rex`](../rex) package provides the CLI, terminfo and service modules
+[`rex`](..) package provides the CLI, terminfo and service modules
 without the GUI. This package does not add another `rex` to PATH.
 
 **How it's installed:** upstream's stable disk image, with the signed app
@@ -19,7 +19,19 @@ bundle copied unchanged; nothing compiles.
 
 nix-darwin makes Rex available in its Applications folder. The app starts
 its embedded server; no additional service module is needed. The package can
-also be installed through Home Manager with `home.packages`.
+also be installed through Home Manager with `home.packages` or with the
+Rex Home Manager module:
+
+```nix
+{
+  imports = [ inputs.xr3t.homeManagerModules.rex ];
+  rex.enable = true;
+}
+```
+
+No separate CLI or server service is installed by this option. The local
+server reads the account's existing `~/.config/rex/init.lua` (or the XDG
+config location).
 
 ## Updates and telemetry
 

@@ -2,11 +2,11 @@
 # Pin the stable Apple Silicon app, including rebuilds of the same version.
 set -euo pipefail
 cd "$(dirname "$0")"
-# shellcheck source-path=SCRIPTDIR source=../../scripts/update-lib.sh
-. ../../scripts/update-lib.sh
+# shellcheck source-path=SCRIPTDIR source=../../../scripts/update-lib.sh
+. ../../../scripts/update-lib.sh
 
 release="$(curl -fsSL --proto '=https' 'https://dl.superlogical.com/public/rex-app/stable-arm64/appcast.xml' |
-  python3 ../../scripts/macos-app-release.py rex-app)"
+  python3 ../../../scripts/macos-app-release.py rex-app)"
 version="$(jq -er .version <<<"$release")"
 build="$(jq -er .build <<<"$release")"
 url="$(jq -er .url <<<"$release")"

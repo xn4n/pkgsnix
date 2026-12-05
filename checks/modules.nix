@@ -120,7 +120,6 @@ in
             firefox.enable = true;
             helium.enable = true;
             muxin.enable = true;
-            rex.enable = true;
             # Home Manager writes ~/.ssh/config, where programs.rex adds its
             # ssh guard, only with this.
             ssh = {
@@ -130,13 +129,15 @@ in
             zed-editor.enable = true;
           };
           services.nullclaw.enable = true;
+          rex = {
+            enable = darwinHome system;
+            server.enable = !darwinHome system;
+          };
         }
         # The Linux default Home Manager keeps for a stateVersion before
         # 26.05, set so it doesn't warn about the new XDG default.
         (lib.optionalAttrs (!darwinHome system) {
           programs.firefox.configPath = ".mozilla/firefox";
-          # Linux only: on macOS the Rex app runs the server.
-          services.rex.enable = true;
         })
         (lib.optionalAttrs (darwinHome system) {
           programs = {

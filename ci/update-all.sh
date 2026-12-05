@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs pkgs/*/update.sh and lands each update that builds: committed to main,
+# Runs the package update scripts and lands each update that builds: committed to main,
 # or proposed as a pull request (branch update/<name>) for the packages in
 # $REVIEW. Run by update.yml, once per $UPDATE_SYSTEM:
 #   x86_64-linux    every package that builds there, and nixpkgs weekly
@@ -39,9 +39,23 @@ ours() {
   esac
 }
 
-# The path an update of <name> changes: pkgs/<name>, or flake.lock for the
-# nixpkgs input.
-paths() { if [ "$1" = nixpkgs ]; then echo flake.lock; else echo "pkgs/$1"; fi; }
+# Rex shares a source directory, but its app and server have separate pins,
+# update scripts and PRs.
+package_dir() {
+  case $1 in
+    rex-app) echo pkgs/rex/app ;;
+    *) echo "pkgs/$1" ;;
+  esac
+}
+
+# Keep Rex's server updates from staging, comparing or discarding app files.
+paths() {
+  case $1 in
+    nixpkgs) echo flake.lock ;;
+    rex) echo pkgs/rex/hashes.json ;;
+    *) package_dir "$1" ;;
+  esac
+}
 
 # The body of <name>'s pull request, for a reviewer: the versions, where
 # upstream says what changed (meta.changelog, else meta.homepage), and the
@@ -53,7 +67,7 @@ describe() {
   printf 'Updates %s from %s to %s.\n' "\`$name\`" "${old:-nothing}" "$new"
   [ -z "$link" ] || printf '\nUpstream: %s\n' "$link"
   # git status, not git diff: it lists the files an update adds too.
-  printf '\nChanged files:\n\n%s\n%s\n%s\n' '```' "$(git status --short -- "pkgs/$name")" '```'
+  printf '\nChanged files:\n\n%s\n%s\n%s\n' '```' "$(git status --short -- "$(paths "$name")")" '```'
 }
 
 # Puts a checked update on update/<name>, on top of main, opens (or retitles)
@@ -164,8 +178,11 @@ land() {
 footer="Built by the Update workflow on $UPDATE_SYSTEM; check.yml runs the other systems and merges this pull request once all of them pass."
 
 failed=0
-for script in pkgs/*/update.sh; do
-  name="$(basename "$(dirname "$script")")"
+for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
+  case $script in
+    pkgs/rex/app/update.sh) name=rex-app ;;
+    *) name="$(basename "$(dirname "$script")")" ;;
+  esac
   if [ -n "$PACKAGES" ]; then
     [[ " $PACKAGES " == *" $name "* ]] || continue
   elif [[ " $ON_REQUEST " == *" $name "* ]]; then
@@ -178,11 +195,12 @@ for script in pkgs/*/update.sh; do
     echo "::error::$name: update.sh failed"
     discard "$name"; failed=1; continue
   fi
-  [ -n "$(git status --porcelain -- "pkgs/$name")" ] || continue
-  version="$(jq -r .version "pkgs/$name/hashes.json" 2>/dev/null || echo new)"
+  [ -n "$(git status --porcelain -- "$(paths "$name")")" ] || continue
+  pin="$(package_dir "$name")/hashes.json"
+  version="$(jq -r .version "$pin" 2>/dev/null || echo new)"
   review=false
   [[ " $REVIEW " != *" $name "* ]] || review=true
-  old="$(git show "HEAD:pkgs/$name/hashes.json" 2>/dev/null | jq -r '.version // empty' || true)"
+  old="$(git show "HEAD:$pin" 2>/dev/null | jq -r '.version // empty' || true)"
   body="$(describe "$name" "$old" "$version")"
   body+=$'\n'"$footer"
   land "$name" "Update $name to v$version" "$review"

@@ -55,7 +55,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [pi](pi) | Pi coding agent | macOS, Linux | | |
 | [rayfish](rayfish) | Peer-to-peer mesh VPN (iroh) | macOS, Linux | nix-darwin, NixOS | |
 | [rex](rex) | Rex multiplexer CLI and server, with upstream's modules | macOS, Linux | NixOS, Home Manager | yes |
-| [rex-app](rex-app) | Native Rex terminal app with its embedded server | macOS | | yes |
+| [rex-app](rex/app) | Native Rex terminal app with its embedded server | macOS | | yes |
 | [santa](santa) | Santa binary and file access authorization | macOS | nix-darwin | |
 | [tailscale](tailscale) | Tailscale CLI and node agent, for nixpkgs' `services.tailscale` | Linux | | |
 | [telegram](telegram) | Native Telegram for macOS (not Telegram Desktop) | macOS | | |
