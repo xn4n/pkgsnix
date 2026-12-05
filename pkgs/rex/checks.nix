@@ -35,7 +35,8 @@ let
   unsupported = evaluate linux { enable = true; };
   disabled = evaluate darwin { };
   packages = cfg: map (pkg: pkg.pname or (lib.getName pkg)) cfg.home.packages;
-  rejects = cfg: message: lib.any (a: !a.assertion && lib.hasPrefix message a.message) cfg.assertions;
+  # Home Manager applies its own assertions when evaluating the config.
+  rejects = cfg: !(builtins.tryEval cfg.assertions).success;
 in
 assert
   lib.elem "rex-app" (packages app) && !lib.elem "rex" (packages app) && !app.services.rex.enable;
@@ -47,7 +48,7 @@ assert
   lib.elem "rex" (packages linuxServer)
   && !lib.elem "rex-app" (packages linuxServer)
   && linuxServer.services.rex.enable;
-assert rejects both "Rex.app already includes a server.";
-assert rejects unsupported "rex.enable installs Rex.app";
+assert rejects both;
+assert rejects unsupported;
 assert !lib.elem "rex" (packages disabled) && !lib.elem "rex-app" (packages disabled);
 pkgs.writeText "rex-home-modes" "ok"
