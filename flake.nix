@@ -69,7 +69,10 @@
       pkgDirs = lib.filterAttrs (
         name: type: type == "directory" && builtins.pathExists ./pkgs/${name}/package.nix
       ) (builtins.readDir ./pkgs);
-      packageNames = builtins.attrNames pkgDirs;
+      packageFiles = lib.mapAttrs (name: _: ./pkgs/${name}/package.nix) pkgDirs // {
+        rex-app = ./pkgs/rex/app/package.nix;
+      };
+      packageNames = builtins.attrNames packageFiles;
 
       # Unfree packages this flake's own `packages` allow. Overlay users allow
       # them in their own nixpkgs config.
@@ -107,7 +110,7 @@
         pkgs:
         let
           scope = lib.makeScope pkgs.newScope (
-            self: lib.genAttrs packageNames (name: self.callPackage ./pkgs/${name}/package.nix { })
+            self: lib.mapAttrs (_: file: self.callPackage file { }) packageFiles
           );
         in
         lib.genAttrs packageNames (name: scope.${name});
@@ -133,9 +136,9 @@
       # home-module.nix for Home Manager.
       modulesFrom =
         file:
-        lib.genAttrs (builtins.filter (name: builtins.pathExists ./pkgs/${name}/${file}) packageNames) (
-          name: import ./pkgs/${name}/${file} self
-        );
+        lib.genAttrs (builtins.filter (name: builtins.pathExists ./pkgs/${name}/${file}) (
+          builtins.attrNames pkgDirs
+        )) (name: import ./pkgs/${name}/${file} self);
       # Rolling builds: upstream replaces the file behind their URL with every
       # build, so a pin fails its hash until the next update. Left out of
       # checks; update.yml builds them when it bumps them.
@@ -259,6 +262,14 @@
           lint = import ./checks/lint.nix { inherit lib pkgs; };
           firewall-rules = import ./firewall/check.nix { inherit pkgs; };
           pkg-signature-sync = import ./verify/pkg-signature-sync.nix { inherit pkgs; };
+          rex-home-modes = import ./pkgs/rex/checks.nix {
+            inherit
+              self
+              home-manager
+              pkgsFor
+              pkgs
+              ;
+          };
           # The modules evaluated in a NixOS system, a nix-darwin system and
           # Home Manager on Linux and macOS (not built): each drv path is its
           # check's only content. The macOS ones are evaluated here, so CI

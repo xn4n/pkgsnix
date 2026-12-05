@@ -20,7 +20,7 @@ The package installs what upstream's flake installs:
 
 The macOS binary keeps its linker signature. On Linux the binary uses the
 Nix store loader and can locate PAM at runtime. The native macOS GUI and
-its embedded server are packaged separately as [`rex-app`](../rex-app).
+its embedded server are packaged as [`rex-app`](app) in this package family.
 
 The package follows the stable release when available and otherwise follows
 the preview channel, as upstream's install script does.
@@ -39,9 +39,9 @@ doesn't add the ssh guard to any ssh_config; `rex terminfo setup` sets both
 up for the account, or a module below does it declaratively. See
 [upstream's docs](https://www.superlogical.com/rex/docs/linux/installation.md#the-ssh-fallback).
 
-Both modules are upstream's own, unchanged, from the flake of the pinned
-release; their `package` options default to this flake's `rex`
-(`xr3t.packages.<system>.rex`). All options are upstream's: see
+The NixOS module and the Home Manager CLI/service options come from the pinned
+upstream release; their `package` options default to this flake's `rex`
+(`xr3t.packages.<system>.rex`). For those options, see
 `nixos-module.nix` and `home-manager-module.nix` in that flake
 (`nix build .#rex.flake` here unpacks it), and
 [upstream's docs](https://www.superlogical.com/rex/docs). A configuration
@@ -69,6 +69,25 @@ module sets: both declare the same options.
   ending its sessions.
 
 ### Home Manager: `homeManagerModules.rex`
+
+This module adds two independent-mode selectors, both off by default:
+
+- `rex.enable = true;` installs Rex.app on Apple Silicon macOS. The app runs
+  its bundled server, with no additional service.
+- `rex.server.enable = true;` installs the standalone CLI/server, without
+  Rex.app. On Linux it also enables upstream's personal systemd user service;
+  on macOS run `rex server start` manually.
+- Enabling both modes, or enabling the app alongside the upstream service,
+  fails evaluation. The app mode does not enable the standalone CLI.
+
+```nix
+{
+  imports = [ inputs.xr3t.homeManagerModules.rex ];
+  rex.server.enable = true;
+}
+```
+
+The original upstream options remain available:
 
 ```nix
 {

@@ -39,7 +39,7 @@ stdenvNoCC.mkDerivation {
   installCheckPhase = ''
     runHook preInstallCheck
     app="$out/Applications/Rex.app"
-    ${python3.interpreter} ${../../verify/check-app.py} "$app" "$version" "${build}" arm64
+    ${python3.interpreter} ${../../../verify/check-app.py} "$app" "$version" "${build}" arm64
     test -x "$app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
     /usr/bin/codesign --verify --deep --strict "$app"
     # Superlogical, Inc. signs the published installer with this Developer ID team.
