@@ -25,7 +25,7 @@ let
   # sha256 of its seal, so a copy Google's updater or installer put there
   # since is replaced on the next activation, and one this module didn't
   # install is never removed.
-  marker = "/var/db/xr3t-google-drive";
+  marker = "/var/db/xn4n-google-drive";
   settings = "/Library/Preferences/com.google.drivefs.settings";
   sealHash = ''"$(/usr/bin/shasum -a 256 < ${lib.escapeShellArg seal} | /usr/bin/cut -d' ' -f1)"'';
   # The copy is this module's and unchanged since it put it there.
@@ -37,7 +37,7 @@ in
     package = mkOption {
       type = types.package;
       default = self.packages.${pkgs.stdenv.hostPlatform.system}.google-drive;
-      defaultText = literalExpression "xr3t.packages.\${pkgs.stdenv.hostPlatform.system}.google-drive";
+      defaultText = literalExpression "xn4n.packages.\${pkgs.stdenv.hostPlatform.system}.google-drive";
       description = "Google Drive package to install.";
     };
     automaticErrorReporting = mkOption {
