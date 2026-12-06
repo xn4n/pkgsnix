@@ -14,19 +14,19 @@ With the overlay enabled in NixOS or nix-darwin, add the font to the system
 configuration.
 
 ```nix
-fonts.packages = [ pkgs.xr3t.openmono ];
+fonts.packages = [ pkgs.xn4n.openmono ];
 ```
 
 To install the Nerd variant, use the override in the font list.
 
 ```nix
-fonts.packages = [ (pkgs.xr3t.openmono.override { nerd = true; }) ];
+fonts.packages = [ (pkgs.xn4n.openmono.override { nerd = true; }) ];
 ```
 
-Configurations that used `pkgs.xr3t.openmononerd` can use this override.
+Configurations that used `pkgs.xn4n.openmononerd` can use this override.
 
 For a user-level installation through Home Manager on Linux, add
-`pkgs.xr3t.openmono` to `home.packages` and set
+`pkgs.xn4n.openmono` to `home.packages` and set
 `fonts.fontconfig.enable = true;`.
 
 ## Updates and telemetry

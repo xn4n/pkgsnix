@@ -31,7 +31,7 @@ needs AVX2 (upstream's `-baseline` build is for older CPUs).
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.opencode ];
+home.packages = [ pkgs.xn4n.opencode ];
 ```
 
 ## Updates and telemetry

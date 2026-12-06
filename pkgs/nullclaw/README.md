@@ -18,17 +18,17 @@ without patching.
 
 ```nix
 {
-  inputs.xr3t.url = "github:xr3t/pkgsnix";
-  inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.xn4n.url = "github:xn4n/pkgsnix";
+  inputs.xn4n.inputs.nixpkgs.follows = "nixpkgs";
 
-  environment.systemPackages = [ pkgs.xr3t.nullclaw ];
+  environment.systemPackages = [ pkgs.xn4n.nullclaw ];
 }
 ```
 
 Or run it without installing:
 
 ```sh
-nix run github:xr3t/pkgsnix#nullclaw -- --version
+nix run github:xn4n/pkgsnix#nullclaw -- --version
 ```
 
 Configuration lives in `~/.nullclaw`, as upstream documents; start with
@@ -53,7 +53,7 @@ ran it, which goes stale on update and disappears on GC):
 ```nix
 {
   home-manager.users.alice = {
-    imports = [ inputs.xr3t.homeManagerModules.nullclaw ];
+    imports = [ inputs.xn4n.homeManagerModules.nullclaw ];
 
     services.nullclaw = {
       enable = true;
@@ -147,7 +147,7 @@ no sandbox; leave it off if the agent has to administer the machine (with
 ## Updates and telemetry
 
 - `nullclaw update` detects the Nix store path and only prints instructions
-  (for nixpkgs, not this flake). Upgrade with `nix flake update xr3t`.
+  (for nixpkgs, not this flake). Upgrade with `nix flake update xn4n`.
 - Don't use `nullclaw service install`: it writes a user service pointing at
   the current `/nix/store` path, which keeps running the old version after an
   upgrade and breaks once that path is garbage-collected. Use
@@ -156,12 +156,12 @@ no sandbox; leave it off if the agent has to administer the machine (with
 `update.sh` bumps to the latest upstream release, run by the repo's update
 workflow. NullClaw runs as an agent with the user's access, so the workflow opens a
 pull request for its updates instead of committing to `main`. Consumers pick them up
-with `nix flake update xr3t`.
+with `nix flake update xn4n`.
 
 ## Outputs
 
 - `packages.<system>.nullclaw`
-- `pkgs.xr3t.nullclaw` through `overlays.default`
+- `pkgs.xn4n.nullclaw` through `overlays.default`
 - `homeManagerModules.nullclaw`: the `services.nullclaw` user service
 - `nixosModules.nullclaw`, `darwinModules.nullclaw`: only a pointer to the Home
   Manager module, for configs that still set the old system service

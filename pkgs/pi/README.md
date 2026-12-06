@@ -17,14 +17,14 @@ nothing compiles.
 ## Usage
 
 ```sh
-nix run github:xr3t/pkgsnix#pi -- --version
-nix build github:xr3t/pkgsnix#pi
+nix run github:xn4n/pkgsnix#pi -- --version
+nix build github:xn4n/pkgsnix#pi
 ```
 
-Home Manager or nix-darwin, with `xr3t` passed as an input:
+Home Manager or nix-darwin, with `xn4n` passed as an input:
 
 ```nix
-home.packages = [ pkgs.xr3t.pi ];
+home.packages = [ pkgs.xn4n.pi ];
 ```
 
 Supported platforms: Apple Silicon macOS, Linux ARM64 and Linux x86_64. Only
