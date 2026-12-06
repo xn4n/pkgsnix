@@ -1,0 +1,32 @@
+name: Migration audit
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Scan tracked files and paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='x[r]3t|re[t]\.cachix\.org|cachix (use|push) re[t]([[:space:]]|$)|name: re[t]$'
+          failed=0
+          if git grep -IilE "$pattern" -- . ':!.github/workflows/migration-audit.yml'; then
+            echo '::error::Legacy identity found in tracked files'
+            failed=1
+          fi
+          if git ls-files | grep -iE "$pattern"; then
+            echo '::error::Legacy identity found in tracked paths'
+            failed=1
+          fi
+          exit "$failed"
+      - name: Verify advertised cache signing keys
+        run: |
+          curl -fsSL --retry 2 https://app.cachix.org/api/v1/cache/nan | jq -e '.publicSigningKeys | any(startswith("nan.cachix.org-1:"))'
