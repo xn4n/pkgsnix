@@ -3,11 +3,11 @@ description: >-
   Installs Determinate Nix with its installer diagnostics off and its
   telemetry off, for the daemon (ci/determinate-telemetry-off.sh) and for the
   steps of the job after this one; with `cachix`, also pulls from
-  ret.cachix.org. Run after the checkout: the script comes from it.
+  nan.cachix.org. Run after the checkout: the script comes from it.
 
 inputs:
   cachix:
-    description: Pull from ret.cachix.org, which is public (no token, no push).
+    description: Pull from nan.cachix.org, which is public (no token, no push).
     default: "false"
 
 runs:
@@ -28,5 +28,5 @@ runs:
     - if: inputs.cachix == 'true'
       uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
       with:
-        name: ret
+        name: nan
         skipPush: true

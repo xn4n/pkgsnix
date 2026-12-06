@@ -43,8 +43,6 @@ inputs = {
 };
 ```
 
-The old overlay name `pkgs.xr3t` remains a compatibility alias.
-
 When FlakeHub publishing is configured for the new owner, the flake is available as
 [`xn4n/pkgsnix`](https://flakehub.com/flake/xn4n/pkgsnix), a rolling release
 of `main`: `url = "https://flakehub.com/f/xn4n/pkgsnix/0.1";` follows it

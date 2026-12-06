@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/nix
         with:
-          # Pull from ret.cachix.org, which is public: no token needed.
+          # Pull from nan.cachix.org, which is public: no token needed.
           cachix: true
 
       - name: Update packages
@@ -83,7 +83,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/nix
         with:
-          # Pull from ret.cachix.org, which is public: no token needed.
+          # Pull from nan.cachix.org, which is public: no token needed.
           cachix: true
       - name: Compute macOS cache key
         id: macos-cache

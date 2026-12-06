@@ -77,7 +77,7 @@ jobs:
         run: ci/build-checks.sh
 
   # Linux builds in parallel with macOS, only if its matrix is nonempty.
-  # Linux pulls cached packages from the public ret.cachix.org cache.
+  # Linux pulls cached packages from the public nan.cachix.org cache.
   linux:
     name: check (${{ matrix.system }})
     needs: plan
