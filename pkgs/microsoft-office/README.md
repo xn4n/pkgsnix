@@ -22,7 +22,7 @@ unchanged so its signature holds; nothing compiles.
 
 ```nix
 {
-  imports = [ xr3t.darwinModules.microsoft-office ];
+  imports = [ xn4n.darwinModules.microsoft-office ];
   programs.microsoft-office = {
     word.enable = true;
     excel.enable = true;
@@ -77,7 +77,7 @@ helper starts on demand (its XPC service), not at boot.
 When the module is imported with every app disabled, activation removes the
 helper and its plist again, but only if they are still the files this
 module copied there (their sha256 is recorded in
-`/var/db/xr3t-microsoft-office-licensing`): a helper that Microsoft's
+`/var/db/xn4n-microsoft-office-licensing`): a helper that Microsoft's
 installer (Outlook, OneNote) put there, before or since, is left alone. Removing the
 module's import altogether leaves the helper installed; remove it by hand:
 
@@ -85,7 +85,7 @@ module's import altogether leaves the helper installed; remove it by hand:
 sudo launchctl bootout system/com.microsoft.office.licensingV3.helper
 sudo rm /Library/PrivilegedHelperTools/com.microsoft.office.licensingV3.helper \
   /Library/LaunchDaemons/com.microsoft.office.licensingV3.helper.plist \
-  /var/db/xr3t-microsoft-office-licensing
+  /var/db/xn4n-microsoft-office-licensing
 ```
 
 An older helper, `com.microsoft.office.licensingV2.helper`, left by an
@@ -113,7 +113,7 @@ unloads it again (the next activation puts it back).
   installers bring as a separate component, is not installed (Homebrew's
   casks deselect it too), and nor is its root helper and launch agent; the
   apps are not registered with it. Updates come from this flake
-  (`nix flake update xr3t`).
+  (`nix flake update xn4n`).
 - **Update checks: `autoUpdate.howToCheck = "Manual"`.** Should another
   Microsoft product install MAU, this keeps it from checking and installing
   updates on its own: Microsoft's documented `HowToCheck` in

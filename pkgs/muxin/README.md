@@ -24,14 +24,14 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.muxin ];
+home.packages = [ pkgs.xn4n.muxin ];
 ```
 
 Or with the Home Manager module, which also keeps its update check off:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.muxin ];
+  imports = [ inputs.xn4n.homeManagerModules.muxin ];
   programs.muxin.enable = true;
 }
 ```

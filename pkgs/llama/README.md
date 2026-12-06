@@ -8,14 +8,14 @@ team: the unified `llama` binary (`llama serve`, `llama cli`, `llama download`,
 
 **How it's installed:** compiled here from llama.cpp's source (see How it is
 built). CI pushes the `x86_64-linux` and `aarch64-linux` builds to
-`ret.cachix.org`; `xr3t.packages.<system>.llama` is downloaded from it while
+`ret.cachix.org`; `xn4n.packages.<system>.llama` is downloaded from it while
 the input keeps the flake's own nixpkgs, while through the overlay or with
 `inputs.nixpkgs.follows` it compiles.
 
 ## Usage
 
 ```nix
-environment.systemPackages = [ pkgs.xr3t.llama ];
+environment.systemPackages = [ pkgs.xn4n.llama ];
 ```
 
 ```sh

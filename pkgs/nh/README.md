@@ -9,7 +9,7 @@ No Rust compilation is performed. Supported systems: `aarch64-darwin`,
 ## Usage
 
 ```nix
-environment.systemPackages = [ pkgs.xr3t.nh ];
+environment.systemPackages = [ pkgs.xn4n.nh ];
 ```
 
 The wrapper adds `nix-output-monitor` to PATH, matching the nixpkgs NH wrapper.
