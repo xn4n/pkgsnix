@@ -15,7 +15,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.telegram ];
+home.packages = [ pkgs.xn4n.telegram ];
 ```
 
 ## Updates and privacy
@@ -41,7 +41,7 @@ and download updates. Home Manager's writable copy in
 and nothing in the app turns it off. The nix-darwin copy is out of its reach,
 and `homeManagerModules.read-only-apps` keeps Home Manager's copy read-only
 (see the [modules README](../../modules/README.md#read-only-apps)). Use
-`nix flake update xr3t` to update the installed package; avoid using the
+`nix flake update xn4n` to update the installed package; avoid using the
 in-app installer.
 
 On a bump, recheck the appcast enclosure, version/build numbers, native

@@ -14,7 +14,7 @@ bundle copied unchanged; nothing compiles.
 ## Usage
 
 ```nix
-{ environment.systemPackages = [ pkgs.xr3t.rex-app ]; }
+{ environment.systemPackages = [ pkgs.xn4n.rex-app ]; }
 ```
 
 nix-darwin makes Rex available in its Applications folder. The app starts
@@ -24,7 +24,7 @@ Rex Home Manager module:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.rex ];
+  imports = [ inputs.xn4n.homeManagerModules.rex ];
   rex.enable = true;
 }
 ```

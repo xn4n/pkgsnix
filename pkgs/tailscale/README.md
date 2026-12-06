@@ -27,13 +27,13 @@ to be set by hand. Set `TS_NO_LOGS_NO_SUPPORT` for the daemon to stop its log up
 
 ```nix
 {
-  inputs.xr3t.url = "github:xr3t/pkgsnix";
-  inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.xn4n.url = "github:xn4n/pkgsnix";
+  inputs.xn4n.inputs.nixpkgs.follows = "nixpkgs";
 
   # NixOS: nixpkgs' module runs the package's own unit.
   services.tailscale = {
     enable = true;
-    package = pkgs.xr3t.tailscale;
+    package = pkgs.xn4n.tailscale;
   };
 }
 ```

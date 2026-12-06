@@ -22,5 +22,5 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.utm ];
+home.packages = [ pkgs.xn4n.utm ];
 ```

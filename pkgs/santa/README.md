@@ -19,7 +19,7 @@ unchanged so its signature holds; nothing compiles.
 
 ```nix
 {
-  imports = [ inputs.xr3t.darwinModules.santa ];
+  imports = [ inputs.xn4n.darwinModules.santa ];
   services.santa.enable = true;
 }
 ```
@@ -71,7 +71,7 @@ it. Remove it with upstream's `conf/uninstall.sh` from the release's
 ## Updates and telemetry
 
 Santa has no self-update: the installed version changes only when a new
-package is installed. Updates come from this flake (`nix flake update xr3t`)
+package is installed. Updates come from this flake (`nix flake update xn4n`)
 and the module's activation installs them. Santa sends nothing anywhere
 unless its configuration names a sync server (`SyncBaseURL`) or a metrics
 endpoint (`MetricURL`); neither is set by default.

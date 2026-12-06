@@ -12,12 +12,12 @@ unchanged so its signature holds; nothing compiles.
 With the overlay enabled in nix-darwin:
 
 ```nix
-environment.systemPackages = [ pkgs.xr3t.tinycast ];
+environment.systemPackages = [ pkgs.xn4n.tinycast ];
 ```
 
 The package exposes `Tinycast.app` in `Applications` and a `tinycast` launcher.
 For a user-level installation with managed update behavior, import
-`xr3t.homeManagerModules.tinycast` and set `programs.tinycast.enable = true;`.
+`xn4n.homeManagerModules.tinycast` and set `programs.tinycast.enable = true;`.
 
 ## Updates and telemetry
 
