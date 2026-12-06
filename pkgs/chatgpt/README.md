@@ -15,9 +15,9 @@ launcher using the matching installed app copy when present. Nothing compiles.
 
 ```nix
 # nix-darwin
-environment.systemPackages = [ pkgs.xr3t.chatgpt ];
+environment.systemPackages = [ pkgs.xn4n.chatgpt ];
 # or Home Manager
-home.packages = [ pkgs.xr3t.chatgpt ];
+home.packages = [ pkgs.xn4n.chatgpt ];
 ```
 
 The bundled app retains upstream's `com.openai.codex` identity.
@@ -25,7 +25,7 @@ The launcher is separate from the flake's existing Codex CLI package.
 
 ## Coexistence with Codex CLI
 
-`pkgs.xr3t.codex` and `pkgs.xr3t.chatgpt` can be installed together:
+`pkgs.xn4n.codex` and `pkgs.xn4n.chatgpt` can be installed together:
 their profile commands are distinct, and the desktop bundle is left intact.
 The desktop app has its own runtime; the CLI package is not a required
 dependency and must not replace files inside the signed app. Codex CLI is
@@ -115,7 +115,7 @@ The nix-darwin module can instead manage the system policy declaratively:
 
 ```nix
 {
-  imports = [ inputs.xr3t.darwinModules.chatgpt ];
+  imports = [ inputs.xn4n.darwinModules.chatgpt ];
   programs.chatgpt.manageUpdates = true;
   # Existing managed requirements belong here, if any:
   # programs.chatgpt.requirements.features.in_app_browser = false;
@@ -139,7 +139,7 @@ proof that a particular desktop release honors it.
 The store bundle is read-only, but Home Manager's writable app copy may be
 replaced by the updater if the policy does not apply. The flake's
 `homeManagerModules.read-only-apps` protects such copies. Update the
-package through `nix flake update xr3t`.
+package through `nix flake update xn4n`.
 
 No application-wide telemetry switch has been verified for the desktop
 app. The package does not claim to disable its analytics; account privacy

@@ -13,7 +13,7 @@ general, see [the top-level README](../README.md#quick-start).
 - **Unfree:** the flake's own `packages` allow it; with the overlay, the
   configuration's nixpkgs has to allow it: `darwinModules.default` and
   `nixosModules.default` do, or `nixpkgs.config.allowUnfreePackages =
-  xr3t.lib.unfreePackages`.
+  xn4n.lib.unfreePackages`.
 
 | Package | What it is | Systems | Modules | Unfree |
 |---|---|---|---|---|

@@ -38,7 +38,7 @@ in
             system.stateVersion = "25.11";
             users.users.alice.isNormalUser = true;
             # Unfree, through the overlay: nixosModules.default allows it.
-            environment.systemPackages = [ pkgs.xr3t.rex ];
+            environment.systemPackages = [ pkgs.xn4n.rex ];
             programs.herdr.enable = true;
             services = {
               "1mcp" = {
@@ -76,7 +76,7 @@ in
           system.stateVersion = 6;
           system.primaryUser = "alice";
           # Unfree, through the overlay: darwinModules.default allows it.
-          environment.systemPackages = [ pkgs.xr3t.claude-desktop ];
+          environment.systemPackages = [ pkgs.xn4n.claude-desktop ];
           programs = {
             chatgpt = {
               manageUpdates = true;

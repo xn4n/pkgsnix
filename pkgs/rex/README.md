@@ -31,7 +31,7 @@ modules of upstream's own Nix flake; nothing compiles.
 ## Usage
 
 ```nix
-{ environment.systemPackages = [ pkgs.xr3t.rex ]; }
+{ environment.systemPackages = [ pkgs.xn4n.rex ]; }
 ```
 
 Installing the package alone puts the terminfo entry in the profile but
@@ -41,7 +41,7 @@ up for the account, or a module below does it declaratively. See
 
 The NixOS module and the Home Manager CLI/service options come from the pinned
 upstream release; their `package` options default to this flake's `rex`
-(`xr3t.packages.<system>.rex`). For those options, see
+(`xn4n.packages.<system>.rex`). For those options, see
 `nixos-module.nix` and `home-manager-module.nix` in that flake
 (`nix build .#rex.flake` here unpacks it), and
 [upstream's docs](https://www.superlogical.com/rex/docs). A configuration
@@ -52,7 +52,7 @@ module sets: both declare the same options.
 
 ```nix
 {
-  imports = [ inputs.xr3t.nixosModules.rex ];
+  imports = [ inputs.xn4n.nixosModules.rex ];
   services.rex.enable = true;
 }
 ```
@@ -82,7 +82,7 @@ This module adds two independent-mode selectors, both off by default:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.rex ];
+  imports = [ inputs.xn4n.homeManagerModules.rex ];
   rex.server.enable = true;
 }
 ```
@@ -91,7 +91,7 @@ The original upstream options remain available:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.rex ];
+  imports = [ inputs.xn4n.homeManagerModules.rex ];
   programs.rex.enable = true; # rex, ~/.terminfo, the ssh guard
   programs.ssh.enable = true; # Home Manager writes ~/.ssh/config only with it
   services.rex.enable = true; # Linux only: a personal server, systemd user unit `rex`
@@ -115,7 +115,7 @@ lists every connection Rex makes: the `rex` command has no update check,
 self-update or telemetry, and connects only to the servers it is given
 and, when turned on, Tailscale.
 Nothing in this package turns anything off. Updates come from this flake
-(`nix flake update xr3t`).
+(`nix flake update xn4n`).
 
 Rex for Mac, the app this package doesn't include, checks for updates with
 Sparkle at launch and once a day, and upstream says that check can't be

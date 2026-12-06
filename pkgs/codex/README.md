@@ -30,7 +30,7 @@ the rest are configured there, declaratively:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.codex ];
+  imports = [ inputs.xn4n.homeManagerModules.codex ];
 
   programs.codex = {
     enable = true; # package defaults to this flake's codex
@@ -50,8 +50,8 @@ Manager's Codex configuration management:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.codex ];
-  home.packages = [ pkgs.xr3t.codex ];
+  imports = [ inputs.xn4n.homeManagerModules.codex ];
+  home.packages = [ pkgs.xn4n.codex ];
   programs.codex.pinAppServerDaemon = true;
 }
 ```

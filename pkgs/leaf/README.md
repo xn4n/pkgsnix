@@ -14,7 +14,7 @@ editors are selected from the user's environment.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.leaf ];
+home.packages = [ pkgs.xn4n.leaf ];
 ```
 
 ```sh
@@ -33,7 +33,7 @@ The application retains its own configuration and history.
 against upstream's checksums.txt and GitHub's asset digests, and pins the
 SHA-256 hashes. The initial pin uses GitHub's published asset digests.
 The wrapper refuses `--update` before the positional argument separator;
-updates come through `nix flake update xr3t` instead. The upstream source
+updates come through `nix flake update xn4n` instead. The upstream source
 for this release only invokes its updater on an explicit update request.
 No telemetry or automatic update-check setting was found in the inspected
 CLI and configuration source.

@@ -6,15 +6,15 @@ Modules that belong to no one package. Each package's own modules live in
 ## default
 
 `darwinModules.default` and `nixosModules.default` (`overlay.nix`) add the
-overlay, so packages are `pkgs.xr3t.<name>`, and allow every unfree package
+overlay, so packages are `pkgs.xn4n.<name>`, and allow every unfree package
 of this flake:
 
 ```nix
-imports = [ xr3t.darwinModules.default ];
+imports = [ xn4n.darwinModules.default ];
 ```
 
 It sets `nixpkgs.overlays` and `nixpkgs.config.allowUnfreePackages`
-(`xr3t.lib.unfreePackages`). Both merge with the configuration's own
+(`xn4n.lib.unfreePackages`). Both merge with the configuration's own
 definitions: its overlays and unfree packages stay, and an
 `allowUnfreePredicate` still applies to the packages outside the list.
 Where the configuration sets `nixpkgs.pkgs`, the overlay still applies but
@@ -44,7 +44,7 @@ The module keeps those copies read-only, for every app Home Manager copies,
 from this flake or not:
 
 ```nix
-imports = [ xr3t.homeManagerModules.read-only-apps ];
+imports = [ xn4n.homeManagerModules.read-only-apps ];
 targets.darwin.copyApps.readOnly = true;
 ```
 
