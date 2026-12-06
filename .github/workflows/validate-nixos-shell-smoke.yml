@@ -1,0 +1,39 @@
+name: Validate cached NixOS shell
+on:
+  push:
+    branches: [fix/nixos-shell-smoke-serial]
+permissions:
+  contents: read
+jobs:
+  nixos-shell-smoke:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+        with:
+          # Pull from nan.cachix.org, which is public: no token needed.
+          cachix: true
+      - name: Boot the cached guest with no builders
+        env:
+          # Hosted macOS runners can return HV_UNSUPPORTED from nested HVF.
+          QEMU_OPTS: "-machine accel=tcg"
+        run: |
+          nix_version="$(nix --version)"
+          echo "$nix_version"
+          if [[ "$nix_version" != *"Determinate Nix"* ]]; then
+            echo "Expected Determinate Nix on the macOS runner" >&2
+            exit 1
+          fi
+          checkout="$PWD"
+          # The launcher's default shared folder, which the guest writes to.
+          echo "host user: $(id -un) ($(id -u))"
+          rm -rf /tmp/nixos-shell
+          cd "$(mktemp -d "$RUNNER_TEMP/nixos-shell.XXXXXXXX")"
+          /usr/bin/expect "$checkout/ci/nixos-shell-smoke.exp" "github:$GITHUB_REPOSITORY/$GITHUB_SHA#nixos-shell"
+          if [ "$(cat /tmp/nixos-shell/smoke)" != "$(printf 'one\ntwo')" ]; then
+            echo "The guest's file is missing from the shared folder, or differs" >&2
+            exit 1
+          fi
