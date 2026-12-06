@@ -21,7 +21,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.zed ];
+home.packages = [ pkgs.xn4n.zed ];
 ```
 
 ## Updates and telemetry
@@ -32,7 +32,7 @@ checks, diagnostic submissions and usage metrics to off, for GUI launches
 as well as terminal launches:
 
 ```nix
-imports = [ inputs.xr3t.homeManagerModules.zed ];
+imports = [ inputs.xn4n.homeManagerModules.zed ];
 programs.zed-editor.enable = true;
 ```
 
@@ -59,7 +59,7 @@ explains that updates come through Nix.
 
 `update.sh` follows GitHub's latest stable release and checks all three
 asset downloads against their GitHub SHA-256 digests. New versions go
-through update PRs and CI, then are selected with `nix flake update xr3t`
+through update PRs and CI, then are selected with `nix flake update xn4n`
 and a configuration rebuild. Updates never replace the app's signed files
 in place.
 

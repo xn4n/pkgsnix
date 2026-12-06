@@ -16,7 +16,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.whatsapp ];
+home.packages = [ pkgs.xn4n.whatsapp ];
 ```
 
 ## Updates and privacy
@@ -28,7 +28,7 @@ the updater pins the HTTPS download and does not verify that signature.
 The install check verifies the executable, version and build number without
 opening the app or logging into an account.
 
-Updates come through `nix flake update xr3t`. Nothing in the package turns
+Updates come through `nix flake update xn4n`. Nothing in the package turns
 the embedded updater off. WhatsApp's Sparkle plugin (`MacPlugin.bundle`)
 supplies its feed URL itself (`feedURLStringForUpdater:`,
 `https://web.whatsapp.com/desktop/mac_native/updates`), sets
@@ -54,7 +54,7 @@ The Home Manager module installs the app and writes `SUSendProfileInfo` =
 false only while it is absent:
 
 ```nix
-imports = [ inputs.xr3t.homeManagerModules.whatsapp ];
+imports = [ inputs.xn4n.homeManagerModules.whatsapp ];
 programs.whatsapp.enable = true;
 ```
 
