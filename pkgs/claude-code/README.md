@@ -10,7 +10,7 @@ Nothing is compiled.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.claude-code ];
+home.packages = [ pkgs.xn4n.claude-code ];
 ```
 
 `libexec/claude-code/claude` is upstream's single Bun-compiled binary. On
@@ -60,7 +60,7 @@ account, `claude import`, the advisor tool, MCP tasks, Code Mode, artifact
 comments and others. To turn metrics off anyway, at that cost:
 
 ```nix
-pkgs.xr3t.claude-code.override { disableTelemetry = true; }
+pkgs.xn4n.claude-code.override { disableTelemetry = true; }
 ```
 
 or `DISABLE_TELEMETRY=1` in the environment.

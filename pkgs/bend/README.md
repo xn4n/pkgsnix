@@ -19,7 +19,7 @@ state stay in `~/.bend`, as upstream does.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.bend ];
+home.packages = [ pkgs.xn4n.bend ];
 ```
 
 ## Compiler

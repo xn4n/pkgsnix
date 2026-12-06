@@ -22,12 +22,12 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-{ environment.systemPackages = [ pkgs.xr3t.anoa ]; }
+{ environment.systemPackages = [ pkgs.xn4n.anoa ]; }
 ```
 
 ## Updates and telemetry
 
-Updates come from this flake (`nix flake update xr3t`); this package turns
+Updates come from this flake (`nix flake update xn4n`); this package turns
 nothing off. `update.sh` follows upstream's latest GitHub release and checks
 each archive against GitHub's digest. The install check runs `anoa --version`
 and, on macOS, checks `anoa.app`'s whole Developer ID seal (team

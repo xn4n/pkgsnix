@@ -10,13 +10,13 @@ and AArch64 Linux. The package is unfree.
 Home Manager installs the package for one user with the pkgsnix overlay.
 
 ```nix
-home.packages = [ pkgs.xr3t.antigravity-cli ];
+home.packages = [ pkgs.xn4n.antigravity-cli ];
 ```
 
 NixOS and nix-darwin can install the package system-wide.
 
 ```nix
-environment.systemPackages = [ pkgs.xr3t.antigravity-cli ];
+environment.systemPackages = [ pkgs.xn4n.antigravity-cli ];
 ```
 
 Allow `antigravity-cli` in the `allowUnfreePredicate` of the nixpkgs

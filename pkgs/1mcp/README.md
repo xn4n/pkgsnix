@@ -16,8 +16,8 @@ libstdc++) so it runs on NixOS; the embedded app survives the patch. It is
 never stripped.
 
 The attribute name starts with a digit, so quote it:
-`pkgs.xr3t."1mcp"`, `pkgs.xr3t."1mcp"`,
-`services."1mcp"`. `nix run github:xr3t/pkgsnix#1mcp` needs no quotes.
+`pkgs.xn4n."1mcp"`, `pkgs.xn4n."1mcp"`,
+`services."1mcp"`. `nix run github:xn4n/pkgsnix#1mcp` needs no quotes.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -25,7 +25,7 @@ The attribute name starts with a digit, so quote it:
 
 ```nix
 {
-  imports = [ inputs.xr3t.nixosModules."1mcp" ];
+  imports = [ inputs.xn4n.nixosModules."1mcp" ];
 
   services."1mcp" = {
     enable = true;
@@ -55,10 +55,10 @@ The attribute name starts with a digit, so quote it:
 ## Updates and telemetry
 
 `update.sh` checks the latest upstream release and rewrites `hashes.json`.
-Consumers pick it up with `nix flake update xr3t`.
+Consumers pick it up with `nix flake update xn4n`.
 
 ## Outputs
 
 - `packages.<system>."1mcp"`
-- `pkgs.xr3t."1mcp"` through `overlays.default`
+- `pkgs.xn4n."1mcp"` through `overlays.default`
 - `nixosModules."1mcp"`

@@ -14,7 +14,7 @@ the overlay enabled:
 ```nix
 programs.atuin = {
   enable = true;
-  package = pkgs.xr3t.atuin;
+  package = pkgs.xn4n.atuin;
 };
 ```
 
@@ -25,7 +25,7 @@ The same package can be installed on its own in `home.packages` or
 
 Updates come from the flake. The wrapper sets `ATUIN_UPDATE_CHECK=false`,
 which overrides the automatic update preference in Atuin's config file.
-Use `pkgs.xr3t.atuin.override { checkUpdates = true; }` to let Atuin's
+Use `pkgs.xn4n.atuin.override { checkUpdates = true; }` to let Atuin's
 `update_check` preference control the version check. The official
 `atuin update` command requires a standalone installer receipt for the
 running binary, which this package does not create.

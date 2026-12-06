@@ -20,9 +20,9 @@ unchanged so its signature holds; nothing compiles.
 
 ```nix
 # nix-darwin
-environment.systemPackages = [ pkgs.xr3t.claude-desktop ];
+environment.systemPackages = [ pkgs.xn4n.claude-desktop ];
 # or Home Manager
-home.packages = [ pkgs.xr3t.claude-desktop ];
+home.packages = [ pkgs.xn4n.claude-desktop ];
 ```
 
 ## Integrity
@@ -55,7 +55,7 @@ Manager's writable copy in `~/Applications/Home Manager Apps`
 (`targets.darwin.copyApps`) it could replace, unless
 `homeManagerModules.read-only-apps` keeps it read-only (see the
 [modules README](../../modules/README.md#read-only-apps)). Updates belong to this flake
-(`nix flake update xr3t`).
+(`nix flake update xn4n`).
 
 Upstream's documented switch is `disableAutoUpdates` in the
 `com.anthropic.claudefordesktop` domain
@@ -87,7 +87,7 @@ as unsigned, "Claude Desktop: updates through Nix"). To turn updates back on,
 remove the profile there.
 
 After the repository rename, the profile identifier is
-`io.github.xr3t.pkgsnix.claude-desktop.updates`. If the previous profile is
+`io.github.xn4n.pkgsnix.claude-desktop.updates`. If the previous profile is
 installed, quit Claude Desktop, remove the previous profile in Device
 Management and immediately install and approve the new one before reopening
 the app. Check that only the new profile remains.
