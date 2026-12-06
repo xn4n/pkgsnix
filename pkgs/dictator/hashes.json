@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "build": "5000",
+  "url": "https://mac-updates.telegram.org/updates/Dictator-5000.dmg",
+  "hashes": {
+    "aarch64-darwin": "sha256-tlm/hQq25We+fZL8sg3nizA3uevn22PQSqnEfcP//Y8="
+  }
+}

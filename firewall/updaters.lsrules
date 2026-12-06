@@ -66,7 +66,7 @@
         "osx.telegram.org"
       ],
       "priority": "high",
-      "notes": "Telegram's update feed and downloads (SUFeedURL https://osx.telegram.org/updates/versions.xml). Messages go to Telegram's MTProto servers, not this host."
+      "notes": "Telegram's update feed and downloads (SUFeedURL https://osx.telegram.org/updates/versions.xml). Blocks only the HTTP update route. Telegram can also fetch updates over MTProto after sign-in."
     },
     {
       "process": "identifier.24VZTF6M5V/com.mitchellh.ghostty",
