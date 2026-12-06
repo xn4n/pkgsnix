@@ -9,24 +9,45 @@ proc fail {message} {
     exit 1
 }
 
+set prompt {nixos@nixos-shell:[^\r\n]*\]\$}
 expect {
-    -re {nixos@nixos-shell:[^\r\n]*\]\$} {}
+    -re $prompt {}
     timeout { fail "Timed out waiting for the guest shell" }
     eof { fail "The launcher exited before the guest shell was ready" }
 }
 
-# Logged in as nixos, with sudo; writes and then edits a file in the shared
-# folder, which the workflow then reads on the host. Split the marker so the
-# echoed command cannot satisfy the check.
-send -- {test "$(id -un)" = nixos && sudo -n true && test "$(uname -sm)" = "Linux aarch64" && nix --version | grep 'Determinate Nix' && jq --version && rg --version && echo one > /tmp/shared/smoke && echo two >> /tmp/shared/smoke && printf '%s%s\n' NIXOS_SHELL_ SMOKE_OK}
-send -- "\r"
-expect {
-    "NIXOS_SHELL_SMOKE_OK" {}
-    timeout { fail "The guest CLI checks did not pass" }
-    eof { fail "The launcher exited before the guest CLI checks completed" }
+# Keep guest commands short and pace serial input: a blind paste of the
+# full check can lose bytes while a TCG guest is still settling after login.
+set send_slow {1 0.01}
+
+proc guest_check {prompt check command} {
+    global send_slow
+    set timeout 45
+    # Keep the success marker out of the echoed command.
+    set marker "NIXOS_SHELL_${check}_OK"
+    send -s -- "$command && echo NIXOS_SHELL_\"${check}_OK\"\r"
+    expect {
+        -exact $marker {}
+        -re $prompt { fail "Guest check failed: $check" }
+        timeout { fail "Timed out during guest check: $check" }
+        eof { fail "The launcher exited during guest check: $check" }
+    }
+    expect {
+        -re $prompt {}
+        timeout { fail "Timed out waiting for the prompt after: $check" }
+        eof { fail "The launcher exited after guest check: $check" }
+    }
 }
 
-send -- "sudo poweroff\r"
+guest_check $prompt user {test "$(id -un)" = nixos && sudo -n true}
+guest_check $prompt platform {test "$(uname -sm)" = "Linux aarch64"}
+guest_check $prompt nix {nix --version | grep 'Determinate Nix'}
+guest_check $prompt jq {jq --version}
+guest_check $prompt rg {rg --version}
+guest_check $prompt share-write {echo one > /tmp/shared/smoke}
+guest_check $prompt share-edit {echo two >> /tmp/shared/smoke}
+
+send -s -- "sudo poweroff\r"
 expect {
     eof {}
     timeout { fail "Timed out waiting for the guest to power off" }
