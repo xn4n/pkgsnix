@@ -56,25 +56,7 @@ stdenvNoCC.mkDerivation {
           esac
         done
       ''}
-  ''
-  + lib.optionalString (!isLinux) ''
-    export HOME="$TMPDIR"
-    installShellCompletion --cmd leaf \
-      --bash <("$out/bin/leaf" --auto-complete bash:dump) \
-      --zsh <("$out/bin/leaf" --auto-complete zsh:dump) \
-      --fish <("$out/bin/leaf" --auto-complete fish:dump)
-  ''
-  + ''
     runHook postInstall
-  '';
-
-  # Generate completions after the Linux dynamic linker has been patched.
-  postFixup = lib.optionalString isLinux ''
-    export HOME="$TMPDIR"
-    installShellCompletion --cmd leaf \
-      --bash <("$out/bin/leaf" --auto-complete bash:dump) \
-      --zsh <("$out/bin/leaf" --auto-complete zsh:dump) \
-      --fish <("$out/bin/leaf" --auto-complete fish:dump)
   '';
 
   doInstallCheck = true;
@@ -82,6 +64,15 @@ stdenvNoCC.mkDerivation {
     runHook preInstallCheck
     export HOME="$TMPDIR"
     test "$("$out/bin/leaf" --version)" = "leaf $version"
+    # autoPatchelfHook runs in postFixupHooks, after postFixup.
+    # Generate completions only once the installed binary can run.
+    "$out/bin/leaf" --auto-complete bash:dump > leaf.bash
+    "$out/bin/leaf" --auto-complete zsh:dump > leaf.zsh
+    "$out/bin/leaf" --auto-complete fish:dump > leaf.fish
+    installShellCompletion --cmd leaf \
+      --bash leaf.bash \
+      --zsh leaf.zsh \
+      --fish leaf.fish
     printf '# Hello Leaf\n' | "$out/bin/leaf" --inline plain > preview.txt
     grep -Fq 'Hello Leaf' preview.txt
     if "$out/bin/leaf" --update > update.txt 2>&1; then
