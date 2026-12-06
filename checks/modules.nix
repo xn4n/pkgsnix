@@ -78,6 +78,14 @@ in
           # Unfree, through the overlay: darwinModules.default allows it.
           environment.systemPackages = [ pkgs.xr3t.claude-desktop ];
           programs = {
+            chatgpt = {
+              manageUpdates = true;
+              requirements.features = {
+                in_app_updates = true;
+                daemon_updates = true;
+                in_app_browser = false;
+              };
+            };
             google-drive.enable = true;
             herdr.enable = true;
             # PowerPoint left off, so the selection is exercised too.

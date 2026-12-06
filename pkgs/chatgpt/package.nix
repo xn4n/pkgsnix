@@ -55,6 +55,10 @@ stdenvNoCC.mkDerivation {
   ];
   installCheckPhase = ''
     runHook preInstallCheck
+    test -x "$out/bin/chatgpt"
+    # The desktop app must never export a competing Codex CLI on PATH.
+    test ! -e "$out/bin/codex"
+    test ! -L "$out/bin/codex"
     test -x "$out/Applications/ChatGPT.app/Contents/MacOS/ChatGPT"
     ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/ChatGPT.app" \
       "$version" "" arm64

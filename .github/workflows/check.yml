@@ -134,7 +134,8 @@ jobs:
   # account, so this merges directly.
   merge:
     needs: validated
-    if: ${{ !cancelled() && needs.validated.result == 'success' && github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'update/') }}
+    # ChatGPT's desktop update needs a manual Codex coexistence check.
+    if: ${{ !cancelled() && needs.validated.result == 'success' && github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'update/') && github.ref_name != 'update/chatgpt' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

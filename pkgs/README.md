@@ -22,7 +22,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [antigravity-cli](antigravity-cli) | Google Antigravity CLI (`agy`) | macOS, Linux | | yes |
 | [atuin](atuin) | Searchable shell history and session tracking | macOS, Linux | | |
 | [bend](bend) | Bend, a parallel functional language | macOS, Linux | | |
-| [chatgpt](chatgpt) | OpenAI ChatGPT desktop app (Chat, Work and Codex) | macOS | | yes |
+| [chatgpt](chatgpt) | OpenAI ChatGPT desktop app (Chat, Work and Codex) | macOS | nix-darwin | yes |
 | [claude-code](claude-code) | Claude Code CLI | macOS, Linux | | yes |
 | [claude-desktop](claude-desktop) | Claude Desktop app | macOS | | yes |
 | [cloudflare-warp](cloudflare-warp) | Cloudflare WARP client, daemon and app | macOS, Linux | nix-darwin, NixOS | yes |

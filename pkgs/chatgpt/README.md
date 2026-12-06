@@ -28,13 +28,21 @@ The launcher is separate from the flake's existing Codex CLI package.
 `pkgs.xr3t.codex` and `pkgs.xr3t.chatgpt` can be installed together:
 their profile commands are distinct, and the desktop bundle is left intact.
 The desktop app has its own runtime; the CLI package is not a required
-dependency and must not replace files inside the signed app.
+dependency and must not replace files inside the signed app. Codex CLI is
+the primary client: desktop releases must not pin, downgrade or delay its
+updates. The install check rejects a desktop package that exports a
+competing `bin/codex`.
 
 Codex clients can share `CODEX_HOME` (normally `~/.codex`), including
 configuration, sessions and the managed app-server daemon. The CLI package
 and its Home Manager module pin
 `$CODEX_HOME/packages/app-server-daemon/current` to the CLI package in the
-Nix store. The desktop app must not independently replace that selection.
+Nix store. The desktop app must not independently replace that selection. The
+managed update policy below also disables the daemon updater. For a
+writable configuration managed outside Home Manager, use the separate
+`programs.codex.pinAppServerDaemon` option described in the
+[Codex README](../codex). Neither package changes authentication, sessions
+or skills during installation.
 The two releases have separate version schemes; compatibility of the
 desktop's bundled runtime with the pinned CLI daemon is not established
 by matching version numbers.
@@ -59,14 +67,20 @@ describes the selected package, restart behavior and managed
 must also ensure that the desktop uses the intended home; a GUI launch
 need not inherit a terminal's environment.
 
-Coexistence and shared-daemon attachment need a macOS runtime test.
+Coexistence and shared-daemon attachment need a macOS runtime test. If
+the desktop release is incompatible, hold its update rather than downgrade
+Codex or replace the daemon with the desktop runtime. A CLI release does
+not depend on the desktop release.
 
 ## Updates and telemetry
 
 `update.sh` follows OpenAI's stable Apple Silicon Sparkle appcast and pins
 the versioned ZIP's SHA-256. The initial hash is from the
 [Homebrew cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/c/chatgpt.rb);
-subsequent updates prefetch the ZIP and go through review. The install
+subsequent updates prefetch the ZIP and go through review. The
+`update/chatgpt` pull request is built by CI but is not automatically
+merged: verify Codex compatibility at runtime before merging it. Codex
+updates keep their independent update workflow. The install
 check verifies the bundle version, ARM64 executable and Apple Developer
 ID signature against OpenAI's team `2DC432GLL2`, without opening the app.
 
@@ -86,7 +100,30 @@ Managed. Remove that feature from the applicable managed policy to restore
 upstream updates. See
 [Manage app updates](https://learn.chatgpt.com/docs/enterprise/manage-app-updates)
 and [Managed configuration](https://learn.chatgpt.com/docs/enterprise/managed-configuration).
-No module automatically changes the shared Codex requirements file.
+The nix-darwin module can instead manage the system policy declaratively:
+
+```nix
+{
+  imports = [ inputs.xr3t.darwinModules.chatgpt ];
+  programs.chatgpt.manageUpdates = true;
+  # Existing managed requirements belong here, if any:
+  # programs.chatgpt.requirements.features.in_app_browser = false;
+}
+```
+
+This is opt-in, does not install the app, and writes
+`/etc/codex/requirements.toml` with both `in_app_updates = false` and
+`daemon_updates = false`. The latter blocks the upstream daemon updater,
+including an explicit daemon update, while Nix remains free to update the
+CLI. The system file is shared by local Codex clients; migrate existing
+requirements into `programs.chatgpt.requirements` before enabling the
+module, rather than managing the same file twice. The two update flags
+are forced off; other requirements supplied to the option are preserved.
+Disable `manageUpdates` to stop managing the file and remove other managed
+policies if restoring upstream updates. Neither the module nor the
+package restarts the daemon or changes user config or login data. Confirm
+the desktop shows Managed after restarting it; the local policy is not a
+proof that a particular desktop release honors it.
 
 The store bundle is read-only, but Home Manager's writable app copy may be
 replaced by the updater if the policy does not apply. The flake's

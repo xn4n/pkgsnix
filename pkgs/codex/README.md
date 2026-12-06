@@ -44,6 +44,23 @@ Manager uses (`~/.codex`, or `$XDG_CONFIG_HOME/codex` with
 `home.preferXdgDirectories`), so the daemon's pin is part of the generation
 instead of something the wrapper writes at run time.
 
+When the CLI is installed independently and `config.toml` is a writable
+file or symlink, the daemon pin can be enabled without enabling Home
+Manager's Codex configuration management:
+
+```nix
+{
+  imports = [ inputs.xr3t.homeManagerModules.codex ];
+  home.packages = [ pkgs.xr3t.codex ];
+  programs.codex.pinAppServerDaemon = true;
+}
+```
+
+The selected `programs.codex.package` must match the installed CLI.
+Existing real directories at the daemon selection path must be migrated
+manually before Home Manager can link it. This option does not restart a
+running daemon or manage `config.toml`.
+
 ## Updates and telemetry
 
 `update.sh` follows npm's `latest` tag and pins each platform package by the
@@ -88,6 +105,10 @@ store holds only the program.
 
 The [ChatGPT desktop package](../chatgpt) can be installed alongside the
 CLI on macOS. Its app bundle and launcher are separate; the shared daemon
-selection under `CODEX_HOME` is still managed by this CLI package. See the
+selection under `CODEX_HOME` is still managed by this CLI package. Codex
+updates independently of the desktop. The optional ChatGPT nix-darwin
+policy disables both upstream desktop and daemon updates without
+changing the user configuration. Desktop releases that cannot work with
+the selected Codex runtime should be held, not force a Codex downgrade. See the
 [coexistence notes](../chatgpt#coexistence-with-codex-cli) for version and
 runtime compatibility checks before changing the daemon pin.
