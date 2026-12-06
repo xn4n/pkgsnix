@@ -83,3 +83,11 @@ already resolves to this package (Home Manager's, with the module above).
 
 Everything else in `~/.codex` (config, login, sessions) stays the user's; the
 store holds only the program.
+
+## ChatGPT Desktop
+
+The [ChatGPT desktop package](../chatgpt) can be installed alongside the
+CLI on macOS. Its app bundle and launcher are separate; the shared daemon
+selection under `CODEX_HOME` is still managed by this CLI package. See the
+[coexistence notes](../chatgpt#coexistence-with-codex-cli) for version and
+runtime compatibility checks before changing the daemon pin.

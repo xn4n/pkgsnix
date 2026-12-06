@@ -23,6 +23,44 @@ home.packages = [ pkgs.xr3t.chatgpt ];
 The bundled app retains upstream's `com.openai.codex` identity.
 The launcher is separate from the flake's existing Codex CLI package.
 
+## Coexistence with Codex CLI
+
+`pkgs.xr3t.codex` and `pkgs.xr3t.chatgpt` can be installed together:
+their profile commands are distinct, and the desktop bundle is left intact.
+The desktop app has its own runtime; the CLI package is not a required
+dependency and must not replace files inside the signed app.
+
+Codex clients can share `CODEX_HOME` (normally `~/.codex`), including
+configuration, sessions and the managed app-server daemon. The CLI package
+and its Home Manager module pin
+`$CODEX_HOME/packages/app-server-daemon/current` to the CLI package in the
+Nix store. The desktop app must not independently replace that selection.
+The two releases have separate version schemes; compatibility of the
+desktop's bundled runtime with the pinned CLI daemon is not established
+by matching version numbers.
+
+Inspect the selected CLI daemon with:
+
+```sh
+codex --version
+codex app-server daemon version
+readlink "${CODEX_HOME:-$HOME/.codex}/packages/app-server-daemon/current"
+```
+
+After a CLI upgrade, restart the daemon only after active work has
+finished; a running daemon can still be the previous release. If the
+desktop cannot attach to the pinned daemon, investigate compatibility
+before changing the symlink or separating the clients' state. Do not
+delete shared login or session data. Upstream's
+[daemon lifecycle documentation](https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/app-server-daemon/README.md)
+describes the selected package, restart behavior and managed
+`daemon_updates = false` policy (distinct from desktop
+`in_app_updates`). A Home Manager configuration using an XDG Codex home
+must also ensure that the desktop uses the intended home; a GUI launch
+need not inherit a terminal's environment.
+
+Coexistence and shared-daemon attachment need a macOS runtime test.
+
 ## Updates and telemetry
 
 `update.sh` follows OpenAI's stable Apple Silicon Sparkle appcast and pins

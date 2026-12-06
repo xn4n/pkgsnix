@@ -42,7 +42,7 @@ stdenvNoCC.mkDerivation {
     cp -R ChatGPT.app "$out/Applications/"
     ${import ../../lib/app-copy-launcher.nix {
       bundle = "ChatGPT.app";
-      executable = "Contents/MacOS/Codex";
+      executable = "Contents/MacOS/ChatGPT";
       launcher = "$out/bin/chatgpt";
     }}
     runHook postInstall
@@ -55,7 +55,7 @@ stdenvNoCC.mkDerivation {
   ];
   installCheckPhase = ''
     runHook preInstallCheck
-    test -x "$out/Applications/ChatGPT.app/Contents/MacOS/Codex"
+    test -x "$out/Applications/ChatGPT.app/Contents/MacOS/ChatGPT"
     ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/ChatGPT.app" \
       "$version" "" arm64
   ''
