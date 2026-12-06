@@ -204,7 +204,7 @@
 
       # The unfree packages' names (lib.getName), for a configuration that
       # uses the overlay to allow them all (modules/overlay.nix does):
-      #   nixpkgs.config.allowUnfreePackages = xr3t.lib.unfreePackages;
+      #   nixpkgs.config.allowUnfreePackages = xn4n.lib.unfreePackages;
       # The flake's own packages build with this list, so it holds every
       # unfree package they need.
       lib.unfreePackages = allowedUnfree;

@@ -1,10 +1,10 @@
-# Publishes main to FlakeHub as xr3t/pkgsnix, a rolling release
+# Publishes main to FlakeHub as xn4n/pkgsnix, a rolling release
 # (0.1.<commit count>): the flake has no tagged releases, since updates land
 # on main as they come. Runs on a push to main (a merged pull request), and
 # is started by ci/merge-update.sh after it lands an update,
 # since its token push starts no workflow.
 # Set the repository variable FLAKEHUB_PUBLISH to true after configuring
-# the xr3t organization on FlakeHub. The publisher uses GitHub OIDC.
+# the xn4n organization on FlakeHub. The publisher uses GitHub OIDC.
 
 name: FlakeHub
 
@@ -37,7 +37,7 @@ jobs:
       - uses: ./.github/actions/nix
       - uses: DeterminateSystems/flakehub-push@e001ee821cdb763ef120c01f1048bfb2f938bb9c # v7
         with:
-          name: xr3t/pkgsnix
+          name: ${{ github.repository }}
           visibility: public
           rolling: true
           # The action downloads the flakehub-push binary, from upstream's

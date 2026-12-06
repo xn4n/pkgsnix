@@ -2,7 +2,7 @@
 
 Guidance for coding agents working in this repo. Keep each package's
 README, the package table in `pkgs/README.md` and `README.md` in sync with
-behavior. Remote: `xr3t/pkgsnix`.
+behavior. Remote: `xn4n/pkgsnix`.
 
 ## READMEs
 
@@ -12,7 +12,7 @@ README if it has none, in this order: a title and what the package
 installs (systems, unfree), ending with a `**How it's installed:**` line
 (which way of "What a package installs", and for a compiled one, where it is
 cached); `## Usage`, opening with a snippet that uses
-`pkgs.xr3t.<name>` (the overlay), then its module's options; any sections of
+`pkgs.xn4n.<name>` (the overlay), then its module's options; any sections of
 its own; `## Updates and telemetry`, what it turns off and how to turn it
 back on; `## Maintenance`, what to recheck on a bump. What concerns several packages goes
 in each of their READMEs. `pkgs/README.md` holds only the package table, a
@@ -92,7 +92,7 @@ Nothing compiles on the user's machine. In order of preference:
 
 Where upstream ships a Nix flake that compiles nothing, reuse it rather than
 rewrite it, and still
-expose the package as `pkgs.xr3t.<name>` and its modules under
+expose the package as `pkgs.xn4n.<name>` and its modules under
 `<kind>Modules.<name>`. Pin the flake in `hashes.json` by a locked reference
 (a commit and `narHash`, or a release's immutable tarball URL and its hash),
 never as an input of `flake.nix`: `update.sh` bumps it with the package, and

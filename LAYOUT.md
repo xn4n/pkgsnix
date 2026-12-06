@@ -44,7 +44,7 @@ and every later step, as the module checks assume.
 | `flake.nix` inputs | `nixpkgs`, `nix-darwin` and `home-manager` come from FlakeHub (`0.1`, rolling). The last two and `determinate` exist only for the module checks (and `determinate` for the nixos-shell guest); the first two follow `nixpkgs`, `determinate` keeps its own, as upstream recommends. |
 | `flake.nix` devShell | `nix develop`: the tools the checks run, from the same nixpkgs. Keep its list in sync when a check starts using another tool. |
 | `flake.nix` `lib` | `lib.unfreePackages`: the unfree names the flake's own packages allow (`allowedUnfree`), for an overlay user's `allowUnfreePackages`. |
-| `overlays/default.nix` | `pkgs.xr3t.<name>`, built against the consumer's nixpkgs. |
+| `overlays/default.nix` | `pkgs.xn4n.<name>`, built against the consumer's nixpkgs. |
 | `checks/modules.nix` | The NixOS, nix-darwin and Home Manager (Linux and macOS) configurations the module checks evaluate, with every module of a kind imported and enabled, on a system running Determinate Nix. |
 | `checks/lint.nix` | shellcheck over the shell scripts, actionlint over the workflows. |
 | `.github/actionlint.yaml` | Temporary, path-specific exceptions for the documented concurrency queue key missing from actionlint 1.7.12. |
@@ -96,7 +96,7 @@ and every later step, as the module checks assume.
 | `.github/workflows/check.yml` | Pull requests and Run workflow. `plan` picks, per system, the checks that differ from the newest successful ancestor run (`ci/check-plan.sh`); macOS ARM64 and the nonempty Linux matrix build independently in parallel; `quality` checks lint and formatting once on x86_64-linux; `Validate all systems` accepts only successful jobs or intentionally empty platform plans; `merge` lands a dispatched `update/<name>` branch (`ci/merge-update.sh`); desktop updates also run the one-way macOS coexistence smoke check. |
 | `.github/workflows/update.yml` | Scheduled: `ci/update-all.sh` on Linux and macOS independently from the same event SHA. Every update is an `update/<name>` pull request; `check.yml` queues publication of checked heads to `main`; `ON_REQUEST` (the Office apps) only when named; nixpkgs weekly, always as a pull request. |
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that ret.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
-| `.github/workflows/flakehub.yml` | From `main` only: publishes the flake to FlakeHub as `xr3t/pkgsnix`, a rolling release (`0.1.<commit count>`). Started by a push to `main`, and by `ci/merge-update.sh` after it lands an update. |
+| `.github/workflows/flakehub.yml` | From `main` only: publishes the flake to FlakeHub as `xn4n/pkgsnix`, a rolling release (`0.1.<commit count>`). Started by a push to `main`, and by `ci/merge-update.sh` after it lands an update. |
 | `.github/workflows/microsoft-office.yml` | On request (a `build-office` label or Run workflow): builds the Office apps that differ from `main` on macOS, one at a time. |
 | `.github/dependabot.yml` | Weekly bumps of the pinned actions, once a release is a week old. |
 | `ci/update-all.sh` | Runs the `update.sh` scripts of one system, builds each update before it lands, bumps nixpkgs weekly. |

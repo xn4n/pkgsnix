@@ -21,18 +21,18 @@ modules are tested with, or another Nix. Then try a package without
 installing it:
 
 ```sh
-nix run github:xr3t/pkgsnix#codex -- --version
+nix run github:xn4n/pkgsnix#codex -- --version
 ```
 
 Add the flake as an input and its overlay to nixpkgs, then use packages as
-`pkgs.xr3t.<name>`. The flake takes nixpkgs, nix-darwin and Home Manager
+`pkgs.xn4n.<name>`. The flake takes nixpkgs, nix-darwin and Home Manager
 from FlakeHub; `follows` makes it use the configuration's own:
 
 ```nix
 inputs = {
   nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-  xr3t = {
-    url = "github:xr3t/pkgsnix";
+  xn4n = {
+    url = "github:xn4n/pkgsnix";
     inputs.nixpkgs.follows = "nixpkgs";
     # Used only by the flake's checks (and determinate by the nixos-shell
     # guest); follow them to keep one copy in the lock file:
@@ -43,25 +43,27 @@ inputs = {
 };
 ```
 
-The flake is also on FlakeHub as
-[`xr3t/pkgsnix`](https://flakehub.com/flake/xr3t/pkgsnix), a rolling release
-of `main`: `url = "https://flakehub.com/f/xr3t/pkgsnix/0.1";` follows it
+The old overlay name `pkgs.xr3t` remains a compatibility alias.
+
+When FlakeHub publishing is configured for the new owner, the flake is available as
+[`xn4n/pkgsnix`](https://flakehub.com/flake/xn4n/pkgsnix), a rolling release
+of `main`: `url = "https://flakehub.com/f/xn4n/pkgsnix/0.1";` follows it
 like the GitHub URL does.
 
 On nix-darwin and NixOS, one module adds the overlay and allows this
 flake's unfree packages (Claude Code, Rex, Chrome, ...):
 
 ```nix
-imports = [ xr3t.darwinModules.default ]; # NixOS: xr3t.nixosModules.default
-environment.systemPackages = [ pkgs.xr3t.codex ];
+imports = [ xn4n.darwinModules.default ]; # NixOS: xn4n.nixosModules.default
+environment.systemPackages = [ pkgs.xn4n.codex ];
 ```
 
 Elsewhere (standalone Home Manager, `import nixpkgs`), the same two
 settings:
 
 ```nix
-nixpkgs.overlays = [ xr3t.overlays.default ];
-nixpkgs.config.allowUnfreePackages = xr3t.lib.unfreePackages;
+nixpkgs.overlays = [ xn4n.overlays.default ];
+nixpkgs.config.allowUnfreePackages = xn4n.lib.unfreePackages;
 ```
 
 The [package table](pkgs/README.md) lists every package, the systems it runs
@@ -69,10 +71,10 @@ on (Apple Silicon macOS, x86_64 and aarch64 Linux) and its modules; each
 package's README shows how to set it up.
 
 Through the overlay, packages are built against the configuration's own
-nixpkgs, which has to allow the unfree ones: `xr3t.lib.unfreePackages`
+nixpkgs, which has to allow the unfree ones: `xn4n.lib.unfreePackages`
 lists them all. `allowUnfreePackages` adds to the configuration's own
 unfree packages and `allowUnfreePredicate` rather than replacing them.
-`xr3t.packages.<system>.<name>` is built against the flake's pinned
+`xn4n.packages.<system>.<name>` is built against the flake's pinned
 nixpkgs, with them allowed.
 
 ## Modules
@@ -84,7 +86,7 @@ nixpkgs, with them allowed.
 | `nixosModules.<name>` | NixOS | systemd services |
 | `homeManagerModules.<name>` | Home Manager | per-user settings and services, and `read-only-apps`, which keeps Home Manager's copies of macOS apps read-only ([modules/](modules/README.md#read-only-apps)) |
 
-On NixOS, import `xr3t.nixosModules.<name>` and enable it. `tailscale` has
+On NixOS, import `xn4n.nixosModules.<name>` and enable it. `tailscale` has
 no module here: it runs under nixpkgs' `services.tailscale`, with its
 `package` set to this flake's.
 
@@ -100,14 +102,14 @@ Determinate's nix-darwin module (`determinate.url =
 darwinConfigurations.example = nix-darwin.lib.darwinSystem {
   modules = [
     determinate.darwinModules.default
-    xr3t.darwinModules.default
-    xr3t.darwinModules.rayfish
+    xn4n.darwinModules.default
+    xn4n.darwinModules.rayfish
     (
       { pkgs, ... }:
       {
         determinateNix.enable = true;
         nixpkgs.hostPlatform = "aarch64-darwin";
-        environment.systemPackages = [ pkgs.xr3t.ghostty ];
+        environment.systemPackages = [ pkgs.xn4n.ghostty ];
         services.rayfish.enable = true;
       }
     )
@@ -117,20 +119,20 @@ darwinConfigurations.example = nix-darwin.lib.darwinSystem {
 
 ### Ubuntu and other Linux distributions
 
-Add packages to a profile (`nix profile add github:xr3t/pkgsnix#codex`) or
+Add packages to a profile (`nix profile add github:xn4n/pkgsnix#codex`) or
 use standalone Home Manager:
 
 ```nix
 homeConfigurations.alice = home-manager.lib.homeManagerConfiguration {
   pkgs = import nixpkgs {
     system = "x86_64-linux";
-    overlays = [ xr3t.overlays.default ];
-    config.allowUnfreePackages = xr3t.lib.unfreePackages;
+    overlays = [ xn4n.overlays.default ];
+    config.allowUnfreePackages = xn4n.lib.unfreePackages;
   };
   modules = [
     # With Determinate Nix only: Nix comes from Determinate, not Home Manager.
     determinate.homeManagerModules.default
-    xr3t.homeManagerModules.helium
+    xn4n.homeManagerModules.helium
     (
       { pkgs, ... }:
       {
@@ -138,7 +140,7 @@ homeConfigurations.alice = home-manager.lib.homeManagerConfiguration {
           username = "alice";
           homeDirectory = "/home/alice";
           stateVersion = "25.11";
-          packages = [ pkgs.xr3t.codex ];
+          packages = [ pkgs.xn4n.codex ];
         };
         targets.genericLinux.enable = true;
         programs.helium.enable = true;
@@ -167,7 +169,7 @@ Differences from NixOS:
 ## Updates
 
 Packages follow their upstream releases automatically, and the pinned nixpkgs
-is bumped weekly. Pick them up with `nix flake update xr3t`.
+is bumped weekly. Pick them up with `nix flake update xn4n`.
 
 Self-updates, update checks and telemetry are turned off wherever the program
 allows it; each package's README says how.
