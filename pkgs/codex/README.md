@@ -108,7 +108,8 @@ CLI on macOS. Its app bundle and launcher are separate; the shared daemon
 selection under `CODEX_HOME` is still managed by this CLI package. Codex
 updates independently of the desktop. The optional ChatGPT nix-darwin
 policy disables both upstream desktop and daemon updates without
-changing the user configuration. Desktop releases that cannot work with
-the selected Codex runtime should be held, not force a Codex downgrade. See the
+changing the user configuration. Desktop updates run a separate coexistence check; Codex updates do not
+depend on it. Desktop releases that cannot work with the selected Codex
+runtime should be held, not force a Codex downgrade. See the
 [coexistence notes](../chatgpt#coexistence-with-codex-cli) for version and
 runtime compatibility checks before changing the daemon pin.

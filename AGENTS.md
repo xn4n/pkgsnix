@@ -215,7 +215,8 @@ The update workflow opens pull requests for every package, which needs
 Settings → Actions → General → "Allow GitHub Actions to create and approve
 pull requests". `check.yml` queues publication of checked heads with a
 non-forced fast-forward; a stale head is rebased and checked again.
-ChatGPT updates require manual runtime review. Bring other pull requests
+ChatGPT updates additionally run a one-way coexistence smoke check.
+Bring other pull requests
 up to date with `main` and let their checks pass before merging. Repository
 rules must permit the Check job's fast-forward publication (see `LAYOUT.md`).
 

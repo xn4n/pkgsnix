@@ -7,6 +7,8 @@
   openssl,
   python3,
   rcodesign,
+  buildEnv,
+  codex,
 }:
 
 let
@@ -25,7 +27,7 @@ let
     ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${app}
   '';
 in
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "chatgpt";
   inherit version src;
 
@@ -70,6 +72,11 @@ stdenvNoCC.mkDerivation {
 
   passthru = {
     inherit team;
+    # A separate, opt-in test: Codex updates never depend on ChatGPT.
+    tests.coexistence = import ./tests.nix {
+      inherit buildEnv codex python3 runCommand;
+      chatgpt = finalAttrs.finalPackage;
+    };
     codesign =
       runCommand "chatgpt-codesign-${version}"
         {
@@ -98,4 +105,4 @@ stdenvNoCC.mkDerivation {
     platforms = [ "aarch64-darwin" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
-}
+})

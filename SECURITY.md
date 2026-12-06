@@ -84,8 +84,9 @@ before the update lands:
 - **Through a pull request.** All package updates are proposed on separate
   branches by independent platform updaters. Check builds affected systems,
   then queues a non-forced fast-forward of the exact checked commit to main.
-  A stale head is rebased and checked again. ChatGPT updates require manual
-  Codex runtime review rather than automatic publication.
+  A stale head is rebased and checked again. ChatGPT updates add a macOS
+  coexistence smoke check against the current Codex package; this does
+  not prove authenticated GUI or protocol compatibility.
 - **Only when asked** for the packages in `ON_REQUEST` (the Office apps).
 - **nixpkgs weekly,** as a pull request, with the nix-darwin, Home Manager
   and Determinate inputs; those three only evaluate the modules in `checks`

@@ -9,6 +9,8 @@ installables=()
 for check in "${checks[@]}"; do
   if [[ "$check" == package:* ]]; then
     installables+=(".#packages.$SYSTEM.\"${check#package:}\"")
+  elif [[ "$check" == chatgpt-coexistence ]]; then
+    installables+=(".#packages.$SYSTEM.chatgpt.tests.coexistence")
   else
     installables+=(".#checks.$SYSTEM.\"$check\"")
   fi

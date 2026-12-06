@@ -71,6 +71,17 @@ for entry in "${runners[@]}"; do
       checks="${checks:+$checks }package:$name"
     fi
   fi
+  # Gate desktop updates on the current Codex package, not vice versa.
+  # Also test changes to ChatGPT in ordinary PRs (including its test files).
+  if [ "$system" = aarch64-darwin ] &&
+    { [ "$target" = update/chatgpt ] ||
+      { [[ "$target" != update/* ]] &&
+        { [[ " $checks " == *" chatgpt "* ]] ||
+          { [ -n "$base" ] && ! git diff --quiet "$base" HEAD -- pkgs/chatgpt; }; }; }; }; then
+    if nix eval --json ".#packages.$system" --apply builtins.attrNames | jq -e 'index("chatgpt") != null' >/dev/null; then
+      checks="${checks:+$checks }chatgpt-coexistence"
+    fi
+  fi
   echo "To build on $system: ${checks:-nothing}"
   if [ "$system" = aarch64-darwin ]; then
     macos_checks="$checks"

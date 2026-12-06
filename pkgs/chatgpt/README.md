@@ -67,20 +67,31 @@ describes the selected package, restart behavior and managed
 must also ensure that the desktop uses the intended home; a GUI launch
 need not inherit a terminal's environment.
 
-Coexistence and shared-daemon attachment need a macOS runtime test. If
-the desktop release is incompatible, hold its update rather than downgrade
-Codex or replace the daemon with the desktop runtime. A CLI release does
-not depend on the desktop release.
+Desktop updates run an additional macOS coexistence smoke check against
+the current Nix Codex package. It builds a combined profile without
+ignoring collisions, checks the command paths and bundle identity, runs
+Codex's version command and checks the daemon pin in an isolated
+`CODEX_HOME` without changing its configuration. Run it locally with:
+
+```sh
+nix build .#packages.aarch64-darwin.chatgpt.tests.coexistence
+```
+
+This test does not launch the desktop GUI, start a daemon, authenticate,
+or prove the desktop's app-server protocol compatibility. If desktop
+runtime incompatibility is found, hold or revert its update rather than
+downgrade Codex or replace the daemon. Codex releases do not depend on
+this test or the desktop release.
 
 ## Updates and telemetry
 
 `update.sh` follows OpenAI's stable Apple Silicon Sparkle appcast and pins
 the versioned ZIP's SHA-256. The initial hash is from the
 [Homebrew cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/c/chatgpt.rb);
-subsequent updates prefetch the ZIP and go through review. The
-`update/chatgpt` pull request is built by CI but is not automatically
-merged: verify Codex compatibility at runtime before merging it. Codex
-updates keep their independent update workflow. The install
+subsequent updates prefetch the ZIP and go through the same automatic PR
+validation and serialized publication as other packages, including the
+desktop coexistence smoke check. Failed checks prevent publication of
+that desktop update, not Codex updates. The install
 check verifies the bundle version, ARM64 executable and Apple Developer
 ID signature against OpenAI's team `2DC432GLL2`, without opening the app.
 

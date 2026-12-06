@@ -143,7 +143,7 @@ land() {
       --jq '.[0] | if . == null then "missing" elif .status == "completed" then .conclusion else "active" end')"; then
       echo "::error::$name: could not inspect Check runs on $branch"
       failed=1
-    elif [[ "$status" != active && ( "$name" != chatgpt || "$status" != success ) ]]; then
+    elif [[ "$status" != active ]]; then
       gh workflow run check.yml --ref "$branch" ||
         { echo "::error::$name: could not restart check.yml on $branch"; failed=1; }
     fi
@@ -183,11 +183,7 @@ for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
   version="$(jq -r .version "$pin" 2>/dev/null || echo new)"
   old="$(git show "HEAD:$pin" 2>/dev/null | jq -r '.version // empty' || true)"
   body="$(describe "$name" "$old" "$version")"
-  if [[ "$name" == chatgpt ]]; then
-    body+=$'\n'"Built by the Update workflow; check.yml validates the build. Merge manually after testing coexistence with the current Codex CLI and daemon."
-  else
-    body+=$'\n'"$footer"
-  fi
+  body+=$'\n'"$footer"
   land "$name" "Update $name to v$version"
 done
 
