@@ -45,7 +45,7 @@ let
   # Records the helper and plist this module copied into place (their
   # sha256), so turning every app off removes only those, not a helper that
   # Microsoft's installer (Outlook, OneNote) put there before or since.
-  marker = "/var/db/xr3t-microsoft-office-licensing";
+  marker = "/var/db/xn4n-microsoft-office-licensing";
   sort = lib.getExe' pkgs.coreutils "sort";
 
   appOptions = app: name: {
@@ -53,7 +53,7 @@ let
     package = mkOption {
       type = types.package;
       default = self.packages.${system}."microsoft-${app}";
-      defaultText = literalExpression "xr3t.packages.\${pkgs.stdenv.hostPlatform.system}.microsoft-${app}";
+      defaultText = literalExpression "xn4n.packages.\${pkgs.stdenv.hostPlatform.system}.microsoft-${app}";
       description = "${name} package to install.";
     };
   };
