@@ -225,10 +225,11 @@
         // {
           default = import ./modules/overlay.nix self;
         };
-      # Home Manager modules of the packages, and read-only-apps
-      # (modules/read-only-apps.nix), which belongs to no one package.
+      # Home Manager modules of the packages, and read-only-apps and
+      # mutable-apps (modules/), which belong to no one package.
       homeManagerModules = modulesFrom "home-module.nix" // {
         read-only-apps = import ./modules/read-only-apps.nix;
+        mutable-apps = import ./modules/mutable-apps.nix;
       };
 
       # Every package but the rolling and heavy ones, every .nix file

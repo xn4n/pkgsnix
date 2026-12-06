@@ -57,6 +57,11 @@ and `homeManagerModules.read-only-apps` keeps Home Manager's copy read-only
 `nix flake update xn4n` to update the installed package; avoid using the
 in-app installer.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy.
+
 ## Maintenance
 
 On a bump, recheck the appcast enclosure, version/build numbers, native

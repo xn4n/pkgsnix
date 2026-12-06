@@ -154,6 +154,10 @@ in
             whatsapp.enable = true;
           };
           targets.darwin.copyApps.readOnly = true;
+          targets.darwin.mutableApps = {
+            enable = true;
+            packages = [ self.packages.${system}.ghostty ];
+          };
         })
       ];
     };

@@ -37,6 +37,11 @@ keeps Tinycast's Home Manager `copyApps` bundle read-only between activations.
 A writable app copy without the module can self-update. Flake updates come
 through Nix. Tinycast upstream documents no telemetry.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Leave `programs.tinycast.enable` off for it, and turn on **Automatically check for updates** in Tinycast.
+
 ## Maintenance
 
 Each bump verifies the stable release archive against GitHub's asset digest.

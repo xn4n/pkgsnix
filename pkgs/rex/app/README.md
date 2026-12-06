@@ -43,6 +43,11 @@ in Settings > General > App Version > Update Channel (info button).
 The package leaves those app preferences unchanged. Upstream documents
 [no usage telemetry](https://www.superlogical.com/rex/docs/reference/privacy).
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy.
+
 ## Maintenance
 
 `update.sh` pins the stable Apple Silicon appcast release, including its

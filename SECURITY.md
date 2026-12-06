@@ -131,6 +131,13 @@ can't replace them without an administrator's password. The `anoa` and
 `zed` commands run their bundle's executable from such a copy only when its
 executable, `Info.plist` and `CodeResources` are byte for byte the store's.
 
+`homeManagerModules.mutable-apps` is the opt-in opposite: it leaves the
+listed apps writable so their own updaters (which verify their own Developer
+ID or Sparkle signatures) can replace them. Nix writes a copy only when none
+is installed or the pinned version is newer, and never replaces a running or
+newer copy. Those apps are then outside the flake's pinning and pull request
+review, and the user's choice.
+
 ### Binary cache
 
 CI pushes to `nan.cachix.org` only the closures of the packages in

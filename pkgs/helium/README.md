@@ -101,6 +101,11 @@ Linux profiles alone.
 systems: macOS and Linux release from separate repositories, and the package
 moves to a version once both have published it.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Leave `programs.helium.enable` off for it, and turn the update toggle on in Helium.
+
 ## Maintenance
 
 On a bump, check that the bundle is still `Helium.app` with executable

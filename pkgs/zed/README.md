@@ -63,6 +63,11 @@ through update PRs and CI, then are selected with `nix flake update xn4n`
 and a configuration rebuild. Updates never replace the app's signed files
 in place.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Leave `programs.zed-editor.package` unset and `auto_update` on.
+
 ## Maintenance
 
 CI runs the CLI version check on every system. macOS additionally checks

@@ -66,3 +66,58 @@ chmod -R u+w ~/Applications/Home\ Manager\ Apps
 The `whatsapp` module keeps only its own copy read-only the same way. App
 updaters can also be cut off the network with the Little Snitch rule group in
 [firewall/](../firewall/README.md).
+
+## mutable-apps
+
+`homeManagerModules.mutable-apps` installs macOS apps as writable copies that
+the apps' own updaters (Sparkle, Squirrel and the like) keep current, as
+Homebrew casks with `auto_updates` do. It is opt-in and the opposite of
+`read-only-apps`: Nix installs an app, and from then on the app's updater
+owns it.
+
+```nix
+imports = [ xn4n.homeManagerModules.mutable-apps ];
+targets.darwin.mutableApps = {
+  enable = true;
+  packages = [ pkgs.xn4n.ghostty pkgs.xn4n.telegram ];
+  # directory = "/Applications";  # the default
+};
+```
+
+On every activation, each `Applications/*.app` of the listed packages is
+copied from the store into `directory` (default `/Applications`, which the
+administrators can write) when no copy is there yet, or when the pinned
+version is newer than the installed one (`CFBundleShortVersionString`, then
+`CFBundleVersion`). An installed copy that is equal or newer, because the
+app updated itself, is left as it is. A copy is not replaced while the app is
+running; the next activation retries. The copy is writable by the user, so the
+updater needs no administrator's password, and the Developer ID signature
+stays intact.
+
+- Leave a listed package out of `home.packages` and
+  `environment.systemPackages`: those install pinned copies into
+  `~/Applications/Home Manager Apps` and `/Applications/Nix Apps`, and the
+  module asserts against `home.packages`. A package's own module that installs
+  it (`programs.<name>.enable`) does the same; where its `package` can be
+  `null` (`programs.kiri.package = null`) use that, otherwise skip the
+  module's install and set its settings by hand.
+- The flake input then stays a floor: bumping it updates an app only when it
+  is newer than the installed one, and removing a package from the list
+  leaves its copy in place. A downgrade of the pin never replaces a newer
+  copy.
+- The updater's own switch is not touched. Packages whose module turns it
+  off (`helium`, `tinycast`, `zed`, `kiri`) need that module's `checkUpdates`
+  or the app's own setting turned on for the updater to run.
+- Apps whose updater is a separate root service (Google Chrome, Google Drive,
+  Microsoft Office, Santa) or a CLI (`claude-code`, `codex`, `opencode`) are
+  not covered; see each README.
+
+| App | Updater | Works with `mutableApps` |
+|---|---|---|
+| `chatgpt`, `ghostty`, `ghostty-tip`, `helium`, `telegram`, `whatsapp`, `rex-app`, `tinycast` | Sparkle or the app's own (Telegram) | yes |
+| `claude-desktop` | Squirrel.Mac | yes |
+| `kiri` | its own, swaps the bundle by renaming | yes |
+| `firefox`, `zed` | Mozilla's / Zed's | yes (their modules turn it off by default) |
+| `google-chrome` | GoogleUpdater | the copy updates, but Chrome's updater installs outside it |
+| `google-drive`, `microsoft-*` | Google's / Microsoft AutoUpdate, installed separately | no, left to Nix |
+| `utm`, `lite-xl`, `santa`, `dictator`, `muxin` | none of their own | no point; `dictator` updates through Telegram |

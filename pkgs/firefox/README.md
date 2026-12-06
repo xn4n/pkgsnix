@@ -107,6 +107,11 @@ firefox.com offers it) and checks every download against the release's
 install check verifies the bundle's whole Developer ID seal (Mozilla's team
 `43AQ936H96`) before a PR lands.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. The Home Manager module still sets `DisableAppUpdate` on macOS; set it to `false` in `programs.firefox.policies`.
+
 ## Maintenance
 
 On a bump, check that the release directory still has

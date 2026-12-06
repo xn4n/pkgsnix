@@ -82,7 +82,7 @@ nixpkgs, with them allowed.
 | `darwinModules.default`, `nixosModules.default` | nix-darwin, NixOS | the overlay, with this flake's unfree packages allowed |
 | `darwinModules.<name>` | nix-darwin | launchd daemons, and apps that must sit in `/Applications` (`google-drive`, `santa`, `microsoft-office`) |
 | `nixosModules.<name>` | NixOS | systemd services |
-| `homeManagerModules.<name>` | Home Manager | per-user settings and services, and `read-only-apps`, which keeps Home Manager's copies of macOS apps read-only ([modules/](modules/README.md#read-only-apps)) |
+| `homeManagerModules.<name>` | Home Manager | per-user settings and services, `read-only-apps`, which keeps Home Manager's copies of macOS apps read-only ([modules/](modules/README.md#read-only-apps)), and `mutable-apps`, which installs apps as writable copies their own updaters keep current ([modules/](modules/README.md#mutable-apps)) |
 
 On NixOS, import `xn4n.nixosModules.<name>` and enable it. `tailscale` has
 no module here: it runs under nixpkgs' `services.tailscale`, with its

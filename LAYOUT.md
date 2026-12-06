@@ -84,6 +84,8 @@ and every later step, as the module checks assume.
 | `lib/hardening.nix` | The systemd sandboxing the opt-in `hardening.enable` options share. |
 | `modules/overlay.nix` | `darwinModules.default` and `nixosModules.default`: the overlay, with `lib.unfreePackages` allowed. |
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
+| `modules/mutable-apps.nix` | `homeManagerModules.mutable-apps`: `targets.darwin.mutableApps`, writable app copies that the apps' own updaters keep current. |
+| `lib/mutable-app-install.sh` | What `mutable-apps` runs per app: copies a store bundle into a folder only if absent or newer than the installed one. Linted by `checks.lint`. |
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
 | `scripts/macos-app-release.py` | Picks the newest stable Rex, WhatsApp or Telegram build from their Sparkle feeds. |
 | `firewall/updaters.lsrules`, `check.nix` | The updater rule group users subscribe to by raw URL, and its check (valid JSON, every rule a deny of a code ID). |

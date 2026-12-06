@@ -97,6 +97,11 @@ ownership. The rest of Kiri's state remains writable.
 Telemetry: none found. Crash reports are off unless turned on in
 Settings, and the code sends nothing else to an analytics service.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Set `programs.kiri.package = null` and `programs.kiri.checkUpdates = true`.
+
 ## Maintenance
 
 The feed's layout and URL pattern, the bundle identifier and minimum macOS

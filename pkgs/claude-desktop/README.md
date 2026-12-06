@@ -107,6 +107,11 @@ If the previous configuration profile is installed, remove that profile
 in System Settings before installing the replacement from this package.
 The payload identifiers have changed; keeping both profiles is unnecessary.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Do not install `disable-auto-updates.mobileconfig`.
+
 ## Maintenance
 
 The feed's layout and URL pattern, the bundle identifier and minimum macOS

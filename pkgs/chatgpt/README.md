@@ -145,6 +145,11 @@ No application-wide telemetry switch has been verified for the desktop
 app. The package does not claim to disable its analytics; account privacy
 settings still apply. Codex's own analytics configuration is separate.
 
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Leave `in_app_updates` unmanaged.
+
 ## Maintenance
 
 Recheck the appcast, version and archive layout, executable and bundle

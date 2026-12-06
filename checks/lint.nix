@@ -18,12 +18,14 @@ pkgs.runCommand "lint"
         (lib.fileset.fileFilter (file: file.hasExt "sh") ../ci)
         (lib.fileset.fileFilter (file: file.hasExt "sh") ../scripts)
         (lib.fileset.fileFilter (file: file.hasExt "sh") ../pkgs)
+        ../lib/mutable-app-install.sh
       ];
     };
   }
   ''
     cd "$src"
     find ci scripts pkgs -name '*.sh' -exec shellcheck -x {} +
+    shellcheck lib/mutable-app-install.sh
     actionlint -config-file .github/actionlint.yaml .github/workflows/*.yml
     touch "$out"
   ''

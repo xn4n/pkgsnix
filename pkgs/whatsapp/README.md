@@ -86,3 +86,8 @@ On every bump, recheck the appcast URL, bundle identifier, Sparkle preference
 keys, whether the plugin still supplies the feed and checks on launch
 whatever they hold, and the app's minimum macOS version. Keep the app bundle
 untouched to preserve its code signature.
+
+To let the app's own updater run instead of Nix pinning it, install it with
+`homeManagerModules.mutable-apps` (see the
+[modules README](../../modules/README.md#mutable-apps)): Nix copies it only when it is absent or
+newer than the installed copy. Leave `programs.whatsapp.enable` off for it.

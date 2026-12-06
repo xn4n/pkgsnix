@@ -156,7 +156,9 @@ a module option (`checkUpdates`). A self-update stays off: it would replace
 the store copy, a root daemon could write into the store, and on macOS an
 app's updater can replace Home Manager's writable copy of the app
 (`targets.darwin.copyApps`, see `modules/README.md`; `read-only-apps`
-keeps those copies read-only). Don't call an
+keeps those copies read-only). The one exception is the opt-in
+`mutable-apps` module (`modules/README.md`), which the user turns on per app
+to let an app's own updater run; no package turns it on. Don't call an
 app's updater harmless because the store is read-only: say which installs it
 can replace. Where an app reads its switch only from managed preferences,
 ship a configuration profile (`pkgs/<name>/*.mobileconfig`). Where no
