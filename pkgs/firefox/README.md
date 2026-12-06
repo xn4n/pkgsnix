@@ -31,7 +31,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.firefox ];
+home.packages = [ pkgs.xn4n.firefox ];
 ```
 
 The Linux package is a `wrapFirefox` wrapper, so NixOS' and Home Manager's
@@ -42,7 +42,7 @@ and native messaging hosts through its `override`:
 # NixOS
 programs.firefox = {
   enable = true;
-  package = pkgs.xr3t.firefox;
+  package = pkgs.xn4n.firefox;
 };
 ```
 
@@ -52,7 +52,7 @@ default) and, on macOS, the policies below.
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.firefox ];
+  imports = [ inputs.xn4n.homeManagerModules.firefox ];
   programs.firefox.enable = true;
 }
 ```
@@ -64,7 +64,7 @@ nix-darwin's root-owned copy in `/Applications/Nix Apps`, but it can replace
 Home Manager's writable copy in `~/Applications/Home Manager Apps`
 (`targets.darwin.copyApps`); on macOS the Home Manager module's
 `DisableAppUpdate` (below) turns it off. Updates come from this flake
-(`nix flake update xr3t`).
+(`nix flake update xn4n`).
 
 On Linux the package turns the update check off with Mozilla's documented
 `DisableAppUpdate` policy (in the wrapper's `policies.json`; the wrapper's

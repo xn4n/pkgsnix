@@ -17,7 +17,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.ghostty-tip ];
+home.packages = [ pkgs.xn4n.ghostty-tip ];
 ```
 
 ## Updates and telemetry

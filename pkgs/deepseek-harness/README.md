@@ -12,13 +12,13 @@ nothing compiles.
 Home Manager installs the package for one user with the pkgsnix overlay.
 
 ```nix
-home.packages = [ pkgs.xr3t.deepseek-harness ];
+home.packages = [ pkgs.xn4n.deepseek-harness ];
 ```
 
 NixOS and nix-darwin can install the package system-wide.
 
 ```nix
-environment.systemPackages = [ pkgs.xr3t.deepseek-harness ];
+environment.systemPackages = [ pkgs.xn4n.deepseek-harness ];
 ```
 
 Run `dsh web` to start the local UI.

@@ -29,7 +29,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.ghostty ];
+home.packages = [ pkgs.xn4n.ghostty ];
 ```
 
 Stable and tip share the bundle ID `com.mitchellh.ghostty`
@@ -49,7 +49,7 @@ in the Ghostty config, e.g. with Home Manager:
 ```nix
 programs.ghostty = {
   enable = true;
-  package = pkgs.xr3t.ghostty;
+  package = pkgs.xn4n.ghostty;
   settings.auto-update = "off";
 };
 ```

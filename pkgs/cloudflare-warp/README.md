@@ -37,13 +37,13 @@ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "cl
 
 ```nix
 {
-  inputs.xr3t.url = "github:xr3t/pkgsnix";
-  inputs.xr3t.inputs.nixpkgs.follows = "nixpkgs";
+  inputs.xn4n.url = "github:xn4n/pkgsnix";
+  inputs.xn4n.inputs.nixpkgs.follows = "nixpkgs";
 
   # nix-darwin
   darwinConfigurations.<host> = nix-darwin.lib.darwinSystem {
     modules = [
-      inputs.xr3t.darwinModules.cloudflare-warp
+      inputs.xn4n.darwinModules.cloudflare-warp
       { services.cloudflare-warp.enable = true; }
     ];
   };
@@ -51,7 +51,7 @@ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "cl
   # NixOS
   nixosConfigurations.<host> = nixpkgs.lib.nixosSystem {
     modules = [
-      inputs.xr3t.nixosModules.cloudflare-warp
+      inputs.xn4n.nixosModules.cloudflare-warp
       { services.cloudflare-warp.enable = true; }
     ];
   };
@@ -127,7 +127,7 @@ out; `taskbar.enable` then defaults to `false`:
 {
   services.cloudflare-warp = {
     enable = true;
-    package = pkgs.xr3t.cloudflare-warp.override {
+    package = pkgs.xn4n.cloudflare-warp.override {
       headless = true;
     };
   };

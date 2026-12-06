@@ -16,7 +16,7 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.google-chrome ];
+home.packages = [ pkgs.xn4n.google-chrome ];
 ```
 
 ## Updates and telemetry
@@ -27,7 +27,7 @@ server, and never downgrades. It downloads the dmg (~280 MB) to hash it.
 
 Chrome's updater, Google's GoogleUpdater, can't replace the copy in the
 read-only Nix store or nix-darwin's root-owned copy in `/Applications/Nix Apps`,
-so updates come from this flake (`nix flake update xr3t`). Chrome may still
+so updates come from this flake (`nix flake update xn4n`). Chrome may still
 install Google's updater under `~/Library` on first launch and show an update
 notice. Home Manager's writable copy in `~/Applications/Home Manager Apps`
 (`targets.darwin.copyApps`) is within that updater's reach unless
