@@ -5,9 +5,8 @@ name: Cache
 # them, and only those ret.cachix.org doesn't hold yet: a change that leaves
 # them alone builds nothing. Only from main: builds of pull requests and
 # update/<name> branches never reach the cache. Runs on a push to main (a
-# merged pull request), and is started by update.yml and check.yml's merge
-# job after they land an update, since what they push or merge with their
-# token starts no workflow.
+# merged pull request), and is started by check.yml's merge job after it
+# lands an update, since its token push starts no workflow.
 
 on:
   push:

@@ -58,9 +58,7 @@ upstream native release is missing; leave that system unsupported and say so.
    against as strict a pattern with `re.fullmatch`). Where upstream publishes
    checksums (a sums file, `.sha256` files, a manifest), check downloads
    against them (`sums`, or `prefetch URL SHA256`); GitHub release assets are
-   checked against GitHub's digest by `prefetch` itself. If the package runs
-   as root or acts with the user's access, add it to `REVIEW` in
-   `.github/workflows/update.yml`. Give the package an install check that runs
+   checked against GitHub's digest by `prefetch` itself. Every package update goes through a pull request. Give the package an install check that runs
    it (`--version`, or `verify/check-app.py` for a macOS app bundle): building
    is not starting.
 2. Set `meta.platforms` to the systems it really supports; that's what filters
@@ -213,14 +211,13 @@ with `.github/actions/nix`, after the checkout. Give secrets only to the
 step that needs them, never at job level, and default to
 `permissions: contents: read`.
 
-The update workflow opens pull requests for the packages in `REVIEW`, which
-needs Settings → Actions → General → "Allow GitHub Actions to create and
-approve pull requests"; `check.yml` merges them once every system passes
-(see `LAYOUT.md`). `check.yml` checks a pull request at its head, so update
-any other pull request that GitHub reports out of date with `main` and let
-its checks pass before merging it. Don't make the `main` branch rule require
-status checks: `update.yml` pushes the updates outside `REVIEW` straight to
-`main` with `GITHUB_TOKEN`, which such a rule rejects and can't exempt.
+The update workflow opens pull requests for every package, which needs
+Settings → Actions → General → "Allow GitHub Actions to create and approve
+pull requests". `check.yml` queues publication of checked heads with a
+non-forced fast-forward; a stale head is rebased and checked again.
+ChatGPT updates require manual runtime review. Bring other pull requests
+up to date with `main` and let their checks pass before merging. Repository
+rules must permit the Check job's fast-forward publication (see `LAYOUT.md`).
 
 ## Commits
 

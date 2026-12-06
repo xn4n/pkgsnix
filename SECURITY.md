@@ -81,13 +81,11 @@ before the update lands:
 
 ### How updates land
 
-- **Without review.** New releases are committed to `main` once
-  `nix flake check` passes on the system the update runs on.
-- **Through a pull request, still without review,** for the packages in
-  `REVIEW` in `update.yml` (root daemons, network filters, agents): CI
-  merges it once it builds on Linux x86_64, Linux aarch64 and macOS, at a
-  head on top of the latest `main` (a branch that `main` has moved past is
-  rebased onto it and checked again).
+- **Through a pull request.** All package updates are proposed on separate
+  branches by independent platform updaters. Check builds affected systems,
+  then queues a non-forced fast-forward of the exact checked commit to main.
+  A stale head is rebased and checked again. ChatGPT updates require manual
+  Codex runtime review rather than automatic publication.
 - **Only when asked** for the packages in `ON_REQUEST` (the Office apps).
 - **nixpkgs weekly,** as a pull request, with the nix-darwin, Home Manager
   and Determinate inputs; those three only evaluate the modules in `checks`
@@ -107,9 +105,9 @@ derivations of the packages that read it.
 A pull request is checked at its head, not merged with `main`, so the
 checked tree is the one that lands only while the head contains `main`. The
 merge job ensures that for update pull requests; other pull requests are
-brought up to date before they merge. No branch rule enforces it: one that
-requires status checks would also reject the update workflow's direct pushes
-to `main`.
+brought up to date before they merge. The publication queue serializes
+automated writes, and a normal fast-forward push rejects a concurrent
+advance from outside the queue. Repository rules must allow that push.
 
 The heavy Office apps are not in the checks: `microsoft-office.yml` builds
 those a pull request changes when it is labeled `build-office`, and the
@@ -143,7 +141,7 @@ this repository's CI.
 ## CI hardening
 
 - Workflows default to a read-only `GITHUB_TOKEN`. Only the update
-  workflow's jobs can write (to commit updates and open their pull
+  workflow's jobs can write (to propose updates and open their pull
   requests), and the check workflow's `merge` job (to merge an
   `update/<name>` pull request it built, or rebase it and check it again).
 - No checkout keeps the token: the scripts push through `gh`'s credential

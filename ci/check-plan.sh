@@ -58,6 +58,17 @@ for entry in "${runners[@]}"; do
   nix eval --json ".#packages.$system" \
     --apply 'ps: builtins.mapAttrs (n: p: p.drvPath) ps' >/dev/null
   checks="$(ci/changed-checks.sh "$system" "$base" | tr '\n' ' ' | sed 's/ *$//')"
+  # Rolling/heavy packages are excluded from flake checks. An update PR
+  # must still build its target on every supported platform, also after
+  # a rebase. Normal packages are already covered by derivation checks.
+  target="${UPDATE_BRANCH:-}"
+  if [[ "$target" =~ ^update/([a-zA-Z0-9._+-]+)$ ]]; then
+    name="${BASH_REMATCH[1]}"
+    if nix eval --json ".#packages.$system" --apply builtins.attrNames | jq -e --arg n "$name" 'index($n) != null' >/dev/null &&
+      ! nix eval --json ".#checks.$system" --apply builtins.attrNames | jq -e --arg n "$name" 'index($n) != null' >/dev/null; then
+      checks="${checks:+$checks }package:$name"
+    fi
+  fi
   echo "To build on $system: ${checks:-nothing}"
   if [ "$system" = aarch64-darwin ]; then
     macos_checks="$checks"

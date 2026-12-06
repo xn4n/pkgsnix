@@ -55,6 +55,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          UPDATE_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: ci/check-plan.sh
 
   macos:
@@ -119,8 +120,7 @@ jobs:
           CHECKS: lint formatting
         run: ci/build-checks.sh
 
-  # One status for every system, for the merge job below. Not required by a
-  # branch rule: one would also reject update.yml's direct pushes to main.
+  # One status for every affected system and the static checks.
   validated:
     name: Validate all systems
     needs: [plan, macos, linux, quality]
@@ -156,6 +156,9 @@ jobs:
     if: ${{ !cancelled() && needs.validated.result == 'success' && github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'update/') && github.ref_name != 'update/chatgpt' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: publish-main
+      queue: max
     permissions:
       contents: write
       pull-requests: write

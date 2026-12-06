@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Runs the package update scripts and lands each update that builds: committed to main,
-# or proposed as a pull request (branch update/<name>) for the packages in
-# $REVIEW. Run by update.yml, once per $UPDATE_SYSTEM:
-#   x86_64-linux    every package that builds there, and nixpkgs weekly
-#   aarch64-darwin  the packages that build only on macOS
-# so every update is built before it lands. $PACKAGES limits the run to the
-# named packages (nixpkgs for the nixpkgs input); without it, the packages in
-# $ON_REQUEST are skipped, so they update only when named. Needs gh, git, jq
-# and nix.
+# Propose every update on update/<name>, never directly on main.
+# Linux owns packages that build there and weekly inputs; macOS owns
+# macOS-only packages. Check validates and serializes publication.
+# PACKAGES limits updates; ON_REQUEST lists packages skipped by default.
+# Needs gh, git, jq and nix.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 : "${UPDATE_SYSTEM:?}"
-REVIEW="${REVIEW:-}"
 ON_REQUEST="${ON_REQUEST:-}"
 PACKAGES="${PACKAGES:-}"
 
@@ -70,21 +65,24 @@ describe() {
   printf '\nChanged files:\n\n%s\n%s\n%s\n' '```' "$(git status --short -- "$(paths "$name")")" '```'
 }
 
-# Puts a checked update on update/<name>, on top of main, opens (or retitles)
-# its pull request with $body, and starts check.yml there for the other
-# systems, which merges it once they all pass: this token's pushes start no workflow
-# themselves.
+# Publish the proposal with a lease, not an unconditional force push.
+# Check handles a stale base and validates the rebased head.
 propose() {
-  local name=$1 title=$2 branch="update/$1" commit commit_sha
+  local name=$1 title=$2 branch="update/$1" commit_sha remote expected
+  if ! remote="$(git_auth ls-remote origin "refs/heads/$branch")"; then
+    echo "::error::$name: could not read proposal ref"
+    discard "$name"; failed=1; return 0
+  fi
+  expected="${remote%%[[:space:]]*}"
   git add -A -- "$(paths "$name")"
   git commit -qm "$title"
-  commit="$(git rev-parse HEAD)"
-  git reset -q --hard HEAD~1
-  git switch -q --detach origin/main
-  git cherry-pick "$commit" >/dev/null
   commit_sha="$(git rev-parse HEAD)"
-  git_auth push -qf origin "HEAD:refs/heads/$branch"
-  git switch -q main
+  if ! git_auth push -q --force-with-lease="refs/heads/$branch:$expected" origin "HEAD:refs/heads/$branch"; then
+    echo "::warning::$name: proposal moved; retry on the next Update run"
+    git reset -q --hard HEAD~1
+    failed=1; return 0
+  fi
+  git reset -q --hard HEAD~1
   if [ "$(gh pr view "$branch" --json state -q .state 2>/dev/null)" = OPEN ]; then
     gh pr edit "$branch" --title "$title" --body "$body" >/dev/null
   else
@@ -132,11 +130,11 @@ forget() {
     echo "::warning::$name: could not delete its build from the store"
 }
 
-# Checks the flake with <name>'s update, then commits it to main, or proposes
-# it when it needs review. Sets failed=1 when it fails.
+# Build the package on its owning platform, then propose it.
+# Check validates dependent derivations and other affected platforms.
 land() {
-  local name=$1 title=$2 review=$3
-  if $review && proposed "$name"; then
+  local name=$1 title=$2
+  if proposed "$name"; then
     local branch="update/$name" head status
     # An unchanged proposal can outlive a failed or cancelled Check run.
     head="$(git rev-parse FETCH_HEAD)"
@@ -151,31 +149,16 @@ land() {
     fi
     discard "$name"; return 0
   fi
-  # Evaluate every system's checks, then build this system's, so packages
-  # built on this one (they take it as an argument) are checked too, and this
-  # one itself if checks leave it out (a rolling build). Determinate Nix's
-  # `nix flake check --all-systems` builds every system's checks, which fails
-  # on the systems this runner can't build, so the other systems are only
-  # evaluated, to their derivation paths. --keep-going reports every failure.
-  if ! nix eval --json .#checks --apply 'builtins.mapAttrs (_: builtins.mapAttrs (_: c: c.drvPath))' >/dev/null ||
-    ! nix flake check --keep-going -L ||
-    { [ "$name" != nixpkgs ] &&
-      nix eval --quiet ".#packages.$UPDATE_SYSTEM.\"$name\".drvPath" >/dev/null 2>&1 &&
-      ! nix build --no-link -L ".#packages.$UPDATE_SYSTEM.\"$name\""; }; then
+  if [ "$name" != nixpkgs ] && ! nix build --no-link -L ".#packages.$UPDATE_SYSTEM.\"$name\""; then
     echo "::error::$name failed to build after update"
     forget "$name"; discard "$name"; failed=1; return 0
   fi
   forget "$name"
-  if $review; then
-    propose "$name" "$title"
-  else
-    git add -A -- "$(paths "$name")"
-    git commit -qm "$title"
-  fi
+  propose "$name" "$title"
 }
 
 # Ends every pull request body.
-footer="Built by the Update workflow on $UPDATE_SYSTEM; check.yml runs the other systems and merges this pull request once all of them pass."
+footer="Proposed by the Update workflow on $UPDATE_SYSTEM; Check validates affected systems and publishes the checked head through the main queue."
 
 failed=0
 for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
@@ -198,8 +181,6 @@ for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
   [ -n "$(git status --porcelain -- "$(paths "$name")")" ] || continue
   pin="$(package_dir "$name")/hashes.json"
   version="$(jq -r .version "$pin" 2>/dev/null || echo new)"
-  review=false
-  [[ " $REVIEW " != *" $name "* ]] || review=true
   old="$(git show "HEAD:$pin" 2>/dev/null | jq -r '.version // empty' || true)"
   body="$(describe "$name" "$old" "$version")"
   if [[ "$name" == chatgpt ]]; then
@@ -207,7 +188,7 @@ for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
   else
     body+=$'\n'"$footer"
   fi
-  land "$name" "Update $name to v$version" "$review"
+  land "$name" "Update $name to v$version"
 done
 
 # nixpkgs, which every package's libraries and tools come from, with the
@@ -262,7 +243,7 @@ if [ "$UPDATE_SYSTEM" = x86_64-linux ] &&
           body+=" (https://github.com/$repo/compare/$old_rev...$new_rev)"
       done
       body+=$'\n\n'"$footer"
-      land nixpkgs "$title" true
+      land nixpkgs "$title"
     fi
   else
     echo "::error::nixpkgs: nix flake update failed"
@@ -271,6 +252,4 @@ if [ "$UPDATE_SYSTEM" = x86_64-linux ] &&
 fi
 
 [ ${#proposals[@]} = 0 ] || ci/drop-approval-runs.sh "${proposals[@]}"
-git_auth pull -q --rebase origin main
-git_auth push -q origin HEAD:main
 exit "$failed"

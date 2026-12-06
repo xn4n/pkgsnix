@@ -3,8 +3,9 @@
 # checked at $SHA on every system, when that head contains main: what lands
 # on main is then the tree that was built. When main has moved past it,
 # rebases the update onto main instead, pushes it and starts check.yml there
-# again (which cancels the run this is in), and that run merges it once it
-# passes. After a merge, deletes the branch and starts cache.yml and
+# again. The publication queue serializes merges; a normal Git push
+# additionally rejects concurrent changes to main outside the queue.
+# After publication, starts cache.yml and
 # flakehub.yml on main: merges and pushes with this token start no workflow
 # themselves. Run by check.yml's merge job. Needs gh, git and jq.
 set -euo pipefail
@@ -42,10 +43,14 @@ if [ "$(behind)" = 0 ]; then
     gh api -X DELETE "repos/$GH_REPO/actions/runs/$id" ||
       echo "::warning::could not delete run $id, which waits for approval"
   done
-  if gh pr merge "$number" --merge --match-head-commit "$SHA"; then
-    # Through the API: gh pr merge --delete-branch also deletes a local
-    # branch, which this detached checkout has none of.
-    gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" >/dev/null
+  # Publish the exact checked commit with a non-forced fast-forward.
+  # Git rejects a concurrent main advance, unlike a server-side PR merge
+  # that could merge an untested combination. GitHub recognizes a PR
+  # whose head is reachable from main as merged.
+  if git_auth push -q origin "$SHA:refs/heads/main"; then
+    # Delete only the proposal we published, never a newer proposal.
+    git_auth push -q --force-with-lease="refs/heads/$BRANCH:$SHA" origin ":refs/heads/$BRANCH" ||
+      echo "::warning::$BRANCH moved or was already deleted"
     gh workflow run cache.yml --ref main ||
       echo "::warning::could not start cache.yml on main"
     if [[ "${FLAKEHUB_PUBLISH:-}" == true ]]; then

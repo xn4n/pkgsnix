@@ -7,6 +7,10 @@ cd "$(dirname "$0")/.."
 read -r -a checks <<<"$CHECKS"
 installables=()
 for check in "${checks[@]}"; do
-  installables+=(".#checks.$SYSTEM.\"$check\"")
+  if [[ "$check" == package:* ]]; then
+    installables+=(".#packages.$SYSTEM.\"${check#package:}\"")
+  else
+    installables+=(".#checks.$SYSTEM.\"$check\"")
+  fi
 done
 nix build --no-link --keep-going -L "${installables[@]}"
