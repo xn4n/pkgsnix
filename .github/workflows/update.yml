@@ -34,6 +34,7 @@ jobs:
   # Every package that builds on Linux, and nixpkgs weekly. See
   # ci/update-all.sh.
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -44,7 +45,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          # Both platform jobs use the same immutable event snapshot.
+          ref: ${{ github.sha }}
           fetch-depth: 0
           # The update step pushes with GH_TOKEN (ci/update-all.sh), so the
           # token isn't left in .git/config for the later steps.
@@ -64,6 +66,7 @@ jobs:
 
   # macOS-only packages run independently of Linux.
   update-darwin:
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-latest
     timeout-minutes: 90
     permissions:
@@ -74,7 +77,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          # Both platform jobs use the same immutable event snapshot.
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/nix

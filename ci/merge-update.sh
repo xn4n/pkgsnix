@@ -30,11 +30,12 @@ number="$(jq -r .number <<<"$pr")"
 
 # How many commits of main the tested head lacks.
 behind() {
-  git_auth fetch -q origin main
+  git_auth fetch -q origin main || return 1
   git rev-list --count "$SHA..origin/main"
 }
 
-if [ "$(behind)" = 0 ]; then
+remaining="$(behind)"
+if [ "$remaining" = 0 ]; then
   # pull_request runs still waiting for approval at this commit
   # (ci/update-all.sh deletes those it sees): merging would fail them as
   # expired, and GitHub would mail the failure.
@@ -48,9 +49,12 @@ if [ "$(behind)" = 0 ]; then
   # that could merge an untested combination. GitHub recognizes a PR
   # whose head is reachable from main as merged.
   if git_auth push -q origin "$SHA:refs/heads/main"; then
-    # Delete only the proposal we published, never a newer proposal.
-    git_auth push -q --force-with-lease="refs/heads/$BRANCH:$SHA" origin ":refs/heads/$BRANCH" ||
-      echo "::warning::$BRANCH moved or was already deleted"
+    # Wait for GitHub to recognize the PR as merged before deleting the
+    # branch. If recognition is delayed, leave the branch for reuse.
+    if [ "$(gh pr view "$number" --json state -q .state || true)" = MERGED ]; then
+      git_auth push -q --force-with-lease="refs/heads/$BRANCH:$SHA" origin ":refs/heads/$BRANCH" ||
+        echo "::warning::$BRANCH moved or was already deleted"
+    fi
     gh workflow run cache.yml --ref main ||
       echo "::warning::could not start cache.yml on main"
     if [[ "${FLAKEHUB_PUBLISH:-}" == true ]]; then
@@ -60,7 +64,8 @@ if [ "$(behind)" = 0 ]; then
     exit 0
   fi
   # main may have moved on in the meantime: rebase then, as below.
-  if [ "$(behind)" = 0 ]; then
+  remaining="$(behind)"
+  if [ "$remaining" = 0 ]; then
     echo "::error::$BRANCH: could not merge pull request #$number"
     exit 1
   fi

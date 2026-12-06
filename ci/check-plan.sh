@@ -64,8 +64,10 @@ for entry in "${runners[@]}"; do
   target="${UPDATE_BRANCH:-}"
   if [[ "$target" =~ ^update/([a-zA-Z0-9._+-]+)$ ]]; then
     name="${BASH_REMATCH[1]}"
-    if nix eval --json ".#packages.$system" --apply builtins.attrNames | jq -e --arg n "$name" 'index($n) != null' >/dev/null &&
-      ! nix eval --json ".#checks.$system" --apply builtins.attrNames | jq -e --arg n "$name" 'index($n) != null' >/dev/null; then
+    package_names="$(nix eval --json ".#packages.$system" --apply builtins.attrNames)"
+    check_names="$(nix eval --json ".#checks.$system" --apply builtins.attrNames)"
+    if jq -e --arg n "$name" 'index($n) != null' <<<"$package_names" >/dev/null &&
+      ! jq -e --arg n "$name" 'index($n) != null' <<<"$check_names" >/dev/null; then
       checks="${checks:+$checks }package:$name"
     fi
   fi
