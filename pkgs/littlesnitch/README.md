@@ -32,7 +32,7 @@ nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "li
 
 ```nix
 {
-  imports = [ inputs.xr3t.nixosModules.littlesnitch ];
+  imports = [ inputs.xn4n.nixosModules.littlesnitch ];
   services.littlesnitch.enable = true;
 }
 ```

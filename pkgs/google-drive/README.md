@@ -28,7 +28,7 @@ unchanged so its signature holds; nothing compiles.
 
 ```nix
 {
-  imports = [ inputs.xr3t.darwinModules.google-drive ];
+  imports = [ inputs.xn4n.darwinModules.google-drive ];
   programs.google-drive.enable = true;
 }
 ```
@@ -47,14 +47,14 @@ a real directory owned by `root:wheel`, sets that bit and, as the
 postinstall script does, refreshes Quick Look (`qlmanage -r`) and asks a
 running Google Drive to restart (`SIGUSR1`). It copies the app again when
 the package changes, or when the installed copy is no longer the one it put
-there (its seal's sha256 is recorded in `/var/db/xr3t-google-drive`), such as
+there (its seal's sha256 is recorded in `/var/db/xn4n-google-drive`), such as
 after Google's updater or installer replaced it. A copy already there from
 Google's installer is replaced too.
 
 With the module imported and `enable = false`, activation removes the app
 again, but only if it is still the copy this module installed. Removing the
 module's import altogether leaves the app in place; remove it by hand with
-`sudo rm -rf "/Applications/Google Drive.app" /var/db/xr3t-google-drive`.
+`sudo rm -rf "/Applications/Google Drive.app" /var/db/xn4n-google-drive`.
 
 ## Updates and telemetry
 
@@ -62,7 +62,7 @@ Google Drive updates through Google's updater (Google Software Update,
 GoogleUpdater), which its installer installs and registers it with. The
 package and module leave the updater out, and don't register Google Drive
 with it, so nothing updates the copy in `/Applications`; new releases come
-through this flake (`nix flake update xr3t`). Google documents no Drive
+through this flake (`nix flake update xn4n`). Google documents no Drive
 setting that turns updates off. If Google's updater is on the machine
 anyway (from an earlier install by Google's installer, or another Google
 app), it may still hold a registration for Google Drive; remove it with

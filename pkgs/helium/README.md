@@ -26,14 +26,14 @@ unchanged so its signature holds; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xr3t.helium ];
+home.packages = [ pkgs.xn4n.helium ];
 ```
 
 Or with the Home Manager module, which also keeps its update check off:
 
 ```nix
 {
-  imports = [ inputs.xr3t.homeManagerModules.helium ];
+  imports = [ inputs.xn4n.homeManagerModules.helium ];
   programs.helium.enable = true;
 }
 ```

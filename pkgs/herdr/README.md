@@ -31,7 +31,7 @@ Finder, the Dock or a desktop entry:
 
 ```nix
 {
-  imports = [ inputs.xr3t.darwinModules.herdr ];  # or nixosModules
+  imports = [ inputs.xn4n.darwinModules.herdr ];  # or nixosModules
   programs.herdr.enable = true;
 }
 ```
