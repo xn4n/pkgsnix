@@ -75,15 +75,12 @@ jobs:
           CHECKS: ${{ needs.plan.outputs.macos_checks }}
         run: ci/build-checks.sh
 
-  # Run Linux only after macOS passes, or if the plan found no macOS work.
+  # Linux builds in parallel with macOS, only if its matrix is nonempty.
   # Linux pulls cached packages from the public ret.cachix.org cache.
   linux:
     name: check (${{ matrix.system }})
-    needs: [plan, macos]
-    if: >-
-      !cancelled() && needs.plan.result == 'success' &&
-      (needs.macos.result == 'success' ||
-      (needs.macos.result == 'skipped' && needs.plan.outputs.macos_checks == ''))
+    needs: plan
+    if: needs.plan.outputs.linux_matrix != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -104,11 +101,29 @@ jobs:
           CHECKS: ${{ matrix.checks }}
         run: ci/build-checks.sh
 
+  # Repository-wide static checks, once on x86_64-linux. These do not
+  # schedule a Linux package build for a macOS-only change.
+  quality:
+    name: Lint and formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - name: Check lint and formatting
+        env:
+          SYSTEM: x86_64-linux
+          CHECKS: lint formatting
+        run: ci/build-checks.sh
+
   # One status for every system, for the merge job below. Not required by a
   # branch rule: one would also reject update.yml's direct pushes to main.
   validated:
     name: Validate all systems
-    needs: [plan, macos, linux]
+    needs: [plan, macos, linux, quality]
     if: always()
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -119,10 +134,13 @@ jobs:
           MACOS: ${{ needs.macos.result }}
           MACOS_CHECKS: ${{ needs.plan.outputs.macos_checks }}
           LINUX: ${{ needs.linux.result }}
+          LINUX_MATRIX: ${{ needs.plan.outputs.linux_matrix }}
+          QUALITY: ${{ needs.quality.result }}
         run: |
           [[ "$PLAN" == success ]]
           [[ "$MACOS" == success || ( "$MACOS" == skipped && -z "$MACOS_CHECKS" ) ]]
-          [[ "$LINUX" == success ]]
+          [[ "$LINUX" == success || ( "$LINUX" == skipped && "$LINUX_MATRIX" == '[]' ) ]]
+          [[ "$QUALITY" == success ]]
 
   # An update/<name> branch that update.yml proposed and every system above
   # built (a system may be skipped, but only when the plan found nothing for

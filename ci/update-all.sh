@@ -145,7 +145,7 @@ land() {
       --jq '.[0] | if . == null then "missing" elif .status == "completed" then .conclusion else "active" end')"; then
       echo "::error::$name: could not inspect Check runs on $branch"
       failed=1
-    elif [[ "$status" != active ]]; then
+    elif [[ "$status" != active && ( "$name" != chatgpt || "$status" != success ) ]]; then
       gh workflow run check.yml --ref "$branch" ||
         { echo "::error::$name: could not restart check.yml on $branch"; failed=1; }
     fi
@@ -203,143 +203,9 @@ for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
   old="$(git show "HEAD:$pin" 2>/dev/null | jq -r '.version // empty' || true)"
   body="$(describe "$name" "$old" "$version")"
   if [[ "$name" == chatgpt ]]; then
-    body+= "Update $name to v$version" "$review"
-done
-
-# nixpkgs, which every package's libraries and tools come from, with the
-# nix-darwin, Home Manager and Determinate the module checks evaluate against
-# it: weekly, by the first run once flake.lock last changed a week ago, or
-# when asked for, always through a pull request, since it touches every
-# package. The lock's age, not a run's time, decides, as GitHub delays and
-# drops scheduled runs; and not nixpkgs' own age, which stays old while its
-# channel doesn't move, and would then bump the other inputs in every run.
-lock_changed="$(git log -1 --format=%ct -- flake.lock)"
-inputs=(nixpkgs nix-darwin home-manager determinate)
-if [ "$UPDATE_SYSTEM" = x86_64-linux ] &&
-  { { [ -z "$PACKAGES" ] && [ $(($(date -u +%s) - ${lock_changed:-0})) -ge $((7 * 86400)) ]; } ||
-    [[ " $PACKAGES " == *" nixpkgs "* ]]; }; then
-  # locked INPUT: the root input's locked reference, as JSON. Other inputs'
-  # nixpkgs share the root's node names, so go through the root.
-  locked() { jq -c --arg i "$1" '.nodes[.nodes.root.inputs[$i]].locked' flake.lock; }
-  declare -A before
-  for input in "${inputs[@]}"; do before[$input]="$(locked "$input")"; done
-  if nix flake update "${inputs[@]}"; then
-    if [ -n "$(git status --porcelain -- flake.lock)" ]; then
-      # The title names nixpkgs' new revision, or else the inputs that moved.
-      if [ "$(locked nixpkgs)" != "${before[nixpkgs]}" ]; then
-        rev="$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock)"
-        title="Update nixpkgs to ${rev:0:12}"
-      else
-        moved=()
-        for input in "${inputs[@]}"; do
-          [ "$(locked "$input")" = "${before[$input]}" ] || moved+=("$input")
-        done
-        # "a", "a and b", "a, b and c".
-        title="Update ${moved[0]}"
-        for ((i = 1; i < ${#moved[@]}; i++)); do
-          if ((i == ${#moved[@]} - 1)); then title+=" and ${moved[i]}"; else title+=", ${moved[i]}"; fi
-        done
-      fi
-      # The body lists each input that moved, with a comparison link for
-      # those on GitHub.
-      body="Updates the flake's inputs:"$'\n'
-      for input in "${inputs[@]}"; do
-        [ "$(locked "$input")" != "${before[$input]}" ] || continue
-        old_rev="$(jq -r '.rev // empty' <<<"${before[$input]}")"
-        new_rev="$(locked "$input" | jq -r '.rev // empty')"
-        body+=$'\n'"- \`$input\`: ${old_rev:0:12} → ${new_rev:0:12}"
-        case $input in
-          nixpkgs) repo=NixOS/nixpkgs ;;
-          nix-darwin) repo=nix-darwin/nix-darwin ;;
-          home-manager) repo=nix-community/home-manager ;;
-          *) repo="" ;;
-        esac
-        [ -z "$repo" ] || [ -z "$old_rev" ] || [ -z "$new_rev" ] ||
-          body+=" (https://github.com/$repo/compare/$old_rev...$new_rev)"
-      done
-      body+=$'\n\n'"$footer"
-      land nixpkgs "$title" true
-    fi
+    body+=$'\n'"Built by the Update workflow; check.yml validates the build. Merge manually after testing coexistence with the current Codex CLI and daemon."
   else
-    echo "::error::nixpkgs: nix flake update failed"
-    discard nixpkgs; failed=1
-  fi
-fi
-
-[ ${#proposals[@]} = 0 ] || ci/drop-approval-runs.sh "${proposals[@]}"
-git_auth pull -q --rebase origin main
-git_auth push -q origin HEAD:main
-exit "$failed"
-\n'"Built by the Update workflow; check.yml validates the build. Merge manually after testing coexistence with the current Codex CLI and daemon."
-  else
-    body+= "Update $name to v$version" "$review"
-done
-
-# nixpkgs, which every package's libraries and tools come from, with the
-# nix-darwin, Home Manager and Determinate the module checks evaluate against
-# it: weekly, by the first run once flake.lock last changed a week ago, or
-# when asked for, always through a pull request, since it touches every
-# package. The lock's age, not a run's time, decides, as GitHub delays and
-# drops scheduled runs; and not nixpkgs' own age, which stays old while its
-# channel doesn't move, and would then bump the other inputs in every run.
-lock_changed="$(git log -1 --format=%ct -- flake.lock)"
-inputs=(nixpkgs nix-darwin home-manager determinate)
-if [ "$UPDATE_SYSTEM" = x86_64-linux ] &&
-  { { [ -z "$PACKAGES" ] && [ $(($(date -u +%s) - ${lock_changed:-0})) -ge $((7 * 86400)) ]; } ||
-    [[ " $PACKAGES " == *" nixpkgs "* ]]; }; then
-  # locked INPUT: the root input's locked reference, as JSON. Other inputs'
-  # nixpkgs share the root's node names, so go through the root.
-  locked() { jq -c --arg i "$1" '.nodes[.nodes.root.inputs[$i]].locked' flake.lock; }
-  declare -A before
-  for input in "${inputs[@]}"; do before[$input]="$(locked "$input")"; done
-  if nix flake update "${inputs[@]}"; then
-    if [ -n "$(git status --porcelain -- flake.lock)" ]; then
-      # The title names nixpkgs' new revision, or else the inputs that moved.
-      if [ "$(locked nixpkgs)" != "${before[nixpkgs]}" ]; then
-        rev="$(jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock)"
-        title="Update nixpkgs to ${rev:0:12}"
-      else
-        moved=()
-        for input in "${inputs[@]}"; do
-          [ "$(locked "$input")" = "${before[$input]}" ] || moved+=("$input")
-        done
-        # "a", "a and b", "a, b and c".
-        title="Update ${moved[0]}"
-        for ((i = 1; i < ${#moved[@]}; i++)); do
-          if ((i == ${#moved[@]} - 1)); then title+=" and ${moved[i]}"; else title+=", ${moved[i]}"; fi
-        done
-      fi
-      # The body lists each input that moved, with a comparison link for
-      # those on GitHub.
-      body="Updates the flake's inputs:"$'\n'
-      for input in "${inputs[@]}"; do
-        [ "$(locked "$input")" != "${before[$input]}" ] || continue
-        old_rev="$(jq -r '.rev // empty' <<<"${before[$input]}")"
-        new_rev="$(locked "$input" | jq -r '.rev // empty')"
-        body+=$'\n'"- \`$input\`: ${old_rev:0:12} → ${new_rev:0:12}"
-        case $input in
-          nixpkgs) repo=NixOS/nixpkgs ;;
-          nix-darwin) repo=nix-darwin/nix-darwin ;;
-          home-manager) repo=nix-community/home-manager ;;
-          *) repo="" ;;
-        esac
-        [ -z "$repo" ] || [ -z "$old_rev" ] || [ -z "$new_rev" ] ||
-          body+=" (https://github.com/$repo/compare/$old_rev...$new_rev)"
-      done
-      body+=$'\n\n'"$footer"
-      land nixpkgs "$title" true
-    fi
-  else
-    echo "::error::nixpkgs: nix flake update failed"
-    discard nixpkgs; failed=1
-  fi
-fi
-
-[ ${#proposals[@]} = 0 ] || ci/drop-approval-runs.sh "${proposals[@]}"
-git_auth pull -q --rebase origin main
-git_auth push -q origin HEAD:main
-exit "$failed"
-\n'"$footer"
+    body+=$'\n'"$footer"
   fi
   land "$name" "Update $name to v$version" "$review"
 done

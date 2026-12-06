@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Plans check.yml's builds. Writes the changed macOS check names and a JSON
 # Linux matrix to GitHub Actions outputs. Each Linux entry includes its
-# system, runner and check names. x86_64-linux always checks formatting.
+# system, runner and check names. Lint and formatting run in the quality job.
 # Evaluation only. Needs gh, git, jq and nix.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -58,10 +58,6 @@ for entry in "${runners[@]}"; do
   nix eval --json ".#packages.$system" \
     --apply 'ps: builtins.mapAttrs (n: p: p.drvPath) ps' >/dev/null
   checks="$(ci/changed-checks.sh "$system" "$base" | tr '\n' ' ' | sed 's/ *$//')"
-  if [ "$system" = x86_64-linux ]; then
-    # Formatting takes the whole source, so it always differs.
-    checks="formatting${checks:+ $checks}"
-  fi
   echo "To build on $system: ${checks:-nothing}"
   if [ "$system" = aarch64-darwin ]; then
     macos_checks="$checks"

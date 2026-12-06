@@ -4,8 +4,8 @@
 # needs built on that system, the packages it takes as arguments included.
 # Without <rev>, or when the checks at <rev> don't evaluate, prints them all.
 # Every check's derivation is evaluated either way, so an evaluation error
-# fails the script. formatting is left out: it takes the whole source, so it
-# always differs, and ci/check-plan.sh schedules it with the Linux checks. Evaluation only: any system
+# fails the script. Formatting and lint run once in check.yml's quality
+# job, separately from per-system builds. Evaluation only: any system
 # can run it for any other (ci/check-plan.sh does, on Linux). Needs git, jq
 # and nix.
 set -euo pipefail
@@ -14,7 +14,7 @@ system=$1 rev=${2:-}
 
 drvs() {
   nix eval --json "$1#checks.$system" \
-    --apply 'cs: builtins.mapAttrs (n: c: c.drvPath) (removeAttrs cs [ "formatting" ])'
+    --apply 'cs: builtins.mapAttrs (n: c: c.drvPath) (removeAttrs cs [ "formatting" "lint" ])'
 }
 
 head="$(drvs "git+file://$PWD")"
