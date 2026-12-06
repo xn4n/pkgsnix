@@ -159,6 +159,15 @@ MAU is left out. Left out of the app component's scripts: quitting a running
 app, registering with MAU (not installed), the V2 reconciliation (needs receipts) and `gktool scan` (an
 optimization; Gatekeeper scans the app at its first launch instead).
 
+## Migration
+
+Before activating a configuration migrated from an older repository identity,
+move the previous root-owned licensing marker to
+`/var/db/xn4n-microsoft-office-licensing` if the new marker is absent. Preserve
+the recorded hashes so disabling the module can still identify and remove
+only its own helper and plist. Do not synthesize a marker for an unowned
+installation.
+
 ## Maintenance
 
 Each app's `update.sh` (`update-lib.sh` here) follows

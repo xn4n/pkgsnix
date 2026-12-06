@@ -92,6 +92,15 @@ the
 installed app's whole Developer ID seal (`verify/codesign-check.py`) before an update lands. Updates pass through a pull request, as
 the module installs a setuid-root helper.
 
+## Migration
+
+When migrating an existing installation from an older repository identity,
+move the previous root-owned marker to `/var/db/xn4n-google-drive` before
+activation if the new marker does not already exist. Preserve the original
+marker contents; they identify the installed copy. Otherwise the module
+will reinstall the selected package on activation, and a disabled module
+cannot identify a copy recorded only by the previous marker.
+
 ## Maintenance
 
 On a bump, check that the dmg's APFS volume still holds `GoogleDrive.pkg`,

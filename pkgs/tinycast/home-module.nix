@@ -14,7 +14,7 @@ in
     package = lib.mkOption {
       type = lib.types.package;
       default = self.packages.${pkgs.stdenv.hostPlatform.system}.tinycast;
-      defaultText = lib.literalExpression "xr3t.packages.\${pkgs.stdenv.hostPlatform.system}.tinycast";
+      defaultText = lib.literalExpression "xn4n.packages.\${pkgs.stdenv.hostPlatform.system}.tinycast";
       description = "Tinycast package to install.";
     };
     checkUpdates = lib.mkOption {

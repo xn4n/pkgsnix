@@ -48,10 +48,19 @@ from upstream's nixpkgs anyway, and keeping the lock as is lets the host fetch
 it from `nan.cachix.org` instead of compiling it. Add the cache in the
 NixOS config (a Home Manager user can't add trusted substituters):
 
-Run `cachix use nan` to obtain the cache URL and its advertised public signing
-keys. For declarative NixOS configuration, copy those verified keys into
-`nix.settings.extra-trusted-public-keys` and set
-`nix.settings.extra-substituters = [ "https://nan.cachix.org" ];`.
+The cache advertises the following public signing keys (including its
+upstream caches). Recheck them with `cachix use nan` if they change:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://nan.cachix.org" ];
+  extra-trusted-public-keys = [
+    "nan.cachix.org-1:6E0Dkeoj0cAaOn3/b+Uut9WyoIYcfqPJEUmwNxnmHRI="
+    "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+  ];
+};
+```
 
 ### As the user, like install.sh (Home Manager)
 
