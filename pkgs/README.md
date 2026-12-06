@@ -38,6 +38,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [herdr](herdr) | Herdr desktop app, herdr-core (`hc`) and the `herdr` CLI | macOS, Linux | nix-darwin, NixOS | |
 | [hermes-agent](hermes-agent) | Hermes Agent, with upstream's modules | x86_64 Linux | NixOS, Home Manager | |
 | [kiri](kiri) | Kiri container runtime, a Docker Desktop alternative | macOS | Home Manager | |
+| [leaf](leaf) | Terminal Markdown previewer with syntax highlighting, math and diagrams | macOS, Linux | | |
 | [lite-xl](lite-xl) | Lite XL editor, with language plugins and colour schemes | macOS | | |
 | [littlesnitch](littlesnitch) | Little Snitch for Linux network monitor | Linux | NixOS | yes |
 | [llama](llama) | Local models with an OpenAI-compatible API and chat UI (built with Vulkan) | Linux | | |
