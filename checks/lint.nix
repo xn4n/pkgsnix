@@ -12,6 +12,7 @@ pkgs.runCommand "lint"
     src = lib.fileset.toSource {
       root = ../.;
       fileset = lib.fileset.unions [
+        ../.github/actionlint.yaml
         ../.github/workflows
         ../.github/actions
         (lib.fileset.fileFilter (file: file.hasExt "sh") ../ci)
@@ -23,6 +24,6 @@ pkgs.runCommand "lint"
   ''
     cd "$src"
     find ci scripts pkgs -name '*.sh' -exec shellcheck -x {} +
-    actionlint .github/workflows/*.yml
+    actionlint -config-file .github/actionlint.yaml .github/workflows/*.yml
     touch "$out"
   ''

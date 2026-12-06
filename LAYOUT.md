@@ -47,6 +47,7 @@ and every later step, as the module checks assume.
 | `overlays/default.nix` | `pkgs.xr3t.<name>`, built against the consumer's nixpkgs. |
 | `checks/modules.nix` | The NixOS, nix-darwin and Home Manager (Linux and macOS) configurations the module checks evaluate, with every module of a kind imported and enabled, on a system running Determinate Nix. |
 | `checks/lint.nix` | shellcheck over the shell scripts, actionlint over the workflows. |
+| `.github/actionlint.yaml` | Temporary, path-specific exceptions for the documented concurrency queue key missing from actionlint 1.7.12. |
 
 ### Packages
 

@@ -74,7 +74,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     inherit team;
     # A separate, opt-in test: Codex updates never depend on ChatGPT.
     tests.coexistence = import ./tests.nix {
-      inherit buildEnv codex python3 runCommand;
+      inherit
+        buildEnv
+        codex
+        python3
+        runCommand
+        ;
       chatgpt = finalAttrs.finalPackage;
     };
     codesign =

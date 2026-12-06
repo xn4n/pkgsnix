@@ -1,0 +1,11 @@
+# GitHub supports concurrency.queue (up to 100 pending jobs or runs), but
+# actionlint 1.7.12 does not parse it yet. Remove these narrowly scoped
+# exceptions when the pinned actionlint supports the key.
+# https://github.com/rhysd/actionlint/issues/657
+paths:
+  .github/workflows/check.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\.'
+  .github/workflows/update.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\.'
