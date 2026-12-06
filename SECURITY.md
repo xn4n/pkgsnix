@@ -133,7 +133,7 @@ executable, `Info.plist` and `CodeResources` are byte for byte the store's.
 
 ### Binary cache
 
-CI pushes to `ret.cachix.org` only the closures of the packages in
+CI pushes to `nan.cachix.org` only the closures of the packages in
 `ci/cached-packages.sh` (`hermes-agent` and `llama`) and the NixOS shell
 guest and launcher, built from `main`; builds of pull requests and
 `update/<name>` branches never reach it. Trusting that cache means trusting

@@ -28,7 +28,7 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
   and the Cachix cache only holds its x86_64-linux closure.
 
 **How it's installed:** built by upstream's own Nix flake, which compiles
-it. CI builds it for `x86_64-linux` and pushes it to `ret.cachix.org`, so a
+it. CI builds it for `x86_64-linux` and pushes it to `nan.cachix.org`, so a
 configuration with that cache downloads it instead (see Usage).
 
 ## Usage
@@ -45,15 +45,13 @@ and `nix/nixosModules.nix` in the pinned source.
 
 Either way, use the input without `inputs.nixpkgs.follows`; Hermes is built
 from upstream's nixpkgs anyway, and keeping the lock as is lets the host fetch
-it from `ret.cachix.org` instead of compiling it. Add the cache in the
+it from `nan.cachix.org` instead of compiling it. Add the cache in the
 NixOS config (a Home Manager user can't add trusted substituters):
 
-```nix
-nix.settings = {
-  extra-substituters = [ "https://ret.cachix.org" ];
-  extra-trusted-public-keys = [ "ret.cachix.org-1:HMnojVQWxSIXaxj3+q1s3RzzCPXXIIamAMCYeMEcNP8=" ];
-};
-```
+Run `cachix use nan` to obtain the cache URL and its advertised public signing
+keys. For declarative NixOS configuration, copy those verified keys into
+`nix.settings.extra-trusted-public-keys` and set
+`nix.settings.extra-substituters = [ "https://nan.cachix.org" ];`.
 
 ### As the user, like install.sh (Home Manager)
 
