@@ -101,6 +101,12 @@ and the like) apply only to its third-party-inference mode; for a Claude.ai
 account no client-side switch was found, so this package doesn't claim to
 turn telemetry off. The account's privacy settings on claude.ai still apply.
 
+## Migration
+
+If the previous configuration profile is installed, remove that profile
+in System Settings before installing the replacement from this package.
+The payload identifiers have changed; keeping both profiles is unnecessary.
+
 ## Maintenance
 
 The feed's layout and URL pattern, the bundle identifier and minimum macOS
