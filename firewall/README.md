@@ -24,7 +24,9 @@ where those hosts serve nothing else:
 | Telegram | `6N38VWS5BX/ru.keepcoder.Telegram` | `osx.telegram.org` (its `SUFeedURL`, and the downloads) |
 | Ghostty | `24VZTF6M5V/com.mitchellh.ghostty` | `release.files.ghostty.org`, `tip.files.ghostty.org` (its stable and tip appcasts) |
 
-Telegram's messages go to its MTProto servers, and the app names no other use
+Telegram can also fetch updates over MTProto after sign-in, so the rule
+blocks only its HTTP update route. Telegram's messages go to its MTProto
+servers, and the app names no other use
 of that host. Ghostty itself needs no network: the programs run in it are
 processes of their own, with rules of their own.
 
