@@ -78,6 +78,7 @@
       # them in their own nixpkgs config.
       allowedUnfree = [
         "antigravity-cli"
+        "chatgpt"
         "claude-code"
         "claude-desktop"
         "cloudflare-warp"
