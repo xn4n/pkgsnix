@@ -11,7 +11,6 @@ let
   platform = pkgs.stdenv.hostPlatform;
   appSupported = platform.system == "aarch64-darwin";
   serverSupported = builtins.elem platform.system [
-    "aarch64-darwin"
     "aarch64-linux"
     "x86_64-linux"
   ];
@@ -37,16 +36,16 @@ in
         }
         {
           assertion = !cfg.server.enable || serverSupported;
-          message = "rex.server.enable requires Apple Silicon macOS or Linux on x86-64 or ARM64.";
+          message = "rex.server.enable is only supported on Linux (x86-64 or ARM64); on macOS use rex.enable.";
         }
       ];
     }
     (lib.mkIf (cfg.enable && appSupported) {
-      home.packages = [ self.packages.${platform.system}.rex-app ];
+      home.packages = [ self.packages.${platform.system}.rex ];
     })
     (lib.mkIf (cfg.server.enable && serverSupported) {
       programs.rex.enable = true;
-      services.rex.enable = lib.mkIf platform.isLinux true;
+      services.rex.enable = true;
     })
   ];
 }

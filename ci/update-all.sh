@@ -34,21 +34,10 @@ ours() {
   esac
 }
 
-# Rex shares a source directory, but its app and server have separate pins,
-# update scripts and PRs.
-package_dir() {
-  case $1 in
-    rex-app) echo pkgs/rex/app ;;
-    *) echo "pkgs/$1" ;;
-  esac
-}
-
-# Keep Rex's server updates from staging, comparing or discarding app files.
 paths() {
   case $1 in
     nixpkgs) echo flake.lock ;;
-    rex) echo pkgs/rex/hashes.json ;;
-    *) package_dir "$1" ;;
+    *) echo "pkgs/$1" ;;
   esac
 }
 
@@ -161,11 +150,8 @@ land() {
 footer="Proposed by the Update workflow on $UPDATE_SYSTEM; Check validates affected systems and publishes the checked head through the main queue."
 
 failed=0
-for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
-  case $script in
-    pkgs/rex/app/update.sh) name=rex-app ;;
-    *) name="$(basename "$(dirname "$script")")" ;;
-  esac
+for script in pkgs/*/update.sh; do
+  name="$(basename "$(dirname "$script")")"
   if [ -n "$PACKAGES" ]; then
     [[ " $PACKAGES " == *" $name "* ]] || continue
   elif [[ " $ON_REQUEST " == *" $name "* ]]; then
@@ -179,9 +165,17 @@ for script in pkgs/*/update.sh pkgs/rex/app/update.sh; do
     discard "$name"; failed=1; continue
   fi
   [ -n "$(git status --porcelain -- "$(paths "$name")")" ] || continue
-  pin="$(package_dir "$name")/hashes.json"
+  pin="$(paths "$name")/hashes.json"
+  if [[ "$name" == rex ]] && git diff --quiet -- "$pin"; then
+    pin=pkgs/rex/app/hashes.json
+  fi
   version="$(jq -r .version "$pin" 2>/dev/null || echo new)"
   old="$(git show "HEAD:$pin" 2>/dev/null | jq -r '.version // empty' || true)"
+  if [[ "$pin" == pkgs/rex/app/hashes.json ]]; then
+    # Include rebuild numbers when only the app changed.
+    version+=" ($(jq -er .build "$pin"))"
+    old+=" ($(git show "HEAD:$pin" | jq -er .build))"
+  fi
   body="$(describe "$name" "$old" "$version")"
   body+=$'\n'"$footer"
   land "$name" "Update $name to v$version"
