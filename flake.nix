@@ -83,7 +83,6 @@
         "claude-desktop"
         "cloudflare-warp"
         "cloudflare-warp-headless"
-        "dictator"
         "firefox"
         "firefox-unwrapped"
         "google-chrome"
