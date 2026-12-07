@@ -78,6 +78,7 @@ in
           # Unfree, through the overlay: darwinModules.default allows it.
           environment.systemPackages = [ pkgs.xn4n.claude-desktop ];
           programs = {
+            brew.enable = true;
             chatgpt = {
               manageUpdates = true;
               requirements.features = {

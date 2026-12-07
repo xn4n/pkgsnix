@@ -64,6 +64,7 @@ and every later step, as the module checks assume.
 | `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex`). |
 | `pkgs/<name>/README.md` | What the package installs, its options, what it turns off, gotchas and what to recheck on a bump. A package Nix does not fully control also has a `Not fully Nix-controlled` section. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order, with its Control column (`full` or `partial`). |
+| `pkgs/brew/` | Homebrew at a pinned release, patched in its source (no update, analytics or Portable Ruby download; Nix's Ruby), and `darwinModules.brew`, which links it and the pinned taps into `/opt/homebrew`. `hashes.json` holds the source's hash as `hashes.src`. |
 | `pkgs/rex/app/` | The macOS implementation of `rex`, its stable DMG pin and updater; Linux uses `pkgs/rex/linux.nix`. |
 | `pkgs/nixos-shell/vm.nix` | The NixOS guest's configuration, imported by `nixosConfigurations.nixos-shell`; not exported as a module. |
 | `pkgs/microsoft-office/builder.nix`, `update-lib.sh` | The builder and update helpers the Office apps share: the installer's signature checked, the app and its licensing helper extracted, the version taken from the signed `Distribution`. |
