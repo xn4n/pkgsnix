@@ -1,6 +1,6 @@
 {
   "name": "Block app updaters (xn4n/pkgsnix)",
-  "description": "Denies the network to macOS app updaters, so updates come through Nix: the updaters that run as processes of their own (Google's GoogleUpdater and Keystone, Microsoft AutoUpdate) entirely, and apps that update from inside their own process (Ghostty) only towards their update hosts. Rules match the vendor's code signature, not a path, so they hold wherever the app or updater is installed. Nix's own downloads (nix-daemon) are not affected. Disable this group to let the updaters run again.",
+  "description": "Blocks network connections from standalone Google and Microsoft updaters and connections from Ghostty and Rex to their update hosts. The Rex rule also blocks its in-app changelog. Rules match vendor signing IDs and leave Nix downloads available. Disable the group to restore updater access.",
   "rules": [
     {
       "process": "identifier.EQHXZ8M8AV/com.google.GoogleUpdater",
@@ -68,6 +68,16 @@
       ],
       "priority": "high",
       "notes": "Ghostty's Sparkle appcasts and downloads, stable and tip. Ghostty itself needs no network; programs run in it are processes of their own."
+    },
+    {
+      "process": "identifier.AG92C3PT77/com.superlogical.rex",
+      "action": "deny",
+      "direction": "outgoing",
+      "remote-hosts": [
+        "blob.superlogical.com"
+      ],
+      "priority": "high",
+      "notes": "Rex.app's Sparkle appcast and in-app changelog share this host."
     }
   ]
 }

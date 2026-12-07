@@ -16,12 +16,16 @@ The updaters that run as processes of their own lose the network entirely:
 | Microsoft AutoUpdate's helper | `UBF8T346G9/com.microsoft.autoupdate.helper` | installs as root |
 | `msupdate` | `UBF8T346G9/com.microsoft.autoupdate.cli` | the command line |
 
-Apps that update from inside their own process lose only their update hosts,
-where those hosts serve nothing else:
+For apps that check for updates in their main process, rules target specific hosts.
 
 | App | Code ID (team/identifier) | Hosts denied |
 |---|---|---|
 | Ghostty | `24VZTF6M5V/com.mitchellh.ghostty` | `release.files.ghostty.org`, `tip.files.ghostty.org` (its stable and tip appcasts) |
+| Rex | `AG92C3PT77/com.superlogical.rex` | `blob.superlogical.com` (appcast and changelog) |
+
+Rex's in-app changelog shares the appcast host and is blocked by the same rule.
+Disable the Rex rule to restore access. This rule covers Rex.app's connections
+to that host. Rex Server update coverage is unverified.
 
 Telegram Desktop is not covered by these rules; see its
 [package README](../pkgs/telegram#updates-and-telemetry). Ghostty itself needs no network: the programs run in it are
@@ -33,8 +37,8 @@ GoogleUpdater's path holds its version, a copy may sit in `~/Library` or
 and hosts come from upstream's own files: GoogleUpdater from the Chrome disk
 image this flake pins, Microsoft AutoUpdate from Microsoft's MAU installer
 (its signature checked with `verify/pkg-signature-check.py`, team
-`UBF8T346G9`), Ghostty's from its pinned app bundle (its signature,
-`Info.plist` and executable).
+`UBF8T346G9`), and Ghostty's and Rex's from their signed app bundles
+(`Info.plist`, code signatures, and executables).
 
 Blocking a process, not a host for every process, leaves Nix's own downloads
 alone: `nix-daemon` fetches the apps from the same vendor hosts the updaters
