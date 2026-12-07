@@ -33,7 +33,7 @@ Packages go under `pkgs/`: one package's files in `pkgs/<name>/`, a family's
 shared files in one of its packages. What packages of different families share
 goes in a top-level folder named after what it holds, never under `pkgs/`:
 signature and install checks in `verify/`, Nix functions in `lib/`, the tools
-`update.sh` scripts use in `scripts/`, firewall rules in `firewall/`, modules
+`update.sh` scripts use in `scripts/`, modules
 that belong to no one package in `modules/`, the flake's own checks that
 belong to no one package or folder in `checks/`. A check of one package or
 folder sits with it (`pkgs/<name>/checks.nix`); `flake.nix` only lists the
@@ -164,14 +164,14 @@ after the intro and before `## Usage`, that lists:
 2. why: upstream's switch or its absence, with a link, binary string or
    setting that shows it,
 3. what the package and its module already do about it (module, wrapper,
-   firewall rule, read-only copy),
-4. what would close the gap (an upstream switch, a configuration profile, a
-   firewall rule), and what to recheck on a bump.
+   read-only copy),
+4. what would close the gap (an upstream switch, a configuration profile),
+   and what to recheck on a bump.
 
 A package whose gap is not documented this way is not accepted. The section
 stays only until the gap can be closed: recheck it on every bump, and remove
-it when it closes. A package whose behavior has not been audited yet is
-listed as `partial` with a section that says so. `pkgs/README.md` marks each
+it when it closes. A package whose behavior has not been audited is listed as
+`partial` with a section that says so. `pkgs/README.md` marks each
 package as `full` or `partial` in its Control column, and `partial` links to
 that section.
 
@@ -199,8 +199,7 @@ app's updater harmless because the store is read-only: say which installs it
 can replace. Where an app reads its switch only from managed preferences,
 ship a configuration profile (`pkgs/<name>/*.mobileconfig`). Where no
 setting holds it (an app that starts its own checks whatever its settings
-say), say so in the package README instead of claiming it is off; a rule in
-`firewall/` can cut the update host off if the app works without it.
+say), say so in the package README instead of claiming it is off.
 
 Telemetry is a default the user can set back: the user's Nix config or the
 program's own config wins. So apply it only while that config doesn't set it

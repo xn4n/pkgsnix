@@ -23,9 +23,8 @@ unchanged so its signature holds; nothing compiles.
   preferences, and only on a Mac enrolled in MDM. The signed bundle cannot be
   patched.
 - **What the package does:** the store and nix-darwin copies cannot be
-  replaced; the `firewall/updaters.lsrules` Little Snitch group denies the
-  updater processes the network, if the user imports it. Home Manager's copy
-  needs the read-only-apps module.
+  replaced. Home Manager's copy needs the read-only-apps module. Nothing
+  stops the updater from reaching the network.
 - **What would close it:** a policy source for the updater that does not need an MDM-enrolled Mac.
   Recheck on each bump.
 

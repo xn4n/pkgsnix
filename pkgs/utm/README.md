@@ -19,21 +19,17 @@ seal match the package's, and fall back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
-## Not fully Nix-controlled
-
-- **What escapes:** not yet audited. This README does not say whether
-  UTM has an update check, an updater or telemetry, and the package sets
-  nothing to turn any of them off.
-- **Why:** the package installs upstream's unmodified release; its binary
-  and settings have not been inspected for those behaviors.
-- **What the package does:** the pinned release is the only one Nix
-  installs.
-- **What would close it:** inspect the app's binary, docs and settings
-  schema, record the result in `## Updates and telemetry`, then remove this
-  section or replace it with the gap found.
-
 ## Usage
 
 ```nix
 home.packages = [ pkgs.xn4n.utm ];
 ```
+
+## Updates and telemetry
+
+Updates come from this flake (`nix flake update xn4n`). The v5.0.9-2 bundle
+has no updater: it ships no Sparkle framework, no feed URL in `Info.plist`
+and no update helper, and its binary has no analytics or crash-report
+client. It makes network requests only on user action: the documentation
+links, the guest tools download (`getutm.app`) and the GitHub release lookup
+behind it. Recheck the bundle's `Frameworks/` and `Info.plist` on a bump.

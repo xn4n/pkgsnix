@@ -34,8 +34,7 @@ unchanged so its signature holds; nothing compiles.
   configuration. The package does not write the user's configuration, and this
   flake ships no Ghostty module, so the setting is a manual step.
 - **What the package does:** the [read-only-apps module](../../modules/README.md#read-only-apps) keeps Home Manager's copy from being
-  replaced, and the `firewall/updaters.lsrules` group denies the stable and tip
-  appcast hosts.
+  replaced. Nothing stops the check itself.
 - **What would close it:** a Home Manager module that sets `auto-update` on
   every activation. Recheck on each bump.
 

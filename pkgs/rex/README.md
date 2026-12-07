@@ -19,10 +19,9 @@ signed bundle on macOS. No compilation.
   Version**, **Settings → Server → Server Version**), and upstream documents
   no managed preference or environment variable for them. The signed bundle
   cannot be patched.
-- **What the package does:** the Nix launcher uses the bundled helper, the
-  `firewall/updaters.lsrules` group denies the app's appcast host
-  (`blob.superlogical.com`; server update coverage is unverified), and the
-  read-only-apps module protects Home Manager copies.
+- **What the package does:** the Nix launcher uses the bundled helper, and the
+  read-only-apps module protects Home Manager copies. Nothing stops the app
+  from reaching its appcast host.
 - **What would close it:** an upstream switch for update checks and server
   source. Recheck on each bump.
 

@@ -16,8 +16,6 @@ the file's own header comment says how it works.
   - `lib/`: Nix functions and values the packages and modules share.
   - `modules/`: modules that belong to no one package (`modules/README.md`).
   - `scripts/`: tools the packages' `update.sh` scripts use.
-  - `firewall/`: a Little Snitch rule group that cuts app updaters off the
-    network.
   - `checks/`: the flake's own checks that belong to no one package or
     folder: the module evaluations and the lint.
   - `ci/`: the CI and update machinery the workflows run, which no package
@@ -40,7 +38,7 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `flake.nix` | The outputs. Discovers `pkgs/*/package.nix` and the module files and builds all packages in one `makeScope`, so they can depend on each other by argument name. Filters `packages.<system>` by `meta.platforms`, except `fixedPlatforms` (packages that fetch another flake when evaluated). Lists the checks; their bodies sit next to what they check. |
-| `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux `lint`, `firewall-rules`, `pkg-signature-sync` and the four module evaluations. |
+| `flake.nix` checks | Every package but the `rolling` (`ghostty-tip`) and `heavy` (the Office apps, which `microsoft-office.yml` builds) ones; `formatting`; the cloudflare-warp tests; `kiri-shell-profiles` on macOS; and on Linux `lint`, `pkg-signature-sync` and the four module evaluations. |
 | `flake.nix` inputs | `nixpkgs`, `nix-darwin` and `home-manager` come from FlakeHub (`0.1`, rolling). The last two and `determinate` exist only for the module checks (and `determinate` for the nixos-shell guest); the first two follow `nixpkgs`, `determinate` keeps its own, as upstream recommends. |
 | `flake.nix` devShell | `nix develop`: the tools the checks run, from the same nixpkgs. Keep its list in sync when a check starts using another tool. |
 | `flake.nix` `lib` | `lib.unfreePackages`: the unfree names the flake's own packages allow (`allowedUnfree`), for an overlay user's `allowUnfreePackages`. |
@@ -86,7 +84,6 @@ and every later step, as the module checks assume.
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
 | `scripts/macos-app-release.py` | Picks the newest stable ChatGPT, Rex or WhatsApp build from their Sparkle feeds. |
-| `firewall/updaters.lsrules`, `check.nix` | The updater rule group users subscribe to by raw URL, and its check (valid JSON, every rule a deny of a code ID). |
 
 ### CI
 

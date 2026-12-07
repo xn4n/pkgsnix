@@ -24,9 +24,7 @@ unchanged so its signature holds; nothing compiles.
   The signed bundle cannot be patched without breaking its signature.
 - **What the package does:** the Home Manager module makes its copy read-only
   ([read-only-apps module](../../modules/README.md#read-only-apps)), so an update cannot replace it. The check itself still runs.
-- **What would close it:** an upstream switch the plugin respects, or a
-  firewall rule that denies the app `web.whatsapp.com`, which has not been
-  verified to leave the app working. Recheck on each bump.
+- **What would close it:** an upstream switch the plugin respects. Recheck on each bump.
 
 ## Usage
 
@@ -61,9 +59,7 @@ root-owned copy in `/Applications/Nix Apps`. Home Manager copies the app into
 `~/Applications/Home Manager Apps` (`targets.darwin.copyApps`) writable by
 the user; the Home Manager module below makes that copy read-only. Without
 the module, install it with nix-darwin (`environment.systemPackages`) to keep
-it out of the updater's reach, or decline the update. Only the network can stop the check: a firewall rule
-that denies the app `web.whatsapp.com` (WhatsApp Web in a browser is a
-different process and isn't affected).
+it out of the updater's reach, or decline the update. Nothing in the package stops the check.
 
 The Home Manager module installs the app and writes `SUSendProfileInfo` =
 false only while it is absent:

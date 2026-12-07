@@ -43,7 +43,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [hermes-agent](hermes-agent) | Hermes Agent, with upstream's modules | x86_64 Linux | NixOS, Home Manager | | full |
 | [kiri](kiri) | Kiri container runtime, a Docker Desktop alternative | macOS | Home Manager | | [partial](kiri/README.md#not-fully-nix-controlled) |
 | [leaf](leaf) | Terminal Markdown previewer with syntax highlighting, math and diagrams | macOS, Linux | | | full |
-| [lite-xl](lite-xl) | Lite XL editor, with language plugins and colour schemes | macOS | | | [partial](lite-xl/README.md#not-fully-nix-controlled) |
+| [lite-xl](lite-xl) | Lite XL editor, with language plugins and colour schemes | macOS | | | full |
 | [littlesnitch](littlesnitch) | Little Snitch for Linux network monitor | Linux | NixOS | yes | full |
 | [llama](llama) | Local models with an OpenAI-compatible API and chat UI (built with Vulkan) | Linux | | | full |
 | [microsoft-excel](microsoft-excel) | Microsoft Excel; install it with `microsoft-office` | macOS | | yes | full |
@@ -65,6 +65,6 @@ general, see [the top-level README](../README.md#quick-start).
 | [tailscale](tailscale) | Tailscale CLI and node agent, for nixpkgs' `services.tailscale` | Linux | | | full |
 | [telegram](telegram) | Official Telegram Desktop (Qt) | macOS | | | [partial](telegram/README.md#not-fully-nix-controlled) |
 | [tinycast](tinycast) | Native launcher, hotkeys, clipboard history and window management | macOS | Home Manager | | [partial](tinycast/README.md#not-fully-nix-controlled) |
-| [utm](utm) | UTM virtual machine host | macOS | | | [partial](utm/README.md#not-fully-nix-controlled) |
+| [utm](utm) | UTM virtual machine host | macOS | | | full |
 | [whatsapp](whatsapp) | Native WhatsApp for macOS | macOS | Home Manager | yes | [partial](whatsapp/README.md#not-fully-nix-controlled) |
 | [zed](zed) | Zed editor | macOS, Linux | Home Manager | | full |

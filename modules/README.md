@@ -63,6 +63,4 @@ it writable before switching:
 chmod -R u+w ~/Applications/Home\ Manager\ Apps
 ```
 
-The `whatsapp` module keeps only its own copy read-only the same way. App
-updaters can also be cut off the network with the Little Snitch rule group in
-[firewall/](../firewall/README.md).
+The `whatsapp` module keeps only its own copy read-only the same way.
