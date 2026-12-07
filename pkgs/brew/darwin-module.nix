@@ -19,6 +19,10 @@ let
   cfg = config.programs.brew;
   prefix = "/opt/homebrew";
   library = "${prefix}/Library";
+  # HOMEBREW_REPOSITORY: a stand-in for Homebrew's git checkout. Its name is
+  # this flake's own; Homebrew takes `.homebrew-is-managed-by-nix` (the name
+  # this module used before) for nix-homebrew and sends its users there.
+  repository = "${library}/.homebrew-pinned-by-xn4n";
   # The prefix's own folders, as Homebrew's installer creates them.
   folders = [
     "bin"
@@ -107,6 +111,9 @@ in
     ];
 
     environment.systemPackages = [ cfg.package ];
+    # What brew installs, after Nix's profiles (order 1000) and before macOS's
+    # own folders (1200), where Homebrew's `shellenv` puts them.
+    environment.systemPath = lib.mkOrder 1100 [ "${prefix}/bin:${prefix}/sbin" ];
 
     # Before the checks, which require a brew for homebrew.enable.
     system.activationScripts.preActivation.text = ''
@@ -131,8 +138,15 @@ in
         /bin/ln -sfn ${cfg.package}/Library/Homebrew "$lib/Homebrew" || return 1
         /bin/ln -sfn ${tapsDir} "$lib/Taps" || return 1
         # A stand-in for Homebrew's git checkout, which brew looks for.
-        /bin/mkdir -p "$lib/.homebrew-is-managed-by-nix/.git" || return 1
-        /usr/bin/touch "$lib/.homebrew-is-managed-by-nix/.git/HEAD" || return 1
+        /bin/mkdir -p ${repository}/.git || return 1
+        /usr/bin/touch ${repository}/.git/HEAD || return 1
+        # The stand-in under its earlier name, if it is still the empty one
+        # this module made.
+        local old="$lib/.homebrew-is-managed-by-nix"
+        if [ -d "$old" ] && [ ! -L "$old" ] && [ ! -s "$old/.git/HEAD" ]; then
+          /bin/rm -f "$old/.git/HEAD"
+          /bin/rmdir "$old/.git" "$old" 2>/dev/null || true
+        fi
         /bin/ln -sfn ${cfg.package}/bin/brew ${prefix}/bin/brew || return 1
         # The user owns the prefix and its folders, which brew installs
         # into; the pinned code and taps are symlinks into the read-only store.
@@ -141,6 +155,9 @@ in
           /usr/sbin/chown ${lib.escapeShellArg cfg.user}:admin "${prefix}/$dir" || return 1
         done
         /usr/sbin/chown -h ${lib.escapeShellArg cfg.user}:admin ${prefix}/bin/brew "$lib/Homebrew" "$lib/Taps" || return 1
+        # brew requires HOMEBREW_REPOSITORY to be writable by its user before
+        # it installs anything.
+        /usr/sbin/chown -R ${lib.escapeShellArg cfg.user}:admin ${repository} || return 1
       }
       brew_setup || echo "brew: the Homebrew prefix is not set up" >&2
     '';

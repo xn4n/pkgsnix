@@ -50,8 +50,21 @@ Homebrew's code; the module is what creates the prefix. Its activation
 script (before nix-darwin's checks, which require a `brew`) creates the
 prefix's folders for `user`, links `Library/Homebrew` to the package,
 `Library/Taps` to a store folder of the taps and `bin/brew` to the wrapper,
-and makes the stand-in for Homebrew's git checkout that `brew` looks for.
-Homebrew itself keeps no git checkout, so there is nothing for it to update.
+and makes the stand-in for Homebrew's git checkout that `brew` looks for
+(`Library/.homebrew-pinned-by-xn4n`, `HOMEBREW_REPOSITORY`, owned by `user`
+since `brew install` requires it writable). Homebrew itself keeps no git
+checkout, so there is nothing for it to update. The module also puts
+`/opt/homebrew/bin` and `/opt/homebrew/sbin` on `PATH`, after Nix's profiles
+and before macOS's own folders, as Homebrew's `shellenv` would, so what brew
+installs runs by name and a Nix package of the same name wins.
+
+Homebrew calls this a [Tier 3](https://docs.brew.sh/Support-Tiers#tier-3)
+configuration and warns on each `brew install`: the wrapper sets
+`HOMEBREW_BREW_WRAPPER`, and `brew bundle` from a Brewfile in the Nix store
+is nix-darwin's. Report problems with this package here, not to Homebrew. The
+stand-in was named `.homebrew-is-managed-by-nix` before; Homebrew reads that
+name as nix-homebrew's and sends its users there, so the activation renames
+it.
 
 Where `/opt/homebrew` already holds a Homebrew that its official installer
 put there, the activation refuses and says so; remove that prefix first (back
@@ -86,7 +99,11 @@ should be packages of this flake or of nixpkgs instead.
 - **Analytics.** `HOMEBREW_NO_ANALYTICS` is exported by `brew.sh` the same
   way. Only `programs.brew.analytics = true` turns them on (`brew analytics
   on` then works as upstream's).
-- **Taps.** Pinned store paths, read-only. `brew tap` cannot add one.
+- **Taps.** Pinned store paths, read-only. `Tap#install` and
+  `Tap#uninstall` refuse before any network or file access, so `brew tap`,
+  `brew untap` and the implicit tap of `homebrew/core` or `homebrew/cask`
+  that `brew search` and `brew info` attempt when that tap is not pinned all
+  stop with `Homebrew taps are pinned by Nix`.
   `HOMEBREW_NO_INSTALL_FROM_API` is exported by `brew.sh` when the taps hold
   `homebrew/homebrew-core` or `homebrew/homebrew-cask`, so their formulae and
   casks come from the pinned taps and not from `formulae.brew.sh`. Without
@@ -97,7 +114,14 @@ should be packages of this flake or of nixpkgs instead.
 
 Each switch is in the source, not in a wrapper: the checks run `brew.sh`
 directly with the update and analytics variables set to turn them on, and
-`brew update` and `brew vendor-install` still refuse.
+`brew update`, `brew vendor-install` and `brew tap` still refuse.
+
+`brew config` lists only the `HOMEBREW_*` variables of the caller's
+environment, so it does not show `HOMEBREW_NO_AUTO_UPDATE`,
+`HOMEBREW_NO_ANALYTICS` or `HOMEBREW_NO_INSTALL_FROM_API`, which `brew.sh`
+exports after reading it. They are in effect all the same: `brew analytics
+state` reports analytics disabled, and `brew ruby -e 'p
+ENV.select { |k, _| k.start_with?("HOMEBREW_NO") }'` shows the three.
 
 What does not change: the prefix, `Cellar` and `Caskroom` belong to `user`,
 so anything that user runs can write there, and a second Homebrew installed
@@ -121,7 +145,9 @@ latest release. On a bump, recheck:
 
 - the patch anchors in `package.nix` (the build fails on a missing one):
   `brew.sh`'s `source .../utils/os.sh` and `set-homebrew-version-from-git`,
-  `homebrew-update()` in `cmd/update.sh`, `setup-ruby-path` in
+  `homebrew-update()` in `cmd/update.sh`, `def install(quiet: false,
+  clone_target: nil,` and `def uninstall(manual: false)` in `tap.rb`,
+  `setup-ruby-path` in
   `utils/ruby.sh`, and the `# These variables are exported` marker in
   `bin/brew`;
 - upstream's `bin/brew` for new variables or checks the tail depends on, and
@@ -129,5 +155,7 @@ latest release. On a bump, recheck:
   against `ruby_4_0`);
 - `Library/Homebrew/env_config.rb` for new switches of updates, analytics or
   downloads of code (`HOMEBREW_*`);
+- `Library/Homebrew/os/third_party_homebrew.rb`, for the names it reads as
+  another tool's (the stand-in's name must not be one);
 - the gems `vendor/bundle/bundler/setup.rb` expects against the Ruby's bundled
   ones (a missing one shows as a `LoadError` on `brew --version`).

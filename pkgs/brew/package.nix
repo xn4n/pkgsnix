@@ -58,6 +58,7 @@ stdenvNoCC.mkDerivation {
           'export HOMEBREW_NO_AUTO_UPDATE=1${
             lib.optionalString (!analytics) " HOMEBREW_NO_ANALYTICS=1"
           }${lib.optionalString noInstallFromApi " HOMEBREW_NO_INSTALL_FROM_API=1"}
+        export HOMEBREW_BREW_WRAPPER="${prefix}/bin/brew"
         unset HOMEBREW_FORCE_VENDOR_RUBY HOMEBREW_RUBY_PATH
         source "''${HOMEBREW_LIBRARY}/Homebrew/utils/os.sh"'
 
@@ -78,6 +79,17 @@ stdenvNoCC.mkDerivation {
             "$msg" > "$f.new"
           mv "$f.new" "$f"
         done
+
+        # Taps are the store paths the module links in. Adding one (`brew tap`,
+        # or the implicit tap of homebrew/core or homebrew/cask when it is not
+        # pinned) would clone from GitHub, and removing one would delete a link
+        # Nix owns: both refuse before any network or file access.
+        tapmsg='Homebrew taps are pinned by Nix; change them in programs.brew.taps.'
+        expect '  def install(quiet: false, clone_target: nil,' tap.rb
+        expect '  def uninstall(manual: false)' tap.rb
+        sed -i "/^  def install(quiet: false, clone_target: nil,\$/,/^    require \"descriptions\"\$/ s|^    require \"descriptions\"\$|    odie \"$tapmsg\"\n    require \"descriptions\"|" tap.rb
+        sed -i "/^  def uninstall(manual: false)\$/a\\    odie \"$tapmsg\"" tap.rb
+        [ "$(grep -cF "    odie \"$tapmsg\"" tap.rb)" = 2 ] || { echo "tap.rb: patch not applied" >&2; exit 1; }
 
         # The Ruby is Nix's: Homebrew's own is a download (Portable Ruby) that Nix
         # did not pin. With --disable=gems, the gems that ship with Ruby are not
@@ -111,7 +123,7 @@ stdenvNoCC.mkDerivation {
             'set +o posix' \
             'export HOMEBREW_PREFIX="${prefix}"' \
             'export HOMEBREW_LIBRARY="${prefix}/Library"' \
-            'export HOMEBREW_REPOSITORY="${prefix}/Library/.homebrew-is-managed-by-nix"' \
+            'export HOMEBREW_REPOSITORY="${prefix}/Library/.homebrew-pinned-by-xn4n"' \
             'export HOMEBREW_BREW_FILE="${prefix}/bin/brew"'
           printf '%s\n' "$tail"
         } > "$out/bin/brew"
@@ -130,13 +142,13 @@ stdenvNoCC.mkDerivation {
     # directly, past the wrapper, with the variables that switch updates and
     # analytics on.
     p="$TMPDIR/prefix"
-    mkdir -p "$p/Library/.homebrew-is-managed-by-nix/.git" "$p/bin" "$TMPDIR/home"
-    touch "$p/Library/.homebrew-is-managed-by-nix/.git/HEAD"
+    mkdir -p "$p/Library/.homebrew-pinned-by-xn4n/.git" "$p/bin" "$TMPDIR/home"
+    touch "$p/Library/.homebrew-pinned-by-xn4n/.git/HEAD"
     ln -s "$out/Library/Homebrew" "$p/Library/Homebrew"
     run() {
       env -i HOME="$TMPDIR/home" PATH=/usr/bin:/bin \
         HOMEBREW_PREFIX="$p" HOMEBREW_LIBRARY="$p/Library" \
-        HOMEBREW_REPOSITORY="$p/Library/.homebrew-is-managed-by-nix" \
+        HOMEBREW_REPOSITORY="$p/Library/.homebrew-pinned-by-xn4n" \
         HOMEBREW_BREW_FILE="$p/bin/brew" HOMEBREW_USER_CONFIG_HOME="$TMPDIR/home/.homebrew" \
         HOMEBREW_NO_AUTO_UPDATE=0 HOMEBREW_NO_ANALYTICS=0 HOMEBREW_DEVELOPER=1 \
         /bin/bash -p "$p/Library/Homebrew/brew.sh" "$@"
@@ -145,7 +157,7 @@ stdenvNoCC.mkDerivation {
     # Captured first: grep -q ending a pipe early fails it under pipefail.
     out_analytics="$(run analytics state 2>&1)"
     [[ $out_analytics == *"analytics are disabled"* ]]
-    for cmd in update "vendor-install ruby"; do
+    for cmd in update "vendor-install ruby" "tap foo/bar"; do
       # shellcheck disable=SC2086
       if out_cmd="$(run $cmd 2>&1)"; then echo "brew $cmd succeeded" >&2; exit 1; fi
       [[ $out_cmd == *"pinned by Nix"* ]]
