@@ -1,5 +1,5 @@
 # Select a stable macOS app release from its official Sparkle feed.
-# python3 macos-app-release.py {chatgpt,rex-app,telegram,whatsapp} < feed.xml
+# python3 macos-app-release.py {chatgpt,rex-app,whatsapp} < feed.xml
 import json
 import re
 import sys
@@ -21,13 +21,11 @@ for item in ET.parse(sys.stdin).findall(".//item"):
         "chatgpt": f"https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-{version}.zip",
         "rex-app": f"https://blob.superlogical.com/public/rex-app/stable-arm64/Rex-{version}-{build}.dmg",
         "whatsapp": f"https://web.whatsapp.com/desktop/mac_native/release/?version=2.{version}&extension=zip&configuration=Release&branch=master&is_buck=true",
-        "telegram": f"https://osx.telegram.org/updates/Telegram-{version}.{build}.app.zip",
     }[name]
     if url != expected:
         continue
     releases.append((tuple(map(int, version.split("."))), int(build), version, build, url))
 if not releases:
     sys.exit(f"{name}: no valid stable release in official feed")
-# Telegram's pubDate values are unreliable; compare versions and build numbers.
 _, _, version, build, url = max(releases)
 print(json.dumps({"version": version, "build": build, "url": url}))

@@ -85,7 +85,7 @@ and every later step, as the module checks assume.
 | `modules/overlay.nix` | `darwinModules.default` and `nixosModules.default`: the overlay, with `lib.unfreePackages` allowed. |
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
-| `scripts/macos-app-release.py` | Picks the newest stable Rex, WhatsApp or Telegram build from their Sparkle feeds. |
+| `scripts/macos-app-release.py` | Picks the newest stable ChatGPT, Rex or WhatsApp build from their Sparkle feeds. |
 | `firewall/updaters.lsrules`, `check.nix` | The updater rule group users subscribe to by raw URL, and its check (valid JSON, every rule a deny of a code ID). |
 
 ### CI

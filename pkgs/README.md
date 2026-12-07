@@ -29,7 +29,6 @@ general, see [the top-level README](../README.md#quick-start).
 | [codex](codex) | OpenAI Codex CLI | macOS, Linux | Home Manager | |
 | [cua-driver](cua-driver) | Desktop control driver for Hermes' computer use | Linux | | |
 | [deepseek-harness](deepseek-harness) | DeepSeek Harness CLI (`dsh`) | macOS, Linux | | |
-| [dictator](dictator) | Telegram’s macOS AI agent with a local Linux VM | macOS | | yes |
 | [firefox](firefox) | Mozilla Firefox, latest release | macOS, Linux | Home Manager | yes |
 | [ghostty](ghostty) | Ghostty terminal, latest release | macOS | | |
 | [ghostty-tip](ghostty-tip) | Ghostty's tip build from main, bumped daily | macOS | | |
@@ -61,7 +60,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [rex-app](rex/app) | Native Rex terminal app with its embedded server | macOS | | yes |
 | [santa](santa) | Santa binary and file access authorization | macOS | nix-darwin | |
 | [tailscale](tailscale) | Tailscale CLI and node agent, for nixpkgs' `services.tailscale` | Linux | | |
-| [telegram](telegram) | Native Telegram for macOS (not Telegram Desktop) | macOS | | |
+| [telegram](telegram) | Official Telegram Desktop (Qt) | macOS | | |
 | [tinycast](tinycast) | Native launcher, hotkeys, clipboard history and window management | macOS | Home Manager | |
 | [utm](utm) | UTM virtual machine host | macOS | | |
 | [whatsapp](whatsapp) | Native WhatsApp for macOS | macOS | Home Manager | yes |

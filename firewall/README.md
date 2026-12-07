@@ -21,13 +21,10 @@ where those hosts serve nothing else:
 
 | App | Code ID (team/identifier) | Hosts denied |
 |---|---|---|
-| Telegram | `6N38VWS5BX/ru.keepcoder.Telegram` | `osx.telegram.org` (its `SUFeedURL`, and the downloads) |
 | Ghostty | `24VZTF6M5V/com.mitchellh.ghostty` | `release.files.ghostty.org`, `tip.files.ghostty.org` (its stable and tip appcasts) |
 
-Telegram can also fetch updates over MTProto after sign-in, so the rule
-blocks only its HTTP update route. Telegram's messages go to its MTProto
-servers, and the app names no other use
-of that host. Ghostty itself needs no network: the programs run in it are
+Telegram Desktop is not covered by these rules; see its
+[package README](../pkgs/telegram#updates-and-telemetry). Ghostty itself needs no network: the programs run in it are
 processes of their own, with rules of their own.
 
 The rules match by code signature (Little Snitch 6's code IDs), not by path:
@@ -36,8 +33,8 @@ GoogleUpdater's path holds its version, a copy may sit in `~/Library` or
 and hosts come from upstream's own files: GoogleUpdater from the Chrome disk
 image this flake pins, Microsoft AutoUpdate from Microsoft's MAU installer
 (its signature checked with `verify/pkg-signature-check.py`, team
-`UBF8T346G9`), Telegram's and Ghostty's from the pinned app bundles (their
-signatures, `Info.plist` and executables).
+`UBF8T346G9`), Ghostty's from its pinned app bundle (its signature,
+`Info.plist` and executable).
 
 Blocking a process, not a host for every process, leaves Nix's own downloads
 alone: `nix-daemon` fetches the apps from the same vendor hosts the updaters

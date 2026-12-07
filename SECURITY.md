@@ -65,11 +65,12 @@ before the update lands:
 - **Apple code signatures** (`verify/codesign-check.py`), in the macOS install
   check before an update lands: Claude Code's macOS
   binary, and the whole app bundles of Claude Desktop, Google Chrome, Google
-  Drive, Firefox, Helium, Herdr, Kiri, Anoa, Santa, Telegram, Tinycast, UTM
+  Drive, Firefox, Helium, Herdr, Kiri, Anoa, Santa, Tinycast, UTM
   and WhatsApp, must carry an intact Developer ID signature of their vendor's
   team chaining to Apple's root CA, a bundle's seal covering every file in it.
   Dual-platform packages with this check use a PR so the Linux updater
-  cannot land them before macOS CI passes.
+  cannot land them before macOS CI passes. Telegram Desktop uses native
+  `codesign` to check its signed bundle and expected Developer ID.
 - **Installer signatures** (`verify/pkg-signature-check.py`,
   `verify/office-pkg-signature-check.py`): Microsoft publishes no checksum
   of its Office installers, so each installer's table of contents must be
