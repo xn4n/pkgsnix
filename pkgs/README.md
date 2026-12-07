@@ -5,71 +5,68 @@ how to install it, its options, and what it turns off (self-update,
 telemetry) and how to turn that back on. For installing packages in
 general, see [the top-level README](../README.md#quick-start).
 
-- **Home, Darwin, NixOS:** the package's module of that kind
-  (`homeManagerModules.<name>`, `darwinModules.<name>` or
-  `nixosModules.<name>`), as the Nix control level the package has through it
-  (see `AGENTS.md`, "Full Nix control"), or `–` when the package ships no
-  module of that kind.
+- **macOS, Linux:** the Nix control level the package has on that platform
+  (see `AGENTS.md`, "Full Nix control"), or `–` where the package is not
+  available. macOS means Apple Silicon (`aarch64-darwin`); Linux means both
+  `x86_64-linux` and `aarch64-linux`.
   - `full`: Nix controls the package's version, updates and telemetry.
   - `partial`: the link goes to the package's `Not fully Nix-controlled`
-    section, which says what escapes, why, and which platform it concerns.
-  - A Home Manager module runs on both macOS (Apple Silicon) and Linux. Where
-    the level differs, the cell gives both, such as `partial (macOS) / full
-    (Linux)`; the package's README explains the difference.
-  - A package without modules has no cell to rate; its README states its
-    control level.
+    section, which says what escapes and why.
+- **Modules:** the module kinds the package ships: `home`
+  (`homeManagerModules.<name>`), `darwin` (`darwinModules.<name>`) and
+  `nixos` (`nixosModules.<name>`), or `–` for none.
 - Unfree packages are marked in their own README; the flake's own `packages`
   allow them, and with the overlay the configuration's nixpkgs has to allow
   them: `darwinModules.default` and `nixosModules.default` do, or
   `nixpkgs.config.allowUnfreePackages = xn4n.lib.unfreePackages`.
 
-| Package | Home | Darwin | NixOS |
+| Package | macOS | Linux | Modules |
 |---|---|---|---|
-| [1mcp](1mcp) | – | – | full |
-| [anoa](anoa) | – | – | – |
-| [antigravity-cli](antigravity-cli) | – | – | – |
-| [atuin](atuin) | – | – | – |
-| [bend](bend) | – | – | – |
-| [brew](brew) | – | full | – |
-| [chatgpt](chatgpt) | – | [partial](chatgpt/README.md#not-fully-nix-controlled) | – |
-| [claude-code](claude-code) | – | – | – |
-| [claude-desktop](claude-desktop) | – | – | – |
-| [cloudflare-warp](cloudflare-warp) | – | full | full |
-| [codex](codex) | full | – | – |
-| [cua-driver](cua-driver) | – | – | – |
-| [deepseek-harness](deepseek-harness) | – | – | – |
-| [firefox](firefox) | [partial](firefox/README.md#not-fully-nix-controlled) (macOS) / full (Linux) | – | – |
-| [ghostty](ghostty) | – | – | – |
-| [ghostty-tip](ghostty-tip) | – | – | – |
-| [google-chrome](google-chrome) | – | – | – |
-| [google-drive](google-drive) | – | [partial](google-drive/README.md#not-fully-nix-controlled) | – |
-| [helium](helium) | [partial](helium/README.md#not-fully-nix-controlled) (macOS) / full (Linux) | – | – |
-| [herdr](herdr) | – | full | full |
-| [hermes-agent](hermes-agent) | full | – | full |
-| [kiri](kiri) | [partial](kiri/README.md#not-fully-nix-controlled) | – | – |
-| [leaf](leaf) | – | – | – |
-| [lite-xl](lite-xl) | – | – | – |
-| [littlesnitch](littlesnitch) | – | – | full |
-| [llama](llama) | – | – | – |
-| [microsoft-excel](microsoft-excel) | – | – | – |
-| [microsoft-office](microsoft-office) | – | full | – |
-| [microsoft-powerpoint](microsoft-powerpoint) | – | – | – |
-| [microsoft-word](microsoft-word) | – | – | – |
-| [muxin](muxin) | full | – | – |
-| [nh](nh) | – | – | – |
-| [nixos-shell](nixos-shell) | – | – | – |
-| [nodejs-24-lts](nodejs-24-lts) | – | – | – |
-| [nullclaw](nullclaw) | full | full | full |
-| [nullclaw-chat-ui](nullclaw-chat-ui) | – | – | – |
-| [opencode](opencode) | – | – | – |
-| [openmono](openmono) | – | – | – |
-| [pi](pi) | – | – | – |
-| [rayfish](rayfish) | – | full | full |
-| [rex](rex) | [partial](rex/README.md#not-fully-nix-controlled) (macOS) / full (Linux) | – | full |
-| [santa](santa) | – | full | – |
-| [tailscale](tailscale) | – | – | – |
-| [telegram](telegram) | – | – | – |
-| [tinycast](tinycast) | [partial](tinycast/README.md#not-fully-nix-controlled) | – | – |
-| [utm](utm) | – | – | – |
-| [whatsapp](whatsapp) | [partial](whatsapp/README.md#not-fully-nix-controlled) | – | – |
-| [zed](zed) | full | – | – |
+| [1mcp](1mcp) | full | full | nixos |
+| [anoa](anoa) | full | full | – |
+| [antigravity-cli](antigravity-cli) | full | full | – |
+| [atuin](atuin) | full | full | – |
+| [bend](bend) | full | full | – |
+| [brew](brew) | full | – | darwin |
+| [chatgpt](chatgpt) | [partial](chatgpt/README.md#not-fully-nix-controlled) | – | darwin |
+| [claude-code](claude-code) | full | full | – |
+| [claude-desktop](claude-desktop) | [partial](claude-desktop/README.md#not-fully-nix-controlled) | – | – |
+| [cloudflare-warp](cloudflare-warp) | full | full | darwin, nixos |
+| [codex](codex) | full | full | home |
+| [cua-driver](cua-driver) | – | full | – |
+| [deepseek-harness](deepseek-harness) | full | full | – |
+| [firefox](firefox) | [partial](firefox/README.md#not-fully-nix-controlled) | full | home |
+| [ghostty](ghostty) | [partial](ghostty/README.md#not-fully-nix-controlled) | – | – |
+| [ghostty-tip](ghostty-tip) | [partial](ghostty-tip/README.md#not-fully-nix-controlled) | – | – |
+| [google-chrome](google-chrome) | [partial](google-chrome/README.md#not-fully-nix-controlled) | – | – |
+| [google-drive](google-drive) | [partial](google-drive/README.md#not-fully-nix-controlled) | – | darwin |
+| [helium](helium) | [partial](helium/README.md#not-fully-nix-controlled) | full | home |
+| [herdr](herdr) | full | full | darwin, nixos |
+| [hermes-agent](hermes-agent) | – | full (x86_64 only) | home, nixos |
+| [kiri](kiri) | [partial](kiri/README.md#not-fully-nix-controlled) | – | home |
+| [leaf](leaf) | full | full | – |
+| [lite-xl](lite-xl) | full | – | – |
+| [littlesnitch](littlesnitch) | – | full | nixos |
+| [llama](llama) | – | full | – |
+| [microsoft-excel](microsoft-excel) | full | – | – |
+| [microsoft-office](microsoft-office) | full | – | darwin |
+| [microsoft-powerpoint](microsoft-powerpoint) | full | – | – |
+| [microsoft-word](microsoft-word) | full | – | – |
+| [muxin](muxin) | full | full | home |
+| [nh](nh) | full | full | – |
+| [nixos-shell](nixos-shell) | full | – | – |
+| [nodejs-24-lts](nodejs-24-lts) | full | full | – |
+| [nullclaw](nullclaw) | full | full | home, darwin, nixos |
+| [nullclaw-chat-ui](nullclaw-chat-ui) | full | full | – |
+| [opencode](opencode) | full | full | – |
+| [openmono](openmono) | full | full | – |
+| [pi](pi) | full | full | – |
+| [rayfish](rayfish) | full | full | darwin, nixos |
+| [rex](rex) | [partial](rex/README.md#not-fully-nix-controlled) | full | home, nixos |
+| [santa](santa) | full | – | darwin |
+| [tailscale](tailscale) | – | full | – |
+| [telegram](telegram) | [partial](telegram/README.md#not-fully-nix-controlled) | – | – |
+| [tinycast](tinycast) | [partial](tinycast/README.md#not-fully-nix-controlled) | – | home |
+| [utm](utm) | full | – | – |
+| [whatsapp](whatsapp) | [partial](whatsapp/README.md#not-fully-nix-controlled) | – | home |
+| [zed](zed) | full | full | home |

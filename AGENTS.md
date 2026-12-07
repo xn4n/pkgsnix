@@ -175,10 +175,11 @@ A package whose gap is not documented this way is not accepted. The section
 stays only until the gap can be closed: recheck it on every bump, and remove
 it when it closes. A package whose behavior has not been audited is listed as
 `partial` with a section that says so. `pkgs/README.md` marks each package
-in its Home, Darwin and NixOS columns, per module kind, as full, partial
-(linking to that section) or `–` where the package has no such module. Where
-a Home Manager module differs between macOS and Linux, the cell gives both,
-such as `partial (macOS) / full (Linux)`.
+in its macOS and Linux columns as full, partial (linking to that section) or
+`–` where the package is not available on that platform (`meta.platforms`
+decides); a package that is partial on one platform and full on the other
+shows both, and the section names the platform. Its Modules column lists the
+module kinds (`home`, `darwin`, `nixos`) the package ships.
 
 ## Updates and telemetry
 
