@@ -26,6 +26,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [antigravity-cli](antigravity-cli) | macOS, Linux | | yes | full |
 | [atuin](atuin) | macOS, Linux | | | full |
 | [bend](bend) | macOS, Linux | | | full |
+| [brew](brew) | macOS | nix-darwin | | full |
 | [chatgpt](chatgpt) | macOS | nix-darwin | yes | [partial](chatgpt/README.md#not-fully-nix-controlled) |
 | [claude-code](claude-code) | macOS, Linux | | yes | full |
 | [claude-desktop](claude-desktop) | macOS | | yes | [partial](claude-desktop/README.md#not-fully-nix-controlled) |
