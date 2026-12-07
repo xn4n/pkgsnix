@@ -7,6 +7,8 @@ cli="$pkg/bin/rex"
 helper="$pkg/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 tmp="$(mktemp -d /tmp/rex-smoke.XXXXXX)"
 pid=
+# Invoked indirectly by the EXIT trap.
+# shellcheck disable=SC2329
 cleanup() {
   if [ -n "$pid" ]; then
     kill "$pid" 2>/dev/null || true
@@ -14,7 +16,7 @@ cleanup() {
   fi
   rm -rf "$tmp"
 }
-trap cleanup EXIT
+trap 'cleanup' EXIT
 
 # Ignore any existing configuration, agent socket, remote server or data.
 export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$tmp/data"
