@@ -68,23 +68,35 @@ stdenvNoCC.mkDerivation {
           'set-homebrew-version-from-git' 'HOMEBREW_VERSION="${version}"'
 
         # `brew update` and `brew update-reset` would move the checkout and the
-        # taps: they refuse, and nothing calls them without HOMEBREW_NO_AUTO_UPDATE
-        # unset.
-        msg='Error: Homebrew and its taps are pinned by Nix; update them through the flake.'
+        # taps. Here there is nothing for them to do, which is how it should be:
+        # they say where updates come from and succeed. So does
+        # `brew vendor-install`: Homebrew runs with Nix's Ruby and needs none.
+        updmsg='Homebrew and its taps are pinned by Nix, so there is nothing to update here; update them through the flake.'
         expect 'homebrew-update()' cmd/update.sh
-        sed -i "/^homebrew-update()\$/,/^{\$/ s|^{\$|{\n  echo \"$msg\" >\&2\n  exit 1|" cmd/update.sh
-        expect "$msg" cmd/update.sh
-        for f in cmd/update-reset.sh cmd/vendor-install.sh; do
-          printf '\necho "%s" >&2\nexit 1\n' \
-            "$msg" > "$f.new"
-          mv "$f.new" "$f"
-        done
+        sed -i "/^homebrew-update()\$/,/^{\$/ s|^{\$|{\n  echo \"$updmsg\"\n  exit 0|" cmd/update.sh
+        expect "$updmsg" cmd/update.sh
+        printf '\necho "%s"\nexit 0\n' "$updmsg" > cmd/update-reset.sh.new
+        mv cmd/update-reset.sh.new cmd/update-reset.sh
+        printf '\necho "%s"\nexit 0\n' \
+          'Homebrew runs with the Ruby Nix pins, so there is nothing to install here.' > cmd/vendor-install.sh.new
+        mv cmd/vendor-install.sh.new cmd/vendor-install.sh
 
         # Taps are the store paths the module links in. Adding one (`brew tap`,
         # or the implicit tap of homebrew/core or homebrew/cask when it is not
         # pinned) would clone from GitHub, and removing one would delete a link
-        # Nix owns: both refuse before any network or file access.
+        # Nix owns. `brew tap <name>` and `brew untap` have nothing to do and
+        # say so, like `brew update`; `brew tap` alone still lists the taps.
+        # Tap#install and Tap#uninstall, which other commands call for an
+        # implicit tap, fail before any network or file access, since those
+        # commands cannot go on without the tap.
         tapmsg='Homebrew taps are pinned by Nix; change them in programs.brew.taps.'
+        expect '      def run' cmd/tap.rb
+        expect '      def run' cmd/untap.rb
+        sed -i "0,/^      def run\$/ s|^      def run\$|      def run\n        unless args.no_named? \&\& !args.repair?\n          puts \"$tapmsg\"\n          return\n        end|" cmd/tap.rb
+        sed -i "0,/^      def run\$/ s|^      def run\$|      def run\n        puts \"$tapmsg\"\n        return|" cmd/untap.rb
+        for f in cmd/tap.rb cmd/untap.rb; do
+          [ "$(grep -cF "puts \"$tapmsg\"" "$f")" = 1 ] || { echo "$f: patch not applied" >&2; exit 1; }
+        done
         expect '  def install(quiet: false, clone_target: nil,' tap.rb
         expect '  def uninstall(manual: false)' tap.rb
         sed -i "/^  def install(quiet: false, clone_target: nil,\$/,/^    require \"descriptions\"\$/ s|^    require \"descriptions\"\$|    odie \"$tapmsg\"\n    require \"descriptions\"|" tap.rb
@@ -102,6 +114,19 @@ stdenvNoCC.mkDerivation {
           exit 1
         fi
         expect 'def check_for_third_party_homebrew' diagnostic.rb
+
+        # `brew doctor` checks that Homebrew and its core and cask taps are git
+        # checkouts with Homebrew's remotes. Here they are store paths pinned by
+        # the flake, so those findings (and their advice to delete the taps or
+        # add a remote) never apply: the three checks find nothing.
+        for check in check_brew_git_origin check_coretap_integrity check_casktap_integrity; do
+          expect "      def $check" diagnostic.rb
+          sed -i "/^      def $check\$/a\\        return # pinned by Nix: no git checkout to examine" diagnostic.rb
+          sed -n "/^      def $check\$/{n;p;}" diagnostic.rb | grep -q '^        return # pinned by Nix' || {
+            echo "diagnostic.rb: $check not patched" >&2
+            exit 1
+          }
+        done
 
         # The Ruby is Nix's: Homebrew's own is a download (Portable Ruby) that Nix
         # did not pin. With --disable=gems, the gems that ship with Ruby are not
@@ -169,10 +194,12 @@ stdenvNoCC.mkDerivation {
     # Captured first: grep -q ending a pipe early fails it under pipefail.
     out_analytics="$(run analytics state 2>&1)"
     [[ $out_analytics == *"analytics are disabled"* ]]
-    for cmd in update "vendor-install ruby" "tap foo/bar"; do
+    # Nothing to do: each says why and succeeds, without network access.
+    for cmd in update update-reset "vendor-install ruby" "tap foo/bar" "untap foo/bar"; do
       # shellcheck disable=SC2086
-      if out_cmd="$(run $cmd 2>&1)"; then echo "brew $cmd succeeded" >&2; exit 1; fi
-      [[ $out_cmd == *"pinned by Nix"* ]]
+      out_cmd="$(run $cmd 2>&1)" || { echo "brew $cmd failed: $out_cmd" >&2; exit 1; }
+      [[ $out_cmd == *"Nix"* ]]
+      [[ $out_cmd != *"Error"* ]]
     done
     grep -q 'HOMEBREW_PREFIX="${prefix}"' "$out/bin/brew"
 

@@ -86,9 +86,10 @@ the Caskroom) lives outside the Nix store, and many casks update themselves
 nothing about the apps installed with it. Casks that matter for Nix control
 should be packages of this flake or of nixpkgs instead.
 
-- **Version.** Pinned by the tag in `hashes.json`. `brew update`,
-  `brew update-reset` and `brew vendor-install` refuse; the version shown is
-  the pin, not a git checkout's.
+- **Version.** Pinned by the tag in `hashes.json`. `brew update` and
+  `brew update-reset` have nothing to do: they say that Homebrew and its taps
+  are pinned by Nix and succeed, as does `brew vendor-install` (Homebrew runs
+  with Nix's Ruby). The version shown is the pin, not a git checkout's.
 - **Self-update and update checks.** `HOMEBREW_NO_AUTO_UPDATE` is exported
   by `brew.sh` itself, so the caller's environment, `brew.env` files
   (`/etc/homebrew`, the prefix's, `~/.homebrew`) and a direct run of
@@ -101,11 +102,12 @@ should be packages of this flake or of nixpkgs instead.
 - **Analytics.** `HOMEBREW_NO_ANALYTICS` is exported by `brew.sh` the same
   way. Only `programs.brew.analytics = true` turns them on (`brew analytics
   on` then works as upstream's).
-- **Taps.** Pinned store paths, read-only. `Tap#install` and
-  `Tap#uninstall` refuse before any network or file access, so `brew tap`,
-  `brew untap` and the implicit tap of `homebrew/core` or `homebrew/cask`
-  that `brew search` and `brew info` attempt when that tap is not pinned all
-  stop with `Homebrew taps are pinned by Nix`.
+- **Taps.** Pinned store paths, read-only. `brew tap <name>` and
+  `brew untap` have nothing to do: they say `Homebrew taps are pinned by Nix`
+  and succeed (`brew tap` alone still lists the taps). `Tap#install` and
+  `Tap#uninstall` fail with that message before any network or file access,
+  so the implicit tap of `homebrew/core` or `homebrew/cask` that `brew search`
+  and `brew info` attempt when that tap is not pinned stops there.
   `HOMEBREW_NO_INSTALL_FROM_API` is exported by `brew.sh` when the taps hold
   `homebrew/homebrew-core` or `homebrew/homebrew-cask`, so their formulae and
   casks come from the pinned taps and not from `formulae.brew.sh`. Without
@@ -116,7 +118,12 @@ should be packages of this flake or of nixpkgs instead.
 
 Each switch is in the source, not in a wrapper: the checks run `brew.sh`
 directly with the update and analytics variables set to turn them on, and
-`brew update`, `brew vendor-install` and `brew tap` still refuse.
+`brew update`, `brew vendor-install` and `brew tap` still change nothing.
+
+`brew doctor` does not check for a git origin on Homebrew or for git
+checkouts of `homebrew/core` and `homebrew/cask`: here they are store paths
+pinned by the flake, and the advice those checks give (add a remote, delete
+the tap and tap it again) cannot apply.
 
 `brew config` lists only the `HOMEBREW_*` variables of the caller's
 environment, so it does not show `HOMEBREW_NO_AUTO_UPDATE`,
@@ -147,10 +154,13 @@ latest release. On a bump, recheck:
 
 - the patch anchors in `package.nix` (the build fails on a missing one):
   `brew.sh`'s `source .../utils/os.sh` and `set-homebrew-version-from-git`,
-  `homebrew-update()` in `cmd/update.sh`, `def install(quiet: false,
+  `homebrew-update()` in `cmd/update.sh`, `def run` in `cmd/tap.rb` and
+  `cmd/untap.rb`, `def install(quiet: false,
   clone_target: nil,` and `def uninstall(manual: false)` in `tap.rb`,
   `check_for_third_party_homebrew` in `supported_configuration_checks` of
   `diagnostic.rb` (and that the macOS override still calls `super`),
+  `check_brew_git_origin`, `check_coretap_integrity` and
+  `check_casktap_integrity` in `diagnostic.rb`,
   `setup-ruby-path` in
   `utils/ruby.sh`, and the `# These variables are exported` marker in
   `bin/brew`;
