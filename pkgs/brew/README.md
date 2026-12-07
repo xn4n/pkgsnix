@@ -59,12 +59,14 @@ and before macOS's own folders, as Homebrew's `shellenv` would, so what brew
 installs runs by name and a Nix package of the same name wins.
 
 Homebrew calls this a [Tier 3](https://docs.brew.sh/Support-Tiers#tier-3)
-configuration and warns on each `brew install`: the wrapper sets
-`HOMEBREW_BREW_WRAPPER`, and `brew bundle` from a Brewfile in the Nix store
-is nix-darwin's. Report problems with this package here, not to Homebrew. The
-stand-in was named `.homebrew-is-managed-by-nix` before; Homebrew reads that
-name as nix-homebrew's and sends its users there, so the activation renames
-it.
+configuration: the wrapper sets `HOMEBREW_BREW_WRAPPER`, and `brew bundle`
+from a Brewfile in the Nix store is nix-darwin's. The package drops that
+notice from the checks before each `brew install`, `reinstall` and `upgrade`;
+`brew doctor` still reports it, and the guidance after a failed install still
+says to report problems to the third-party provider, not to Homebrew. Report
+problems with this package here. The stand-in was named
+`.homebrew-is-managed-by-nix` before; Homebrew reads that name as
+nix-homebrew's and sends its users there, so the activation renames it.
 
 Where `/opt/homebrew` already holds a Homebrew that its official installer
 put there, the activation refuses and says so; remove that prefix first (back
@@ -147,6 +149,8 @@ latest release. On a bump, recheck:
   `brew.sh`'s `source .../utils/os.sh` and `set-homebrew-version-from-git`,
   `homebrew-update()` in `cmd/update.sh`, `def install(quiet: false,
   clone_target: nil,` and `def uninstall(manual: false)` in `tap.rb`,
+  `check_for_third_party_homebrew` in `supported_configuration_checks` of
+  `diagnostic.rb` (and that the macOS override still calls `super`),
   `setup-ruby-path` in
   `utils/ruby.sh`, and the `# These variables are exported` marker in
   `bin/brew`;

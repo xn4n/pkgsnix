@@ -91,6 +91,18 @@ stdenvNoCC.mkDerivation {
         sed -i "/^  def uninstall(manual: false)\$/a\\    odie \"$tapmsg\"" tap.rb
         [ "$(grep -cF "    odie \"$tapmsg\"" tap.rb)" = 2 ] || { echo "tap.rb: patch not applied" >&2; exit 1; }
 
+        # Homebrew detects this wrapper as a third-party configuration (Tier 3)
+        # and says so before every install. The notice is dropped from the
+        # pre-install checks only: `brew doctor` still runs the check, and the
+        # guidance after a failure still points to the third-party provider.
+        expect '          check_for_third_party_homebrew' diagnostic.rb
+        sed -i '/^      def supported_configuration_checks$/,/^      end$/ { /^          check_for_third_party_homebrew$/d; }' diagnostic.rb
+        if sed -n '/^      def supported_configuration_checks$/,/^      end$/p' diagnostic.rb | grep -q check_for_third_party_homebrew; then
+          echo "diagnostic.rb: patch not applied" >&2
+          exit 1
+        fi
+        expect 'def check_for_third_party_homebrew' diagnostic.rb
+
         # The Ruby is Nix's: Homebrew's own is a download (Portable Ruby) that Nix
         # did not pin. With --disable=gems, the gems that ship with Ruby are not
         # found, so they are added to the load path after the vendored ones.
