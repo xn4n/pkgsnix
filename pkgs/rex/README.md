@@ -1,149 +1,73 @@
 # rex
 
-[Rex](https://www.superlogical.com/rex/docs), Superlogical's multiplexer for
-all work: the `rex` command, which is both the CLI and the Rex server, from
-upstream's release archive (unfree), with the files upstream's own
-[Nix flake](https://www.superlogical.com/rex/docs/linux/installation) adds
-and its NixOS and Home Manager modules. Nothing is compiled.
+[Rex](https://www.superlogical.com/rex/docs) is Superlogical's terminal
+multiplexer. On Apple Silicon macOS 15 or later, the package installs the
+signed Rex.app and one terminal command, `rex`, backed by the binary in the
+app bundle. On Linux x86-64 and ARM64 it installs the CLI/server without
+a GUI, with the existing `rex-open` alias (x86-64 requires SSE4.2).
+Both variants include the terminfo entry and SSH guard. Rex is unfree.
 
-Systems: Apple Silicon macOS (`aarch64-darwin`), and Linux on x86-64 and
-ARM64 (`x86_64-linux` and `aarch64-linux`). Linux x86-64 requires SSE4.2.
-
-The package installs what upstream's flake installs:
-
-- `bin/rex`, and `bin/rex-open`, which runs it as `rex open` (for
-  `BROWSER=rex-open`);
-- `share/terminfo`: the `xterm-rex` terminal type (alias `rex`), in both the
-  Linux and the macOS layout;
-- `share/rex/ssh_config.d/50-rex.conf`: the ssh guard, which keeps
-  `TERM=xterm-rex` from reaching hosts that lack the entry.
-
-The macOS binary keeps its linker signature. On Linux the binary uses the
-Nix store loader and can locate PAM at runtime. The native macOS GUI and
-its embedded server are packaged as [`rex-app`](app) in this package family.
-
-The package follows the stable release when available and otherwise follows
-the preview channel, as upstream's install script does.
-
-**How it's installed:** upstream's prebuilt release, with the files and
-modules of upstream's own Nix flake; nothing compiles.
+**How it's installed:** upstream's prebuilt binaries, including the untouched
+signed bundle on macOS. No compilation.
 
 ## Usage
 
 ```nix
-{ environment.systemPackages = [ pkgs.xn4n.rex ]; }
+environment.systemPackages = [ pkgs.xn4n.rex ];
 ```
 
-Installing the package alone puts the terminfo entry in the profile but
-doesn't add the ssh guard to any ssh_config; `rex terminfo setup` sets both
-up for the account, or a module below does it declaratively. See
-[upstream's docs](https://www.superlogical.com/rex/docs/linux/installation.md#the-ssh-fallback).
+For Home Manager, add the same package to `home.packages`, or import
+`inputs.xn4n.homeManagerModules.rex` and use:
 
-The NixOS module and the Home Manager CLI/service options come from the pinned
-upstream release; their `package` options default to this flake's `rex`
-(`xn4n.packages.<system>.rex`). For those options, see
-`nixos-module.nix` and `home-manager-module.nix` in that flake
-(`nix build .#rex.flake` here unpacks it), and
-[upstream's docs](https://www.superlogical.com/rex/docs). A configuration
-that also imports upstream's flake should import only one of the two
-module sets: both declare the same options.
+- `rex.enable = true;` on Apple Silicon macOS. The app manages the local
+  server; the module does not register a separate service. With the app's
+  server running, use `rex server status` in a terminal.
+- `rex.server.enable = true;` on Linux. The module enables the upstream
+  personal systemd service. It is not available on macOS.
 
-### NixOS: `nixosModules.rex`
+The upstream Home Manager options `programs.rex.*` remain available for
+configuration, terminfo and the SSH guard. The upstream
+`services.rex.enable` option starts a personal server on Linux only.
+The [NixOS module](https://www.superlogical.com/rex/docs/linux/installation)
+(`inputs.xn4n.nixosModules.rex`) retains `services.rex.enable` for a shared
+server and `services.rex.loginServer.enable` for separate accounts.
 
-```nix
-{
-  imports = [ inputs.xn4n.nixosModules.rex ];
-  services.rex.enable = true;
-}
-```
+### Migration
 
-- `services.rex.enable`: one shared server as the system user `rex`, on
-  `/run/rex/server.sock`; members of the `rex` group can connect.
-- `services.rex.loginServer.enable`: a root process that maps each caller to
-  an account (`services.rex.loginServer.accounts`) and runs a server per
-  account as that account. The accounts themselves are declared with
-  `users.users`. The two modes can't both be on.
-- Either mode installs `rex` for every user, the terminal type, and the ssh
-  guard in `/etc/ssh/ssh_config`.
-- Changing socket options restarts a running server at the next switch,
-  ending its sessions.
-
-### Home Manager: `homeManagerModules.rex`
-
-This module adds two independent-mode selectors, both off by default:
-
-- `rex.enable = true;` installs Rex.app on Apple Silicon macOS. The app runs
-  its bundled server, with no additional service.
-- `rex.server.enable = true;` installs the standalone CLI/server, without
-  Rex.app. On Linux it also enables upstream's personal systemd user service;
-  on macOS run `rex server start` manually.
-- Enabling both modes, or enabling the app alongside the upstream service,
-  fails evaluation. The app mode does not enable the standalone CLI.
-
-```nix
-{
-  imports = [ inputs.xn4n.homeManagerModules.rex ];
-  rex.server.enable = true;
-}
-```
-
-The original upstream options remain available:
-
-```nix
-{
-  imports = [ inputs.xn4n.homeManagerModules.rex ];
-  programs.rex.enable = true; # rex, ~/.terminfo, the ssh guard
-  programs.ssh.enable = true; # Home Manager writes ~/.ssh/config only with it
-  services.rex.enable = true; # Linux only: a personal server, systemd user unit `rex`
-}
-```
-
-- `programs.rex.config` writes `~/.config/rex/init.lua`.
-- `programs.rex.sshGuard = false` is needed with OpenSSH older than 7.8,
-  which rejects the guard's `Match exec` with `SetEnv`.
-- `services.rex` starts at login and stops at logout; `loginctl
-  enable-linger` keeps it running. It errors on macOS, where the Rex app
-  runs the server: enable `programs.rex` only.
-
-nix-darwin has no Rex module, upstream or here: on a Mac, use the package or
-the Home Manager module.
+Replace `pkgs.xn4n.rex-app` with `pkgs.xn4n.rex` and remove any duplicate
+`rex` entry. Existing macOS `rex.enable` configurations need no change.
+There is no macOS CLI-only package or compatibility alias. On macOS, use
+`rex open` instead of the old `rex-open` command. Stop any separately
+started server before letting the app start its own; stopping a server
+interrupts its live sessions. Do not run `rex server start` alongside the app
+to start another server.
 
 ## Updates and telemetry
 
-Upstream's [privacy page](https://www.superlogical.com/rex/docs/reference/privacy.md)
-lists every connection Rex makes: the `rex` command has no update check,
-self-update or telemetry, and connects only to the servers it is given
-and, when turned on, Tailscale.
-Nothing in this package turns anything off. Updates come from this flake
-(`nix flake update xn4n`).
+In Rex for Mac, set **Settings → Server → Server Version** to **Bundled**.
+The app then uses the helper in its signed bundle; the Nix CLI launcher also
+uses that helper, never a downloaded server. The [upstream settings](https://www.superlogical.com/rex/docs/reference/mac-settings)
+allow users to choose a downloaded or source-built server instead. A download
+does not overwrite the Nix store, but the app can start it outside the store.
+This package does not enforce the app's server selection. Select **Bundled**
+and restart the app's server if switching from another source.
 
-Rex for Mac, the app this package doesn't include, checks for updates with
-Sparkle at launch and once a day, and upstream says that check can't be
-turned off; whether it downloads and installs them on its own is set in
-Settings > General > App Version (the info button beside Update Channel).
-
-`update.sh` reads the newest release from upstream's release API
-(`https://blob.superlogical.com/api/releases/rex/<channel>`), stable first,
-then preview, and pins that release's flake by its immutable URL
-(`https://pkgs.superlogical.com/rex/nix/<channel>/<version>.tar.gz`) and NAR
-hash. The flake's `sources.json` must name the same release, commit, URLs and
-sha256s as the API, and each archive is checked against that sha256. The
-binary has no Developer ID signature to check. Updates pass through a pull
-request: Rex runs shells and agents with the user's access, and the modules
-come from upstream as they are.
+The signed app still checks for app updates. Disable automatic download and
+installation in Settings → General → App Version (the Update Channel info
+button), and update the flake input and rebuild instead. The
+[read-only-apps module](../../modules/README.md#read-only-apps) protects Home
+Manager copies from replacement by a normal user process. The package does
+not modify app preferences. Upstream documents
+[no usage telemetry](https://www.superlogical.com/rex/docs/reference/privacy).
 
 ## Maintenance
 
-On a bump:
+The `rex` updater checks both the macOS stable appcast (including rebuilds)
+and the Linux stable release API (preview only when no stable release is
+available), keeping separate pins in one update PR. The pinned upstream
+Linux flake also supplies terminfo, the SSH guard and the unmodified upstream
+modules. Recheck its files and Linux PAM/loader setup on a bump.
 
-- Check that each platform archive still contains `rex` at its top level,
-  and that the flake still ships `xterm-rex.bin`, `50-rex.conf`,
-  `nixos-module.nix` and `home-manager-module.nix` (`update.sh` fails
-  without them).
-- Diff the flake's `flake.nix` against the last pin: the package here
-  copies its install phase (files, patchelf order for patchelf#674, PAM in
-  the runpath), so a change there belongs in `package.nix` too.
-- The modules are imported as they are, with `self` set to this flake, so
-  they find `self.packages.<system>.rex`. If upstream's modules start using
-  other outputs of their flake, `nixos-module.nix` and `home-module.nix` here
-  need them.
+Native macOS CI checks the app signature and the bundled binary, and runs
+the CLI against that binary as a single local server on an isolated socket.
+This smoke test does not drive the GUI or test the updater UI.

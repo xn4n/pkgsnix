@@ -69,9 +69,7 @@
       pkgDirs = lib.filterAttrs (
         name: type: type == "directory" && builtins.pathExists ./pkgs/${name}/package.nix
       ) (builtins.readDir ./pkgs);
-      packageFiles = lib.mapAttrs (name: _: ./pkgs/${name}/package.nix) pkgDirs // {
-        rex-app = ./pkgs/rex/app/package.nix;
-      };
+      packageFiles = lib.mapAttrs (name: _: ./pkgs/${name}/package.nix) pkgDirs;
       packageNames = builtins.attrNames packageFiles;
 
       # Unfree packages this flake's own `packages` allow. Overlay users allow
@@ -93,7 +91,6 @@
         "microsoft-powerpoint"
         "microsoft-word"
         "rex"
-        "rex-app"
         "whatsapp"
       ];
 

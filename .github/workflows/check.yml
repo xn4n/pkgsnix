@@ -76,6 +76,10 @@ jobs:
           CHECKS: ${{ needs.plan.outputs.macos_checks }}
         run: ci/build-checks.sh
 
+      - name: Smoke test the Rex CLI and bundled server
+        if: contains(format(' {0} ', needs.plan.outputs.macos_checks), ' rex ')
+        run: ci/rex-macos-smoke.sh
+
   # Linux builds in parallel with macOS, only if its matrix is nonempty.
   # Linux pulls cached packages from the public nan.cachix.org cache.
   linux:
