@@ -169,8 +169,10 @@ Differences from NixOS:
 Packages follow their upstream releases automatically, and the pinned nixpkgs
 is bumped weekly. Pick them up with `nix flake update xn4n`.
 
-Self-updates, update checks and telemetry are turned off wherever the program
-allows it; each package's README says how.
+A package is accepted only if Nix controls its version, updates and
+telemetry. Where a program does not allow that, its README has a `Not fully
+Nix-controlled` section that says what escapes and why, and the package
+table marks it `partial`; each package's README says how the rest is turned off.
 
 ## References
 

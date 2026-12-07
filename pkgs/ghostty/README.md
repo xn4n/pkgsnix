@@ -26,6 +26,19 @@ package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** the built-in Sparkle updater checks its channel and can
+  replace Home Manager's writable copy.
+- **Why:** upstream's switch is `auto-update = "off"` in Ghostty's own
+  configuration. The package does not write the user's configuration, and this
+  flake ships no Ghostty module, so the setting is a manual step.
+- **What the package does:** the [read-only-apps module](../../modules/README.md#read-only-apps) keeps Home Manager's copy from being
+  replaced, and the `firewall/updaters.lsrules` group denies the stable and tip
+  appcast hosts.
+- **What would close it:** a Home Manager module that sets `auto-update` on
+  every activation. Recheck on each bump.
+
 ## Usage
 
 ```nix

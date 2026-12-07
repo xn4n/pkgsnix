@@ -16,6 +16,22 @@ seal match the package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** Claude Desktop's Squirrel.Mac updater checks for and
+  downloads updates, and the Code tab downloads and updates the Claude Code
+  binary it runs.
+- **Why:** upstream's switch, `disableAutoUpdates` in the
+  `com.anthropic.claudefordesktop` domain, is read only from managed
+  preferences. macOS fills those only from a configuration profile the user
+  approves by hand, so no module can install it.
+- **What the package does:** it ships `disable-auto-updates.mobileconfig`
+  (installing it is a manual step). The store and nix-darwin copies cannot be
+  replaced; Home Manager's copy is protected only with the read-only-apps
+  module.
+- **What would close it:** a declarative way to deliver the profile (an MDM
+  enrolment) or a switch outside managed preferences. Recheck on each bump.
+
 ## Usage
 
 ```nix

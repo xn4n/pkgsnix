@@ -7,6 +7,20 @@ Apple Silicon on macOS 26 or later, under the AGPL-3.0-or-later license.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** manual update checks remain, and the preference that
+  turns automatic checks off can be turned on again by importing the app's
+  settings file or through iCloud Sync from another Mac.
+- **Why:** `automaticallyCheckForUpdates` is the app's own preference, with
+  no managed or enforced form. A copy that is writable (a package-only
+  install outside the module) can self-update.
+- **What the package does:** the Home Manager module sets the preference on
+  every activation and keeps the `copyApps` bundle read-only between
+  activations.
+- **What would close it:** an enforced switch in upstream. Recheck on each
+  bump.
+
 ## Usage
 
 With the overlay enabled in nix-darwin:

@@ -10,6 +10,22 @@ Both variants include the terminfo entry and SSH guard. Rex is unfree.
 **How it's installed:** upstream's prebuilt binaries, including the untouched
 signed bundle on macOS. No compilation.
 
+## Not fully Nix-controlled
+
+- **What escapes:** the signed app checks for app updates, and its server
+  version can be switched to a downloaded or source-built server that runs
+  outside the store.
+- **Why:** both are settings inside the app (**Settings → General → App
+  Version**, **Settings → Server → Server Version**), and upstream documents
+  no managed preference or environment variable for them. The signed bundle
+  cannot be patched.
+- **What the package does:** the Nix launcher uses the bundled helper, the
+  `firewall/updaters.lsrules` group denies the app's appcast host
+  (`blob.superlogical.com`; server update coverage is unverified), and the
+  read-only-apps module protects Home Manager copies.
+- **What would close it:** an upstream switch for update checks and server
+  source. Recheck on each bump.
+
 ## Usage
 
 ```nix

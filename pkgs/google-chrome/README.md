@@ -13,6 +13,22 @@ seal match the package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** Google's updater (GoogleUpdater) can be installed under
+  `~/Library` on first launch, and Chrome's **Set Up Automatic Updates for All
+  Users** installs a system-wide updater that runs as root and could replace
+  the app copy.
+- **Why:** GoogleUpdater reads its policy (`UpdateDefault`) only from managed
+  preferences, and only on a Mac enrolled in MDM. The signed bundle cannot be
+  patched.
+- **What the package does:** the store and nix-darwin copies cannot be
+  replaced; the `firewall/updaters.lsrules` Little Snitch group denies the
+  updater processes the network, if the user imports it. Home Manager's copy
+  needs the read-only-apps module.
+- **What would close it:** a policy source for the updater that does not need an MDM-enrolled Mac.
+  Recheck on each bump.
+
 ## Usage
 
 ```nix

@@ -28,6 +28,21 @@ follows Mozilla's releases directly, on the day they ship.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** on macOS, the plain package keeps upstream's defaults: it
+  checks for updates and sends telemetry, and Home Manager's copy can be
+  replaced by the updater.
+- **Why:** the bundle is signed and has no wrapper, so policies come only
+  from the `org.mozilla.firefox` defaults domain after
+  `EnterprisePoliciesEnabled` is set there.
+- **What the package does:** the Home Manager module sets `DisableAppUpdate`
+  and `DisableTelemetry` through `programs.firefox.policies`. On Linux the
+  wrapper's `policies.json` does the same, so Linux is fully controlled.
+- **What would close it:** installing the policies from the package itself on
+  macOS, which needs a place Firefox reads without the user's defaults.
+  Recheck on each bump.
+
 ## Usage
 
 ```nix

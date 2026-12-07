@@ -24,6 +24,20 @@ the partition. The installer holds four components:
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** if Google's updater is on the machine (from an earlier
+  install or another Google app), it may hold a registration for Google Drive
+  and replace the app.
+- **Why:** Google documents no Drive setting that turns updates off, and
+  GoogleUpdater's policy needs an MDM-enrolled Mac.
+- **What the package does:** the package and module leave the updater out and
+  do not register Drive with it; an existing registration is removed with the
+  documented `ksadmin` command, and a copy the updater replaces anyway is
+  restored at the next activation.
+- **What would close it:** an upstream switch, or a module that removes the
+  registration itself on activation. Recheck on each bump.
+
 ## Usage
 
 ```nix

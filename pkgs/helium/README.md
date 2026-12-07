@@ -23,6 +23,22 @@ Systems: `aarch64-darwin` (macOS 13 or later), `x86_64-linux`,
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** on macOS, Helium's Sparkle updater checks
+  `updates.helium.computer` while any profile has its update toggle on.
+- **Why:** the toggle is a per-profile preference
+  (`helium.services.browser_updates`) that Helium rewrites when it quits.
+  Without the Home Manager module nothing sets it, and the module can write
+  it only while Helium is not running. The update host also serves other
+  Helium services, so a firewall rule would break them. The signed bundle
+  cannot be patched.
+- **What the package does:** the module turns the toggle off in every profile
+  on every activation; the read-only-apps module protects Home Manager's copy.
+  The Linux build has no update check, so Linux is fully controlled.
+- **What would close it:** a managed preference or a flag upstream honors
+  before profiles load. Recheck on each bump.
+
 ## Usage
 
 ```nix

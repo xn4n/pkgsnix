@@ -11,6 +11,20 @@ exported by this flake.
 `ChatGPT.app` unchanged under `$out/Applications` and a `bin/chatgpt`
 launcher using the matching installed app copy when present. Nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** the embedded updater checks, downloads and installs
+  releases unless a managed policy turns it off.
+- **Why:** OpenAI's only switch is `in_app_updates = false` in the managed
+  `requirements.toml`, which sits in `/etc/codex`, a file other tools also
+  write. The nix-darwin module writes it only when
+  `programs.chatgpt.manageUpdates = true`, so the package alone is not
+  controlled.
+- **What the package does:** the opt-in module option above; it is not
+  merged into existing requirements.
+- **What would close it:** making that option the default, once the module can
+  merge into a requirements file it does not own. Recheck on each bump.
+
 ## Usage
 
 ```nix

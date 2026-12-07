@@ -13,6 +13,21 @@ package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** the embedded Sparkle updater checks WhatsApp's feed a few
+  seconds after every launch and offers any release this flake has not
+  picked up yet.
+- **Why:** WhatsApp's Sparkle plugin (`MacPlugin.bundle`) supplies the feed URL
+  itself and sets `SUEnableAutomaticChecks` and `SUAutomaticallyUpdate` back to
+  true on every start, whatever the user's or a managed preference holds.
+  The signed bundle cannot be patched without breaking its signature.
+- **What the package does:** the Home Manager module makes its copy read-only
+  ([read-only-apps module](../../modules/README.md#read-only-apps)), so an update cannot replace it. The check itself still runs.
+- **What would close it:** an upstream switch the plugin respects, or a
+  firewall rule that denies the app `web.whatsapp.com`, which has not been
+  verified to leave the app working. Recheck on each bump.
+
 ## Usage
 
 ```nix

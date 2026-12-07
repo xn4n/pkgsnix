@@ -11,7 +11,8 @@ Prefer a package's own README (`pkgs/<name>/README.md`) to the repository's
 README if it has none, in this order: a title and what the package
 installs (systems, unfree), ending with a `**How it's installed:**` line
 (which way of "What a package installs", and for a compiled one, where it is
-cached); `## Usage`, opening with a snippet that uses
+cached); `## Not fully Nix-controlled`, only where it applies (see "Full Nix
+control"); `## Usage`, opening with a snippet that uses
 `pkgs.xn4n.<name>` (the overlay), then its module's options; any sections of
 its own; `## Updates and telemetry`, what it turns off and how to turn it
 back on; `## Maintenance`, what to recheck on a bump. What concerns several packages goes
@@ -137,11 +138,48 @@ declarative, it doesn't change how it behaves. Updates and telemetry go
 through Nix instead (next section). Anything else beyond upstream, such as a
 sandbox it doesn't ship, is an option that is off by default.
 
+## Full Nix control
+
+A package is accepted into `pkgs/` only if Nix controls all of it: its
+version, its updates, its configuration and its telemetry. Concretely:
+
+- The version changes only when the flake input changes. The package has no
+  self-update, update check or download of code that Nix did not pin, and
+  nothing in it can replace the store copy or a copy Nix manages.
+- Each of those is switched off by the package or its module (a wrapper, an
+  environment variable, a policy, a managed setting), without a manual step
+  by the user. "Turn it off in the app's settings" is a manual step, not
+  control.
+- Behavior that cannot be switched off (an updater that re-enables itself, an
+  update path that shares a host or protocol with working features, a
+  signature that forbids patching) is a gap, even if the package works.
+
+A half-way package is worse than none: a README that says "off" while the
+app still checks or updates misleads the user. So a package that fails any
+point above is not described as controlled. Either close the gap, or give
+the package a `## Not fully Nix-controlled` section in its own README, right
+after the intro and before `## Usage`, that lists:
+
+1. what escapes Nix (the exact behavior, and the install it can reach),
+2. why: upstream's switch or its absence, with a link, binary string or
+   setting that shows it,
+3. what the package and its module already do about it (module, wrapper,
+   firewall rule, read-only copy),
+4. what would close the gap (an upstream switch, a configuration profile, a
+   firewall rule), and what to recheck on a bump.
+
+A package whose gap is not documented this way is not accepted. The section
+stays only until the gap can be closed: recheck it on every bump, and remove
+it when it closes. A package whose behavior has not been audited yet is
+listed as `partial` with a section that says so. `pkgs/README.md` marks each
+package as `full` or `partial` in its Control column, and `partial` links to
+that section.
+
 ## Updates and telemetry
 
-Turn off every package's self-update, update check and telemetry wherever it
-can be done; updates come from this flake. When adding or bumping a package,
-look for all three in its docs, its config schema and its binary.
+Turn off every package's self-update, update check and telemetry, as "Full
+Nix control" requires; updates come from this flake. When adding or bumping a
+package, look for all three in its docs, its config schema and its binary.
 
 1. Use upstream's documented switch first: a setting, an env var, a flag, or
    an override that upstream offers redistributions.
@@ -170,7 +208,9 @@ program's own config wins. So apply it only while that config doesn't set it
 
 In the package README, say what is off, how, and how to turn it back on. Where
 nothing in the package can turn it off (an updater inside a signed app
-bundle), say that and how to turn it off in the app.
+bundle), the package is not fully Nix-controlled: say that in its `## Not
+fully Nix-controlled` section (see "Full Nix control"), with how to turn it
+off in the app.
 
 ## Writing docs
 
