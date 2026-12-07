@@ -18,6 +18,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** Claude Desktop's Squirrel.Mac updater checks for and
   downloads updates, and the Code tab downloads and updates the Claude Code
   binary it runs.

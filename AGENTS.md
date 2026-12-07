@@ -141,7 +141,9 @@ sandbox it doesn't ship, is an option that is off by default.
 ## Full Nix control
 
 A package is accepted into `pkgs/` only if Nix controls all of it: its
-version, its updates, its configuration and its telemetry. Concretely:
+version, its updates, its configuration and its telemetry. This is judged
+separately on each platform the package supports (macOS and Linux): a package
+can be fully controlled on one and partial on the other. Concretely:
 
 - The version changes only when the flake input changes. The package has no
   self-update, update check or download of code that Nix did not pin, and
@@ -158,7 +160,8 @@ A half-way package is worse than none: a README that says "off" while the
 app still checks or updates misleads the user. So a package that fails any
 point above is not described as controlled. Either close the gap, or give
 the package a `## Not fully Nix-controlled` section in its own README, right
-after the intro and before `## Usage`, that lists:
+after the intro and before `## Usage`, that names the platforms it concerns
+and lists:
 
 1. what escapes Nix (the exact behavior, and the install it can reach),
 2. why: upstream's switch or its absence, with a link, binary string or
@@ -171,9 +174,11 @@ after the intro and before `## Usage`, that lists:
 A package whose gap is not documented this way is not accepted. The section
 stays only until the gap can be closed: recheck it on every bump, and remove
 it when it closes. A package whose behavior has not been audited is listed as
-`partial` with a section that says so. `pkgs/README.md` marks each
-package as `full` or `partial` in its Control column, and `partial` links to
-that section.
+`partial` with a section that says so. `pkgs/README.md` marks each package
+in its Home, Darwin and NixOS columns, per module kind, as full, partial
+(linking to that section) or `–` where the package has no such module. Where
+a Home Manager module differs between macOS and Linux, the cell gives both,
+such as `partial (macOS) / full (Linux)`.
 
 ## Updates and telemetry
 

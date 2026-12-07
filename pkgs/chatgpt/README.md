@@ -13,6 +13,8 @@ launcher using the matching installed app copy when present. Nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** the embedded updater checks, downloads and installs
   releases unless a managed policy turns it off.
 - **Why:** OpenAI's only switch is `in_app_updates = false` in the managed

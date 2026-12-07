@@ -30,6 +30,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS. Linux is fully controlled (see below).
+
 - **What escapes:** on macOS, the plain package keeps upstream's defaults: it
   checks for updates and sends telemetry, and Home Manager's copy can be
   replaced by the updater.

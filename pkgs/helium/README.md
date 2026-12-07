@@ -25,6 +25,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS. Linux is fully controlled (see below).
+
 - **What escapes:** on macOS, Helium's Sparkle updater checks
   `updates.helium.computer` while any profile has its update toggle on.
 - **Why:** the toggle is a per-profile preference

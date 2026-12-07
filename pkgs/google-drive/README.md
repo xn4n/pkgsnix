@@ -26,6 +26,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** if Google's updater is on the machine (from an earlier
   install or another Google app), it may hold a registration for Google Drive
   and replace the app.

@@ -15,6 +15,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** Google's updater (GoogleUpdater) can be installed under
   `~/Library` on first launch, and Chrome's **Set Up Automatic Updates for All
   Users** installs a system-wide updater that runs as root and could replace

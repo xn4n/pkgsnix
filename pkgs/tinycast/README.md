@@ -9,6 +9,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** manual update checks remain, and the preference that
   turns automatic checks off can be turned on again by importing the app's
   settings file or through iCloud Sync from another Mac.

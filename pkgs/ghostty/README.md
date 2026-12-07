@@ -28,6 +28,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** the built-in Sparkle updater checks its channel and can
   replace Home Manager's writable copy.
 - **Why:** upstream's switch is `auto-update = "off"` in Ghostty's own

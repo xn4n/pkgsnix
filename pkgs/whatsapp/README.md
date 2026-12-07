@@ -15,6 +15,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** the embedded Sparkle updater checks WhatsApp's feed a few
   seconds after every launch and offers any release this flake has not
   picked up yet.

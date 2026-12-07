@@ -10,6 +10,8 @@ with no compilation or bundle modification.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** Telegram Desktop's own updater checks for and installs new
   versions, and nothing in the package or a module turns it off.
 - **Why:** upstream has no documented switch for redistributions. The only

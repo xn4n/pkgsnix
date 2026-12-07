@@ -25,6 +25,8 @@ unchanged so its signature holds; nothing compiles.
 
 ## Not fully Nix-controlled
 
+Applies to macOS, the only supported platform.
+
 - **What escapes:** Kiri checks its feed when the window opens and every
   6 hours, and `kiri update` and the menu's update check still work. Until
   the first activation after Kiri is first opened, the automatic check stays
