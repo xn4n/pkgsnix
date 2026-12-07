@@ -1,8 +1,9 @@
 # dictator
 
-Telegram's separate Dictator.app companion for dictation and the AI Assistant
-chat. Supports Apple Silicon with macOS 14 or later. The native Telegram
-client is a separate package.
+Dictator is Telegram’s AI agent for macOS. It runs in a local Linux VM and
+connects to the native Telegram client through the **AI Assistant** chat.
+Dictator and Telegram are installed separately. Dictator requires an Apple
+Silicon Mac running macOS 14 or later.
 
 **How it's installed:** the upstream signed app from a build-specific DMG,
 with no compilation or bundle modification.

@@ -29,7 +29,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [codex](codex) | OpenAI Codex CLI | macOS, Linux | Home Manager | |
 | [cua-driver](cua-driver) | Desktop control driver for Hermes' computer use | Linux | | |
 | [deepseek-harness](deepseek-harness) | DeepSeek Harness CLI (`dsh`) | macOS, Linux | | |
-| [dictator](dictator) | Telegram’s Dictator companion for dictation and the AI Assistant chat | macOS | | yes |
+| [dictator](dictator) | Telegram’s macOS AI agent with a local Linux VM | macOS | | yes |
 | [firefox](firefox) | Mozilla Firefox, latest release | macOS, Linux | Home Manager | yes |
 | [ghostty](ghostty) | Ghostty terminal, latest release | macOS | | |
 | [ghostty-tip](ghostty-tip) | Ghostty's tip build from main, bumped daily | macOS | | |
