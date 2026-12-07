@@ -230,7 +230,7 @@
       # Every package but the rolling and heavy ones, every .nix file
       # formatted with `nix fmt`, and the cloudflare-warp tests. Apple code
       # signatures run in macOS package install checks only. Linux runs the
-      # scripts and workflow lint, checks firewall and signature-script sync,
+      # scripts and workflow lint, checks signature-script sync,
       # and evaluates NixOS, nix-darwin and Home Manager modules. Each check that
       # belongs to one package or folder sits there; those of the whole flake
       # in checks/.
@@ -258,7 +258,6 @@
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           lint = import ./checks/lint.nix { inherit lib pkgs; };
-          firewall-rules = import ./firewall/check.nix { inherit pkgs; };
           pkg-signature-sync = import ./verify/pkg-signature-sync.nix { inherit pkgs; };
           rex-home-modes = import ./pkgs/rex/checks.nix {
             inherit

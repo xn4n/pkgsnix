@@ -8,6 +8,22 @@ may require signing in again; the clients do not share local data.
 **How it's installed:** the signed app from the official GitHub release DMG,
 with no compilation or bundle modification.
 
+## Not fully Nix-controlled
+
+- **What escapes:** Telegram Desktop's own updater checks for and installs new
+  versions, and nothing in the package or a module turns it off.
+- **Why:** upstream has no documented switch for redistributions. The only
+  control is **Update automatically** in the app's advanced settings, which is
+  a manual step stored in the app's own data. The app also learns of updates
+  through Telegram's own MTProto connection, the same traffic as messaging, so
+  no firewall rule can cut it off without cutting the app off. The signed
+  bundle cannot be patched without breaking its signature.
+- **What the package does:** the [read-only-apps module](../../modules/README.md#read-only-apps) keeps Home Manager's copy from being
+  replaced by an updater running as the user. The store copy and nix-darwin's
+  root-owned copy cannot be replaced.
+- **What would close it:** an upstream switch (setting, environment variable
+  or managed preference) for updates. Recheck on each bump.
+
 ## Usage
 
 ```nix

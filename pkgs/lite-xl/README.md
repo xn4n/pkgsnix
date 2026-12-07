@@ -21,3 +21,10 @@ unchanged so its signature holds; nothing compiles.
 ```nix
 home.packages = [ pkgs.xn4n.lite-xl ];
 ```
+
+## Updates and telemetry
+
+Updates come from this flake (`nix flake update xn4n`). The v2.1.8 bundle has
+no updater and its Lua core and bundled plugins contain no network code,
+update check or telemetry; no plugin manager is bundled. Recheck the bundle
+and the `core/` scripts on a bump.

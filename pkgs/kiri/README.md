@@ -23,6 +23,21 @@ first-launch integration described below.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** Kiri checks its feed when the window opens and every
+  6 hours, and `kiri update` and the menu's update check still work. Until
+  the first activation after Kiri is first opened, the automatic check stays
+  on.
+- **Why:** the switch (`updateAuto` in `~/.kiri/ui.json`) is the app's own
+  setting, not a documented redistribution switch, and the module can write
+  it only into a file the app has already made.
+- **What the package does:** the module sets the key on every activation,
+  links `~/.kiri/forge` to an empty read-only directory so staged installs
+  fail, and the read-only-apps module protects Home Manager's copy.
+- **What would close it:** a documented upstream switch, or one the module can
+  write before the first launch. Recheck on each bump.
+
 ## Usage
 
 Kiri sets itself up when the app opens, as its own installer does (`kiri

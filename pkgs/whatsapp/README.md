@@ -13,6 +13,19 @@ package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+- **What escapes:** the embedded Sparkle updater checks WhatsApp's feed a few
+  seconds after every launch and offers any release this flake has not
+  picked up yet.
+- **Why:** WhatsApp's Sparkle plugin (`MacPlugin.bundle`) supplies the feed URL
+  itself and sets `SUEnableAutomaticChecks` and `SUAutomaticallyUpdate` back to
+  true on every start, whatever the user's or a managed preference holds.
+  The signed bundle cannot be patched without breaking its signature.
+- **What the package does:** the Home Manager module makes its copy read-only
+  ([read-only-apps module](../../modules/README.md#read-only-apps)), so an update cannot replace it. The check itself still runs.
+- **What would close it:** an upstream switch the plugin respects. Recheck on each bump.
+
 ## Usage
 
 ```nix
@@ -46,9 +59,7 @@ root-owned copy in `/Applications/Nix Apps`. Home Manager copies the app into
 `~/Applications/Home Manager Apps` (`targets.darwin.copyApps`) writable by
 the user; the Home Manager module below makes that copy read-only. Without
 the module, install it with nix-darwin (`environment.systemPackages`) to keep
-it out of the updater's reach, or decline the update. Only the network can stop the check: a firewall rule
-that denies the app `web.whatsapp.com` (WhatsApp Web in a browser is a
-different process and isn't affected).
+it out of the updater's reach, or decline the update. Nothing in the package stops the check.
 
 The Home Manager module installs the app and writes `SUSendProfileInfo` =
 false only while it is absent:
