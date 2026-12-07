@@ -1,6 +1,6 @@
 # pkgsnix
 
-Nix packages, overlays, and modules for macOS and Linux.
+Try to Nixify everything: Nix packages, overlays, and modules for macOS and Linux.
 
 > [!WARNING]
 > **DYOR (Do Your Own Research).** These packages are written largely with AI
