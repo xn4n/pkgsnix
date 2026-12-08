@@ -22,6 +22,9 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
   instead uses nixpkgs' Python packages with a few overrides and ships every
   messaging extra (Discord, Slack, Matrix, ...); this package has Telegram
   only.
+- Installs the agent CLI, not the standalone Hermes Desktop application.
+  Upstream's minimal derivation still includes terminal UI and web assets;
+  no Electron runtime is in the checked CLI closure.
 - `version` is set from `hashes.json`; upstream's Nix package otherwise
   reports `0.0.0`.
 - `meta.platforms` is `x86_64-linux` only, so other CI runners skip the build
@@ -30,6 +33,19 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
 **How it's installed:** built by upstream's own Nix flake, which compiles
 it. CI builds it for `x86_64-linux` and pushes it to `nan.cachix.org`, so a
 configuration with that cache downloads it instead (see Usage).
+
+## Not fully Nix-controlled
+
+On Linux x86-64, the CLI can still check for upstream releases. Hermes
+detects its Nix installation and directs package updates to Nix rather than
+replacing the store copy; the Home Manager module records the stable update
+channel. Full control would require disabling upstream's passive update
+checks for the CLI and gateway, not merely pinning the package.
+
+Browser and plugin state is outside the package in `HERMES_HOME`. The browser
+can download Chromium on first use unless a Nix-provided executable is set
+(see Usage). Optional plugins installed at runtime are not pinned by this
+flake. Keep executable dependencies in Nix where available.
 
 ## Usage
 
@@ -213,6 +229,9 @@ release. Only the packages in `ci/cached-packages.sh` go to the cache. Run `upda
 
 On a bump, check:
 
+- The `hermes-agent-cli` check runs the CLI and gateway help, imports the
+  Telegram, MCP, and scheduler dependencies, and rejects Desktop/Electron in
+  the runtime closure.
 - `hermes --version` shows the new version, not `0.0.0` (upstream may change
   the `version` argument of `nix/hermes-agent.nix`).
 - The groups still exist in upstream's `uv.lock`.

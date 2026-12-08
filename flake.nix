@@ -251,6 +251,12 @@
             touch "$out"
           '';
         }
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          hermes-agent-cli = import ./pkgs/hermes-agent/checks.nix {
+            inherit pkgs;
+            hermes = self.packages.${system}.hermes-agent;
+          };
+        }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           kiri-shell-profiles = import ./pkgs/kiri/tests.nix {
             inherit self home-manager pkgs;
