@@ -1,3 +1,30 @@
+diff --git a/agent/lsp/install.py b/agent/lsp/install.py
+index 3933b8f..47be304 100644
+--- a/agent/lsp/install.py
++++ b/agent/lsp/install.py
+@@ -156,6 +156,9 @@ def try_install(pkg: str, strategy: str = "auto") -> Optional[str]:
+     Only ``"auto"`` installs; ``"manual"``/``"off"`` just probe for an existing
+     binary.  Results are cached per package and concurrent calls are serialized.
+     """
++    if __file__.startswith("/nix/store/"):
++        bin_name = INSTALL_RECIPES.get(pkg, {}).get("bin", pkg)
++        return shutil.which(bin_name)
+     if strategy != "auto":
+         return _existing_binary(INSTALL_RECIPES.get(pkg, {}).get("bin", pkg))
+     if pkg in _install_results:
+diff --git a/gateway/platforms/whatsapp_common.py b/gateway/platforms/whatsapp_common.py
+index 41fd183..060034b 100644
+--- a/gateway/platforms/whatsapp_common.py
++++ b/gateway/platforms/whatsapp_common.py
+@@ -373,6 +373,8 @@ class WhatsAppBridgeUnavailable(RuntimeError):
+ def resolve_whatsapp_bridge_dir() -> Path:
+     """Bridge directory for CLI and adapter. A sealed desktop bundle or read-only
+     install tree (e.g. Docker /opt/hermes) is mirrored to HERMES_HOME so npm install works."""
++    if __file__.startswith("/nix/store/"):
++        raise WhatsAppBridgeUnavailable("The WhatsApp Web bridge is not packaged by pkgsnix.")
+     import shutil
+     from hermes_cli._startup_fast import project_root_str
+     from hermes_cli.steward import is_bundled_payload
 diff --git a/hermes_cli/browser_runtime.py b/hermes_cli/browser_runtime.py
 index e6b9099..0c19f80 100644
 --- a/hermes_cli/browser_runtime.py
@@ -23,6 +50,32 @@ index e6b9099..0c19f80 100644
      from hermes_platform.host.runtime import is_termux
 
      if pinned := _configured_executable():  # the pin wins over every other source, so name it
+diff --git a/hermes_cli/default_plugins.py b/hermes_cli/default_plugins.py
+index ee6a547..e72176e 100644
+--- a/hermes_cli/default_plugins.py
++++ b/hermes_cli/default_plugins.py
+@@ -296,6 +296,8 @@ def fetch_policy(home: Path) -> str:
+     ``"unreadable"`` for *home* (managed overlay applied). Nothing is fetched unless allowed, but an
+     unreadable config keeps the home owed, so a repaired file is picked up. Read without binding the
+     profile: a whole-profile bind at boot would freeze the launch environment before boot sets it up."""
++    if __file__.startswith("/nix/store/"):
++        return "denied"
+     if os.environ.get("HERMES_DISABLE_LAZY_INSTALLS", "").strip().lower() in ("1", "true", "yes"):
+         return "denied"
+     from gateway.config_loader import read_yaml_layers
+diff --git a/hermes_cli/main_desktop.py b/hermes_cli/main_desktop.py
+index 16801c4..cc29e6e 100644
+--- a/hermes_cli/main_desktop.py
++++ b/hermes_cli/main_desktop.py
+@@ -1696,6 +1696,8 @@ def _run_desktop_one_shot(args: argparse.Namespace, desktop_dir: Path, *, bundle
+
+ def cmd_gui(args: argparse.Namespace):
+     """Build and launch the native Electron desktop GUI."""
++    if __file__.startswith("/nix/store/"):
++        sys.exit("Hermes Desktop is not part of the pkgsnix CLI package.")
+     from hermes_cli.main import PROJECT_ROOT
+     from hermes_cli.source_build import prepare_source_dependencies, source_build_env
+     desktop_dir = PROJECT_ROOT / "apps" / "desktop"
 diff --git a/hermes_cli/plugins_cadence.py b/hermes_cli/plugins_cadence.py
 index 1591472..0a2cc2f 100644
 --- a/hermes_cli/plugins_cadence.py
@@ -94,6 +147,20 @@ index 8098048..7937551 100644
              manifest_file = next((f for f in (child / "plugin.yaml", child / "plugin.yml") if f.exists()), None)
              portable_file = child / "plugin.json"
              has_portable = portable_file.exists() or portable_file.is_symlink()
+diff --git a/hermes_cli/skills_hub.py b/hermes_cli/skills_hub.py
+index a88ec64..8bfc2f2 100644
+--- a/hermes_cli/skills_hub.py
++++ b/hermes_cli/skills_hub.py
+@@ -903,6 +903,9 @@ def _install_skill(identifier: str, category: str, force: bool, c: Console, skip
+         # Read only when the restore fails or raises: either way it was a bundled install, not a hub one.
+         attempt.update(failure_class="filesystem_error", origin="bundled")
+         return _install_bundled(c, builtin, invalidate_cache)
++    if __file__.startswith("/nix/store/"):
++        c.print("Remote skill installs are managed by Nix; declare the skill in the Nix configuration.")
++        return None, "failed", False
+     attempt["registry"] = "unresolved"
+     sources = _pinned_sources(c, _sources(), source_id, identifier)
+     if sources is None:
 diff --git a/hermes_cli/source_check.py b/hermes_cli/source_check.py
 index a863381..3f804b3 100644
 --- a/hermes_cli/source_check.py
@@ -162,3 +229,16 @@ index 790e5b0..6c6711e 100644
      if missing and not explicit and not lazy_installs_allowed():
          raise _refuse_lazy(name, ", ".join(p.name for p in missing))
      if missing:
+diff --git a/tools/skills_hub_install.py b/tools/skills_hub_install.py
+index 4ae1849..5338896 100644
+--- a/tools/skills_hub_install.py
++++ b/tools/skills_hub_install.py
+@@ -313,6 +313,8 @@ def check_for_skill_updates(
+     satisfy the fetch and silently reassign provenance (names are not
+     namespaced across registries), so a missing adapter reports "unavailable".
+     """
++    if __file__.startswith("/nix/store/"):
++        return []
+     from tools.skills_hub import HubLockFile
+     from tools.skills_hub_search import create_source_router
+     lock = lock or HubLockFile()

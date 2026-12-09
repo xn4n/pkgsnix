@@ -42,13 +42,16 @@ loaded only from Nix store symlinks, such as those installed by
 `services.hermes-agent.extraPlugins`. The local browser only accepts a
 Nix-store executable. Upstream disables metrics collection and upload by
 default; providing model or tool credentials does not enable those settings.
+The package also refuses Skills Hub downloads/updates, automatic LSP
+installation, and the unpackaged WhatsApp Web bridge. Built-in and
+user-authored skills still work; add language servers with Nix.
 
 The package does not sandbox commands executed by the agent or by explicitly
 configured MCP servers. In particular, an MCP command such as `npx` that is
 explicitly configured can download its own code. Use a Nix-provided executable
-for local MCP servers. The optional skill catalog and other runtime
-integrations have not been audited as part of the Nix-only policy, so this
-package remains partial. Local profiles, memory, and existing plugin files
+for local MCP servers. Only the covered setup and runtime paths are enforced so far; other optional
+integrations, including local model and voice assets, have not been audited,
+so this package remains partial. Local profiles, memory, and existing plugin files
 are not deleted.
 
 ## Usage

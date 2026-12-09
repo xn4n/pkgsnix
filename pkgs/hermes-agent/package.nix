@@ -16,7 +16,8 @@ let
           let
             workspace = uv2nix.lib.workspace.loadWorkspace args;
           in
-          workspace // {
+          workspace
+          // {
             mkPyprojectOverlay =
               overlayArgs:
               lib.composeExtensions (workspace.mkPyprojectOverlay overlayArgs) (
