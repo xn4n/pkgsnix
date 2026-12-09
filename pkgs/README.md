@@ -42,7 +42,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [google-drive](google-drive) | [partial](google-drive/README.md#not-fully-nix-controlled) | – | darwin |
 | [helium](helium) | [partial](helium/README.md#not-fully-nix-controlled) | full | home |
 | [herdr](herdr) | full | full | darwin, nixos |
-| [hermes-agent](hermes-agent) | – | full (x86_64 only) | home, nixos |
+| [hermes-agent](hermes-agent) | – | [partial](hermes-agent#not-fully-nix-controlled) (x86_64 only) | home, nixos |
 | [kiri](kiri) | [partial](kiri/README.md#not-fully-nix-controlled) | – | home |
 | [leaf](leaf) | full | full | – |
 | [lite-xl](lite-xl) | full | – | – |

@@ -22,6 +22,9 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
   instead uses nixpkgs' Python packages with a few overrides and ships every
   messaging extra (Discord, Slack, Matrix, ...); this package has Telegram
   only.
+- Installs the agent CLI, not the standalone Hermes Desktop application.
+  Upstream's minimal derivation still includes terminal UI and web assets;
+  no Electron runtime is in the checked CLI closure.
 - `version` is set from `hashes.json`; upstream's Nix package otherwise
   reports `0.0.0`.
 - `meta.platforms` is `x86_64-linux` only, so other CI runners skip the build
@@ -30,6 +33,26 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
 **How it's installed:** built by upstream's own Nix flake, which compiles
 it. CI builds it for `x86_64-linux` and pushes it to `nan.cachix.org`, so a
 configuration with that cache downloads it instead (see Usage).
+
+## Not fully Nix-controlled
+
+On Linux x86-64, the package disables Hermes version checks, automatic
+runtime-tool installs, and plugin installation/update. Directory plugins are
+loaded only from Nix store symlinks, such as those installed by
+`services.hermes-agent.extraPlugins`. The local browser only accepts a
+Nix-store executable. Upstream disables metrics collection and upload by
+default; providing model or tool credentials does not enable those settings.
+The package also refuses Skills Hub downloads/updates, automatic LSP
+installation, and the unpackaged WhatsApp Web bridge. Built-in and
+user-authored skills still work; add language servers with Nix.
+
+The package does not sandbox commands executed by the agent or by explicitly
+configured MCP servers. In particular, an MCP command such as `npx` that is
+explicitly configured can download its own code. Use a Nix-provided executable
+for local MCP servers. Only the covered setup and runtime paths are enforced so far; other optional
+integrations, including local model and voice assets, have not been audited,
+so this package remains partial. Local profiles, memory, and existing plugin files
+are not deleted.
 
 ## Usage
 
@@ -105,26 +128,21 @@ What differs:
 - With `gateway.enable` the unit is `hermes-agent`, which Hermes' CLI does
   not know: `hermes gateway status` reports "Running manually". Use
   `hermesGatewayUnit` (below) for the Tier 1 unit.
-- The browser tool runs a full Chromium. Unless `browser.executable_path`
-  names one, Hermes downloads its own pinned Chromium build (about 170 MB)
-  on first use, a generic Linux binary rather than one from Nix. Point it at
-  a browser from Nix instead, which Hermes then never downloads over. Any
-  Chromium-based one works, such as this flake's Helium:
+- The local browser does not auto-install Chromium. Set
+  `browser.executable_path` to a Chromium executable from Nix, for example:
 
   ```nix
   services.hermes-agent.settings.browser.executable_path =
     lib.getExe pkgs.xn4n.helium;
   ```
+
 - Each switch merges `settings` (and `terminal.cwd` from `workingDirectory`)
   into `config.yaml`; other keys set with the CLI stay. `.env` is only
   touched when `environment` or `environmentFiles` is set.
 
-Hermes' update check compares with the latest stable release, like Tier 1:
-without a git checkout it would follow upstream's main branch and always
-report an update. Hermes refuses `hermes update --set-channel` on Nix, so
-each switch writes the `update.installs.<id>` record for the current store
-path to `config.yaml` (`stable-channel.py`). A new release shows as "Update
-available"; take it with `nix flake update xn4n` and a rebuild.
+Hermes does not check for releases from the CLI or gateway. Check for and
+apply upgrades through the Nix flake instead. To add optional Python
+integrations, set `services.hermes-agent.extraDependencyGroups` and rebuild.
 
 Set `services.hermes-agent.nixManagesConfig = true` for upstream's managed
 mode instead: the CLI refuses config changes, and the services see only
@@ -213,6 +231,10 @@ release. Only the packages in `ci/cached-packages.sh` go to the cache. Run `upda
 
 On a bump, check:
 
+- The `hermes-agent-cli` check runs the CLI and gateway help, imports the
+  Telegram, MCP, and scheduler dependencies, and rejects Desktop/Electron in
+  the runtime closure. It also verifies that runtime installation, upstream
+  checks and a non-Nix browser executable are refused.
 - `hermes --version` shows the new version, not `0.0.0` (upstream may change
   the `version` argument of `nix/hermes-agent.nix`).
 - The groups still exist in upstream's `uv.lock`.

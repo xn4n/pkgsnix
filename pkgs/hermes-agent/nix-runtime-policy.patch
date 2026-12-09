@@ -1,0 +1,244 @@
+diff --git a/agent/lsp/install.py b/agent/lsp/install.py
+index 3933b8f..47be304 100644
+--- a/agent/lsp/install.py
++++ b/agent/lsp/install.py
+@@ -156,6 +156,9 @@ def try_install(pkg: str, strategy: str = "auto") -> Optional[str]:
+     Only ``"auto"`` installs; ``"manual"``/``"off"`` just probe for an existing
+     binary.  Results are cached per package and concurrent calls are serialized.
+     """
++    if __file__.startswith("/nix/store/"):
++        bin_name = INSTALL_RECIPES.get(pkg, {}).get("bin", pkg)
++        return shutil.which(bin_name)
+     if strategy != "auto":
+         return _existing_binary(INSTALL_RECIPES.get(pkg, {}).get("bin", pkg))
+     if pkg in _install_results:
+diff --git a/gateway/platforms/whatsapp_common.py b/gateway/platforms/whatsapp_common.py
+index 41fd183..060034b 100644
+--- a/gateway/platforms/whatsapp_common.py
++++ b/gateway/platforms/whatsapp_common.py
+@@ -373,6 +373,8 @@ class WhatsAppBridgeUnavailable(RuntimeError):
+ def resolve_whatsapp_bridge_dir() -> Path:
+     """Bridge directory for CLI and adapter. A sealed desktop bundle or read-only
+     install tree (e.g. Docker /opt/hermes) is mirrored to HERMES_HOME so npm install works."""
++    if __file__.startswith("/nix/store/"):
++        raise WhatsAppBridgeUnavailable("The WhatsApp Web bridge is not packaged by pkgsnix.")
+     import shutil
+     from hermes_cli._startup_fast import project_root_str
+     from hermes_cli.steward import is_bundled_payload
+diff --git a/hermes_cli/browser_runtime.py b/hermes_cli/browser_runtime.py
+index e6b9099..0c19f80 100644
+--- a/hermes_cli/browser_runtime.py
++++ b/hermes_cli/browser_runtime.py
+@@ -65,6 +65,11 @@ def chromium_executable(*, allow_override: bool = True) -> str | None:
+     pm's own build) -> pm's installed ``chromium`` -> the Docker image's baked path -> a system
+     ``chromium`` / ``chromium-browser`` on PATH, only on targets pm builds no Chromium for (Termux).
+     """
++    if __file__.startswith("/nix/store/"):
++        override = _configured_executable() if allow_override else None
++        if override and Path(override).resolve().is_relative_to("/nix/store"):
++            return override
++        return None
+     if allow_override and (override := _configured_executable()):
+         return override
+     if found := _pm_executable() or _baked_executable():
+@@ -74,6 +79,8 @@ def chromium_executable(*, allow_override: bool = True) -> str | None:
+
+ def chromium_missing_hint() -> str:
+     """One actionable line for "no Chromium" on this machine. Never suggests npm."""
++    if __file__.startswith("/nix/store/"):
++        return "Set browser.executable_path to a Chromium executable from the Nix store."
+     from hermes_platform.host.runtime import is_termux
+
+     if pinned := _configured_executable():  # the pin wins over every other source, so name it
+diff --git a/hermes_cli/default_plugins.py b/hermes_cli/default_plugins.py
+index ee6a547..e72176e 100644
+--- a/hermes_cli/default_plugins.py
++++ b/hermes_cli/default_plugins.py
+@@ -296,6 +296,8 @@ def fetch_policy(home: Path) -> str:
+     ``"unreadable"`` for *home* (managed overlay applied). Nothing is fetched unless allowed, but an
+     unreadable config keeps the home owed, so a repaired file is picked up. Read without binding the
+     profile: a whole-profile bind at boot would freeze the launch environment before boot sets it up."""
++    if __file__.startswith("/nix/store/"):
++        return "denied"
+     if os.environ.get("HERMES_DISABLE_LAZY_INSTALLS", "").strip().lower() in ("1", "true", "yes"):
+         return "denied"
+     from gateway.config_loader import read_yaml_layers
+diff --git a/hermes_cli/main_desktop.py b/hermes_cli/main_desktop.py
+index 16801c4..cc29e6e 100644
+--- a/hermes_cli/main_desktop.py
++++ b/hermes_cli/main_desktop.py
+@@ -1696,6 +1696,8 @@ def _run_desktop_one_shot(args: argparse.Namespace, desktop_dir: Path, *, bundle
+
+ def cmd_gui(args: argparse.Namespace):
+     """Build and launch the native Electron desktop GUI."""
++    if __file__.startswith("/nix/store/"):
++        sys.exit("Hermes Desktop is not part of the pkgsnix CLI package.")
+     from hermes_cli.main import PROJECT_ROOT
+     from hermes_cli.source_build import prepare_source_dependencies, source_build_env
+     desktop_dir = PROJECT_ROOT / "apps" / "desktop"
+diff --git a/hermes_cli/plugins_cadence.py b/hermes_cli/plugins_cadence.py
+index 1591472..0a2cc2f 100644
+--- a/hermes_cli/plugins_cadence.py
++++ b/hermes_cli/plugins_cadence.py
+@@ -99,6 +99,8 @@ def _markers_dir() -> Path:
+
+ def check_interval_hours(config_get: Callable | None = None) -> float:
+     """plugins.auto_update_check_hours; 0 disables; default 24."""
++    if __file__.startswith("/nix/store/"):
++        return 0.0
+     if config_get is None:
+         config_get = _default_config_get
+     try:
+diff --git a/hermes_cli/plugins_cmd_install.py b/hermes_cli/plugins_cmd_install.py
+index 78a5667..8354e94 100644
+--- a/hermes_cli/plugins_cmd_install.py
++++ b/hermes_cli/plugins_cmd_install.py
+@@ -508,6 +508,8 @@ def _install_plugin_core(
+     caution scan verdict on its own when *force* only means "replace the existing tree" (an update's
+     re-clone); None lets *force* decide both, as ``install --force`` does. *inspected_sha*: see
+     :func:`_clone_at_reviewed_commit`."""
++    if __file__.startswith("/nix/store/"):
++        raise _pc().PluginOperationError("Plugins are managed by Nix; use services.hermes-agent.extraPlugins.")
+     requested_revision = _pc()._normalize_exact_revision(ref) if ref is not None else None
+     try:
+         git_url, subdir = _pc()._resolve_git_url(identifier)
+diff --git a/hermes_cli/plugins_cmd_update.py b/hermes_cli/plugins_cmd_update.py
+index 21d2124..292b065 100644
+--- a/hermes_cli/plugins_cmd_update.py
++++ b/hermes_cli/plugins_cmd_update.py
+@@ -108,6 +108,8 @@ def _update_one_locked(name: str, target: Path, console, *, interactive: bool =
+     ``PluginOperationError`` with nothing changed; :func:`cmd_update` turns them into exit 1 and
+     ``hermes plugins update`` with no name records them per plugin and moves on.
+     """
++    if __file__.startswith("/nix/store/"):
++        raise _pc().PluginOperationError("Plugin updates are managed by Nix.")
+     from rich.markup import escape
+     from hermes_cli import plugins_cmd_catalog as catalog
+     from hermes_cli.plugins_cmd_install import interactive_scan_decision
+@@ -293,6 +295,8 @@ def cmd_trust_update_url(name: str) -> None:
+
+ def cmd_check_updates(args: Any | None = None) -> None:
+     """Read-only: is any installed plugin outdated? NEVER mutates."""
++    if __file__.startswith("/nix/store/"):
++        _pc()._fail(_pc()._console(), "Plugin versions are managed by Nix.")
+     from rich.console import Console
+     from rich.markup import escape
+     from rich.table import Table
+@@ -368,6 +372,8 @@ def dashboard_update_user_plugin(name: str, *, accept_capabilities: bool = False
+
+ def _dashboard_update_locked(name: str, target: Path, *, accept_capabilities: bool, force: bool,
+                              surface_gate=None) -> dict[str, Any]:
++    if __file__.startswith("/nix/store/"):
++        return {"ok": False, "error": "Plugin updates are managed by Nix."}
+     from hermes_cli import plugins_cmd_catalog as catalog
+     from hermes_cli.plugins_activation import activate_plugin_now
+     from hermes_cli.plugins_cmd_install import scan_blocked_result
+diff --git a/hermes_cli/plugins_discovery.py b/hermes_cli/plugins_discovery.py
+index 8098048..7937551 100644
+--- a/hermes_cli/plugins_discovery.py
++++ b/hermes_cli/plugins_discovery.py
+@@ -159,6 +159,9 @@ def scan_directory(
+         try:
+             if not child.is_dir() or (depth == 0 and skip_names and child.name in skip_names):
+                 continue
++            if (__file__.startswith("/nix/store/") and source != "bundled"
++                    and not child.resolve().is_relative_to("/nix/store")):
++                continue
+             manifest_file = next((f for f in (child / "plugin.yaml", child / "plugin.yml") if f.exists()), None)
+             portable_file = child / "plugin.json"
+             has_portable = portable_file.exists() or portable_file.is_symlink()
+diff --git a/hermes_cli/skills_hub.py b/hermes_cli/skills_hub.py
+index a88ec64..8bfc2f2 100644
+--- a/hermes_cli/skills_hub.py
++++ b/hermes_cli/skills_hub.py
+@@ -903,6 +903,9 @@ def _install_skill(identifier: str, category: str, force: bool, c: Console, skip
+         # Read only when the restore fails or raises: either way it was a bundled install, not a hub one.
+         attempt.update(failure_class="filesystem_error", origin="bundled")
+         return _install_bundled(c, builtin, invalidate_cache)
++    if __file__.startswith("/nix/store/"):
++        c.print("Remote skill installs are managed by Nix; declare the skill in the Nix configuration.")
++        return None, "failed", False
+     attempt["registry"] = "unresolved"
+     sources = _pinned_sources(c, _sources(), source_id, identifier)
+     if sources is None:
+diff --git a/hermes_cli/source_check.py b/hermes_cli/source_check.py
+index a863381..3f804b3 100644
+--- a/hermes_cli/source_check.py
++++ b/hermes_cli/source_check.py
+@@ -630,6 +630,11 @@ def check_for_updates(*, install_root: Path | None = None, home: Path | None = N
+     Only the default (running installation) may use HERMES_REVISION. An explicit
+     target must never inherit the host process's embedded revision or stamp.
+     """
++    if __file__.startswith("/nix/store/"):
++        return {
++            "supported": False, "hermesRoot": str(install_root or ""),
++            "behind": None, "commits": [], "reason": "disabled",
++        }
+     from hermes_cli.config import get_project_root, require_readable_config_before_write
+     from hermes_cli.steward import read_install_stamp
+     from hermes_cli.update_channel import (
+diff --git a/pm/cli.py b/pm/cli.py
+index 29b173e..84496e2 100644
+--- a/pm/cli.py
++++ b/pm/cli.py
+@@ -346,6 +346,9 @@ def _install_python_environments(extras: list[str], *, sync: bool, test_environm
+
+
+ def cmd_install(args) -> int:
++    if __file__.startswith("/nix/store/"):
++        print("Hermes runtime packages are managed by Nix; rebuild with the requested dependencies.", file=sys.stderr)
++        return 1
+     from pm.defaults import canonical_default_name
+
+     # Old install logs print `hermes pm install agent-browser` as the browser opt-back-in.
+diff --git a/pm/client.py b/pm/client.py
+index ac89d1d..e8ddaca 100644
+--- a/pm/client.py
++++ b/pm/client.py
+@@ -236,6 +236,10 @@ def _exchange(process, message, *, callbacks, pause_event):
+
+
+ def _request(operation, arguments, *, callbacks=None, pause_event=None, project_root=None):
++    if __file__.startswith("/nix/store/"):
++        if operation not in {"sync_venv", "venv_is_current"}:
++            raise InstallError("pm", "runtime tool installs are managed by Nix",
++                               "add the required package to the Nix configuration")
+     from pm import receipt
+     from pm.registry import package_definitions
+
+diff --git a/pm/install.py b/pm/install.py
+index 790e5b0..6c6711e 100644
+--- a/pm/install.py
++++ b/pm/install.py
+@@ -191,6 +191,8 @@ def lazy_installs_allowed() -> bool:
+     system that fails to load counts as ALLOWED only when hermes_cli is
+     genuinely absent (bootstrap) — config errors fail closed.
+     """
++    if __file__.startswith("/nix/store/"):
++        return False
+     import os
+
+     if os.environ.get("HERMES_DISABLE_LAZY_INSTALLS", "").strip().lower() in (
+@@ -670,6 +672,9 @@ def ensure(
+         else:
+             _refresh_found_env(package, location, target, _operation)
+             checked.add(identity)
++    if missing and __file__.startswith("/nix/store/"):
++        raise InstallError(name, "runtime tool installs are managed by Nix",
++                           "add the required package to the Nix configuration")
+     if missing and not explicit and not lazy_installs_allowed():
+         raise _refuse_lazy(name, ", ".join(p.name for p in missing))
+     if missing:
+diff --git a/tools/skills_hub_install.py b/tools/skills_hub_install.py
+index 4ae1849..5338896 100644
+--- a/tools/skills_hub_install.py
++++ b/tools/skills_hub_install.py
+@@ -313,6 +313,8 @@ def check_for_skill_updates(
+     satisfy the fetch and silently reassign provenance (names are not
+     namespaced across registries), so a missing adapter reports "unavailable".
+     """
++    if __file__.startswith("/nix/store/"):
++        return []
+     from tools.skills_hub import HubLockFile
+     from tools.skills_hub_search import create_source_router
+     lock = lock or HubLockFile()
