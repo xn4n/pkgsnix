@@ -36,16 +36,20 @@ configuration with that cache downloads it instead (see Usage).
 
 ## Not fully Nix-controlled
 
-On Linux x86-64, the CLI can still check for upstream releases. Hermes
-detects its Nix installation and directs package updates to Nix rather than
-replacing the store copy; the Home Manager module records the stable update
-channel. Full control would require disabling upstream's passive update
-checks for the CLI and gateway, not merely pinning the package.
+On Linux x86-64, the package disables Hermes version checks, automatic
+runtime-tool installs, and plugin installation/update. Directory plugins are
+loaded only from Nix store symlinks, such as those installed by
+`services.hermes-agent.extraPlugins`. The local browser only accepts a
+Nix-store executable. Upstream disables metrics collection and upload by
+default; providing model or tool credentials does not enable those settings.
 
-Browser and plugin state is outside the package in `HERMES_HOME`. The browser
-can download Chromium on first use unless a Nix-provided executable is set
-(see Usage). Optional plugins installed at runtime are not pinned by this
-flake. Keep executable dependencies in Nix where available.
+The package does not sandbox commands executed by the agent or by explicitly
+configured MCP servers. In particular, an MCP command such as `npx` that is
+explicitly configured can download its own code. Use a Nix-provided executable
+for local MCP servers. The optional skill catalog and other runtime
+integrations have not been audited as part of the Nix-only policy, so this
+package remains partial. Local profiles, memory, and existing plugin files
+are not deleted.
 
 ## Usage
 
@@ -121,26 +125,21 @@ What differs:
 - With `gateway.enable` the unit is `hermes-agent`, which Hermes' CLI does
   not know: `hermes gateway status` reports "Running manually". Use
   `hermesGatewayUnit` (below) for the Tier 1 unit.
-- The browser tool runs a full Chromium. Unless `browser.executable_path`
-  names one, Hermes downloads its own pinned Chromium build (about 170 MB)
-  on first use, a generic Linux binary rather than one from Nix. Point it at
-  a browser from Nix instead, which Hermes then never downloads over. Any
-  Chromium-based one works, such as this flake's Helium:
+- The local browser does not auto-install Chromium. Set
+  `browser.executable_path` to a Chromium executable from Nix, for example:
 
   ```nix
   services.hermes-agent.settings.browser.executable_path =
     lib.getExe pkgs.xn4n.helium;
   ```
+
 - Each switch merges `settings` (and `terminal.cwd` from `workingDirectory`)
   into `config.yaml`; other keys set with the CLI stay. `.env` is only
   touched when `environment` or `environmentFiles` is set.
 
-Hermes' update check compares with the latest stable release, like Tier 1:
-without a git checkout it would follow upstream's main branch and always
-report an update. Hermes refuses `hermes update --set-channel` on Nix, so
-each switch writes the `update.installs.<id>` record for the current store
-path to `config.yaml` (`stable-channel.py`). A new release shows as "Update
-available"; take it with `nix flake update xn4n` and a rebuild.
+Hermes does not check for releases from the CLI or gateway. Check for and
+apply upgrades through the Nix flake instead. To add optional Python
+integrations, set `services.hermes-agent.extraDependencyGroups` and rebuild.
 
 Set `services.hermes-agent.nixManagesConfig = true` for upstream's managed
 mode instead: the CLI refuses config changes, and the services see only
@@ -231,7 +230,8 @@ On a bump, check:
 
 - The `hermes-agent-cli` check runs the CLI and gateway help, imports the
   Telegram, MCP, and scheduler dependencies, and rejects Desktop/Electron in
-  the runtime closure.
+  the runtime closure. It also verifies that runtime installation, upstream
+  checks and a non-Nix browser executable are refused.
 - `hermes --version` shows the new version, not `0.0.0` (upstream may change
   the `version` argument of `nix/hermes-agent.nix`).
 - The groups still exist in upstream's `uv.lock`.

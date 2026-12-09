@@ -135,16 +135,6 @@ in
           self.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent;
     }
 
-    (lib.mkIf cfg.enable {
-      # Without a git checkout Hermes follows upstream's main branch and keeps
-      # reporting an update. Compare with the latest stable release instead.
-      home.activation.hermesAgentStableChannel = lib.hm.dag.entryAfter [ "hermesAgentSetup" ] ''
-        run env HERMES_HOME=${lib.escapeShellArg cfg.hermesHome} \
-          ${(common.effectivePackage cfg).hermesVenv}/bin/python3 -I ${./stable-channel.py} \
-          ${lib.escapeShellArg "${cfg.hermesHome}/config.yaml"}
-      '';
-    })
-
     # The rest of the gateway unit `hermes gateway install` writes on Tier 1
     # (generate_systemd_unit in hermes_cli/gateway.py). Without the stop mark
     # Hermes takes every `systemctl stop` or restart, a switch included, for
@@ -226,7 +216,6 @@ in
           [
             "reloadSystemd"
             "hermesAgentUnmanaged"
-            "hermesAgentStableChannel"
           ]
           ''
             export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
