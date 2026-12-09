@@ -1,12 +1,12 @@
 {
-  "version": "0.1.20+core.0.1.23+cli.0.9.5",
-  "app": "0.1.20",
+  "version": "0.1.21+core.0.1.23+cli.0.9.5",
+  "app": "0.1.21",
   "core": "0.1.23",
   "cli": "0.9.5",
   "hashes": {
-    "app-aarch64-darwin": "sha256-iT0H5VpY7beP0rs5itGfZDYaz5wQpPVUOPU2gC03b7A=",
-    "app-x86_64-linux": "sha256-1Supe3KzGeBFe8z5dInL6ltjb9v7+OUHMvt9F8K80tQ=",
-    "app-aarch64-linux": "sha256-3tJ61/weI5MqTblR9Ctrj3kZvVdHf+PL3IovaZIqb/Q=",
+    "app-aarch64-darwin": "sha256-F+eMzrUmpX9/KSkv4I/WR51xaugeRs1AIsWcr9QEXEE=",
+    "app-x86_64-linux": "sha256-vNUFWyMJJozdnn+ktt36Pjq8XG/7Ez3L5hzqRKSlHTU=",
+    "app-aarch64-linux": "sha256-z19gdynL0qZxQs7q37CAbO8HxzZ+TofcOADlPvuLv6I=",
     "core-aarch64-darwin": "sha256-QmJ8uTKNGBuAqqgvZOT0BP198S+fjHIyadcgjV6nbQk=",
     "core-x86_64-linux": "sha256-wneaGD2NrlGD4Io0krf8sk6V1domOGQoNlqISpwCBm0=",
     "core-aarch64-linux": "sha256-fqLUo+0dW4uTMx9yZmqr9uIZ3HPBeRqEq0/0pu+TSD0=",
