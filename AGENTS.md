@@ -140,8 +140,8 @@ sandbox it doesn't ship, is an option that is off by default.
 
 ## Full Nix control
 
-A package is accepted into `pkgs/` only if Nix controls all of it: its
-version, its updates, its configuration and its telemetry. This is judged
+A package is accepted into `pkgs/` only if Nix controls all of the program:
+its version, its updates and its telemetry. This is judged
 separately on each platform the package supports (macOS and Linux): a package
 can be fully controlled on one and partial on the other. Concretely:
 
@@ -155,6 +155,13 @@ can be fully controlled on one and partial on the other. Concretely:
 - Behavior that cannot be switched off (an updater that re-enables itself, an
   update path that shares a host or protocol with working features, a
   signature that forbids patching) is a gap, even if the package works.
+
+Runtime configuration that the user supplies is not part of this. A program
+that, as configured, fetches data (resolver lists, blocklists, feeds) or
+writes local logs is doing its job, not escaping Nix, as long as the package
+doesn't turn that on by itself and the data never replaces code. A switch for
+an update check, a self-update or telemetry that only the program's own
+configuration holds is still a gap: those concern the program, not its data.
 
 A half-way package is worse than none: a README that says "off" while the
 app still checks or updates misleads the user. So a package that fails any
