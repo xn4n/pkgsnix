@@ -23,8 +23,31 @@ nix run github:xn4n/pkgsnix#dnscrypt-proxy -- -version
 
 The upstream example TOML and related files are under
 `share/dnscrypt-proxy` in the package output. Copy the examples to a writable
-configuration directory before adapting them. There is no launchd or systemd
-module in this package, and installing it does not change system DNS.
+configuration directory before adapting them. Installing just the package does
+not start a service or change system DNS. There is no macOS launchd module.
+
+### NixOS service
+
+```nix
+{
+  imports = [ inputs.xn4n.nixosModules.dnscrypt-proxy ];
+  services.dnscrypt-proxy.enable = true;
+}
+```
+
+The module uses the native NixOS systemd unit and defaults to the pkgsnix
+binary, with no overlay required. It listens on `127.0.0.1:53` by default.
+As with the native NixOS module, enabling it sets the system nameserver to
+`127.0.0.1` by default; set `networking.nameservers` explicitly when using
+another system resolver. Port 53 must not already be in use on that address.
+
+`services.dnscrypt-proxy.settings` overrides the bundled release's example.
+Use `upstreamDefaults = false` for a configuration from scratch or `configFile`
+for a complete custom TOML file. In generated configuration, relative
+resolver-list cache filenames are placed under `/var/cache/dnscrypt-proxy`.
+For a custom `configFile`, specify writable absolute cache paths there.
+Optional log files should use absolute paths under `/var/log/dnscrypt-proxy`;
+without a configured log file the service logs to the journal.
 
 ## Configuration
 

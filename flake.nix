@@ -265,6 +265,11 @@
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           lint = import ./checks/lint.nix { inherit lib pkgs; };
           pkg-signature-sync = import ./verify/pkg-signature-sync.nix { inherit pkgs; };
+          dnscrypt-proxy-nixos-config = import ./pkgs/dnscrypt-proxy/checks.nix {
+            inherit lib pkgs;
+            package = self.packages.${system}.dnscrypt-proxy;
+            config = (nixosModulesTest system).config;
+          };
           rex-home-modes = import ./pkgs/rex/checks.nix {
             inherit
               self
