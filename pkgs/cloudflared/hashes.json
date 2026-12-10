@@ -1,0 +1,8 @@
+{
+  "version": "2026.12.0",
+  "hashes": {
+    "aarch64-darwin": "sha256-iYw/u5ZgtWwbrcA+nLl46cUDwgbcnOYREm2mgd5ybWA=",
+    "aarch64-linux": "sha256-ETAivreX60ux+koy9FGqx+oBPb+tGlXuIrWcQkvy03M=",
+    "x86_64-linux": "sha256-Vac/QN+sm+5KO96D2Oj/k2S6NYFsSSGtypSdxPubo+8="
+  }
+}
