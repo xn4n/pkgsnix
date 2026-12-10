@@ -18,7 +18,7 @@ let
     if isDarwin then
       daemon.serviceConfig.UserName == "_dnscrypt-proxy"
       && daemon.serviceConfig.KeepAlive
-      && lib.hasInfix darwinCommand daemon.script
+      && lib.hasInfix (builtins.unsafeDiscardStringContext darwinCommand) daemon.script
     else
       unit.CacheDirectory == "dnscrypt-proxy" && unit.ExecStart == command;
 in
