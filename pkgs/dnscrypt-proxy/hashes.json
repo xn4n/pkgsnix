@@ -1,0 +1,11 @@
+{
+  "version": "2.1.21",
+  "hashes": {
+    "aarch64-darwin": "sha256-emKYA6DrmSAD7c+jfxZN3ZHJUDEV2FVdaiAl7syNrfA=",
+    "aarch64-darwin-signature": "sha256-pZNubcNcTJ7a96UG47u39/iBrUzaQ2pfZ9RQwcKAnjY=",
+    "aarch64-linux": "sha256-Iz9aLKQgrwchrhA/JdbWtbfrI0nAQ9Q5b4V5ACZhyXY=",
+    "aarch64-linux-signature": "sha256-9zmKxHiQMIgfRXeBnOt7R6nQp8FjcAlZRkB6mJaM1o4=",
+    "x86_64-linux": "sha256-IlYedIBm3lpKb8OD16a7CCbIlbUK/jQHeleE7uXiOMA=",
+    "x86_64-linux-signature": "sha256-C1mVYDrZXC7B1nS+ewLtm0A7T/pojghrjUqnICoNVMo="
+  }
+}
