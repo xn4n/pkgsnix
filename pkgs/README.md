@@ -32,6 +32,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [claude-code](claude-code) | full | full | – |
 | [claude-desktop](claude-desktop) | [partial](claude-desktop/README.md#not-fully-nix-controlled) | – | – |
 | [cloudflare-warp](cloudflare-warp) | full | full | darwin, nixos |
+| [cloudflared](cloudflared) | [partial](cloudflared/README.md#not-fully-nix-controlled) | [partial](cloudflared/README.md#not-fully-nix-controlled) | – |
 | [codex](codex) | full | full | home |
 | [cua-driver](cua-driver) | – | full | – |
 | [deepseek-harness](deepseek-harness) | full | full | – |
