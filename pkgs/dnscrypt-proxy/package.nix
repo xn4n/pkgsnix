@@ -39,6 +39,9 @@ stdenvNoCC.mkDerivation {
       -P RWTk1xXqcTODeYttYMCMLo0YJHaFEHn7a3akqHlb/7QvIQXHVPxKbjB5
   '';
 
+  # The macOS ZIP puts its files at the archive root; Linux uses a directory.
+  sourceRoot = if stdenvNoCC.hostPlatform.isDarwin then "." else null;
+
   dontConfigure = true;
   dontBuild = true;
   dontFixup = true;
