@@ -35,6 +35,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [codex](codex) | full | full | home |
 | [cua-driver](cua-driver) | – | full | – |
 | [deepseek-harness](deepseek-harness) | full | full | – |
+| [dnscrypt-proxy](dnscrypt-proxy) | [partial](dnscrypt-proxy/README.md#not-fully-nix-controlled) | [partial](dnscrypt-proxy/README.md#not-fully-nix-controlled) | – |
 | [firefox](firefox) | [partial](firefox/README.md#not-fully-nix-controlled) | full | home |
 | [ghostty](ghostty) | [partial](ghostty/README.md#not-fully-nix-controlled) | – | – |
 | [ghostty-tip](ghostty-tip) | [partial](ghostty-tip/README.md#not-fully-nix-controlled) | – | – |
