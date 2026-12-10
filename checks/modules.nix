@@ -47,6 +47,10 @@ in
                 settings.mcpServers = { };
               };
               cloudflare-warp.enable = true;
+              dnscrypt-proxy = {
+                enable = true;
+                settings.sources.public-resolvers.refresh_delay = 48;
+              };
               littlesnitch.enable = true;
               rayfish.enable = true;
               rex.enable = true;
@@ -97,6 +101,10 @@ in
           };
           services = {
             cloudflare-warp.enable = true;
+            dnscrypt-proxy = {
+              enable = true;
+              settings.sources.public-resolvers.refresh_delay = 48;
+            };
             rayfish.enable = true;
             santa.enable = true;
           };
