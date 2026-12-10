@@ -258,6 +258,11 @@
           };
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          dnscrypt-proxy-darwin-config = import ./pkgs/dnscrypt-proxy/checks.nix {
+            inherit lib pkgs;
+            package = self.packages.${system}.dnscrypt-proxy;
+            config = darwinModulesTest.config;
+          };
           kiri-shell-profiles = import ./pkgs/kiri/tests.nix {
             inherit self home-manager pkgs;
           };
