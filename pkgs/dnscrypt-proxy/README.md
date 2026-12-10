@@ -7,16 +7,6 @@ Packaged for Apple Silicon macOS and Linux on x86-64 and ARM64.
 **How it's installed:** native upstream binaries, verified with the upstream
 Minisign release key. No local compilation.
 
-## Not fully Nix-controlled
-
-On macOS and Linux this package installs the binary and configuration
-examples. It does not provision a service or enforce a runtime configuration.
-The operator supplies the configuration; for example, the upstream
-`[sources]` settings can fetch signed resolver lists at runtime, and the
-`[query_log]` settings can write local query logs. Resolver-list refreshes
-update data, not the executable. A Nix-managed service and configuration can
-pin resolver inputs and disable optional logging where required.
-
 ## Usage
 
 With the pkgsnix overlay enabled:
@@ -35,6 +25,15 @@ The upstream example TOML and related files are under
 `share/dnscrypt-proxy` in the package output. Copy the examples to a writable
 configuration directory before adapting them. There is no launchd or systemd
 module in this package, and installing it does not change system DNS.
+
+## Configuration
+
+Runtime behavior follows the supplied configuration, not the package. Each
+`[sources]` entry fetches a resolver list, verifies it against the entry's
+`minisign_key` and refreshes it every `refresh_delay` hours; a `file` in
+`[query_log]` or `[nx_log]` writes local query logs. Resolver lists are data
+and never replace the executable. A configuration with only `[static]`
+servers and no log `file` fetches no lists and writes no query logs.
 
 ## Updates and telemetry
 
