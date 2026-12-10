@@ -5,7 +5,8 @@
   nodejs-24-lts,
   importNpmLock,
   makeWrapper,
-  autoPatchelfHook,
+  patchelf,
+  libgcc,
   python3,
 }:
 
@@ -15,6 +16,11 @@ let
   npmRoot = ./install-lock;
   packageJson = lib.importJSON (npmRoot + "/package.json");
   isLinux = stdenv.hostPlatform.isLinux;
+  workerdPlatform = if stdenv.hostPlatform.isAarch64 then "linux-arm64" else "linux-64";
+  cxxPath = lib.makeLibraryPath [
+    stdenv.cc.cc.lib
+    libgcc
+  ];
 in
 assert packageJson.dependencies.cf == version;
 stdenvNoCC.mkDerivation {
@@ -30,8 +36,7 @@ stdenvNoCC.mkDerivation {
     makeWrapper
     python3
   ]
-  ++ lib.optional isLinux autoPatchelfHook;
-  buildInputs = lib.optionals isLinux [ stdenv.cc.cc.lib ];
+  ++ lib.optional isLinux patchelf;
 
   dontBuild = true;
   dontStrip = true;
@@ -43,16 +48,21 @@ stdenvNoCC.mkDerivation {
     chmod -R u+w "$out/lib/cf/node_modules/cf"
     python3 ${./nix-policy.py} "$out/lib/cf/node_modules/cf"
 
+    ${lib.optionalString isLinux ''
+      # Only workerd is an executable with a host interpreter. Leave Sharp
+      # and its bundled libvips byte-for-byte intact, including their
+      # relative library paths, and supply the Nix C++ runtime to Node.
+      patchelf --set-interpreter "${stdenv.cc.bintools.dynamicLinker}" \
+        --set-rpath "${lib.makeLibraryPath [ stdenv.cc.libc ]}" \
+        "$out/lib/cf/node_modules/@cloudflare/workerd-${workerdPlatform}/bin/workerd"
+    ''}
+
     makeWrapper ${nodejs}/bin/node "$out/bin/cf" \
       --add-flags "$out/lib/cf/node_modules/cf/bin/cf" \
       --prefix PATH : ${lib.makeBinPath [ nodejs ]} \
-      --set-default CLOUDFLARE_DEPENDENCIES_INSTRUMENTATION false
+      --set-default CLOUDFLARE_DEPENDENCIES_INSTRUMENTATION false ${lib.optionalString isLinux "--prefix LD_LIBRARY_PATH : ${cxxPath}"}
     ln -s cf "$out/bin/cloudflare"
     runHook postInstall
-  '';
-
-  preFixup = lib.optionalString isLinux ''
-    addAutoPatchelfSearchPath "$out/lib/cf/node_modules/@img"
   '';
 
   doInstallCheck = true;
@@ -73,8 +83,12 @@ stdenvNoCC.mkDerivation {
     grep -q 'managed through Nix' update.log
     (
       cd "$out/lib/cf"
-      ${nodejs}/bin/node -e "require('sharp'); import('miniflare')"
-      "${nodejs}/bin/node" node_modules/workerd/bin/workerd --version
+      ${lib.optionalString isLinux ''export LD_LIBRARY_PATH="${cxxPath}"''}
+      echo "Loading Sharp"
+      ${nodejs}/bin/node -e "require('sharp')"
+      echo "Loading Miniflare"
+      ${nodejs}/bin/node -e "import('miniflare')"
+      ${nodejs}/bin/node node_modules/workerd/bin/workerd --version
     )
     runHook postInstallCheck
   '';
