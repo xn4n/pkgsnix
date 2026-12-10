@@ -12,13 +12,8 @@ in
 assert cfg.package == package;
 assert service.CacheDirectory == "dnscrypt-proxy";
 assert service.ExecStart == "${lib.getExe package} -config ${cfg.configFile}";
-pkgs.runCommand "dnscrypt-proxy-nixos-config" {
-  nativeBuildInputs = [
-    pkgs.jq
-    pkgs.remarshal
-  ];
-} ''
-  toml2json ${cfg.configFile} | jq -e '
+pkgs.runCommand "dnscrypt-proxy-nixos-config" { } ''
+  ${pkgs.remarshal}/bin/toml2json ${cfg.configFile} | ${pkgs.jq}/bin/jq -e '
     .listen_addresses == ["127.0.0.1:53"] and
     .sources["public-resolvers"].refresh_delay == 48 and
     .sources["public-resolvers"].cache_file == "/var/cache/dnscrypt-proxy/public-resolvers.md" and
