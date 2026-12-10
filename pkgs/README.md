@@ -28,6 +28,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [atuin](atuin) | full | full | – |
 | [bend](bend) | full | full | – |
 | [brew](brew) | full | – | darwin |
+| [cf](cf) | full | full | – |
 | [chatgpt](chatgpt) | [partial](chatgpt/README.md#not-fully-nix-controlled) | – | darwin |
 | [claude-code](claude-code) | full | full | – |
 | [claude-desktop](claude-desktop) | [partial](claude-desktop/README.md#not-fully-nix-controlled) | – | – |

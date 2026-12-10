@@ -1,0 +1,8 @@
+{
+  "name": "cf-nix",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "cf": "1.0.0"
+  }
+}
