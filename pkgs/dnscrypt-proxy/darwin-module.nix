@@ -12,7 +12,13 @@ let
   package = self.packages.${system}.dnscrypt-proxy or pkgs.dnscrypt-proxy;
   cacheDirectory = config.users.users._dnscrypt-proxy.home;
   configFile = import ./config.nix {
-    inherit lib pkgs package cfg cacheDirectory;
+    inherit
+      lib
+      pkgs
+      package
+      cfg
+      cacheDirectory
+      ;
   };
 in
 {

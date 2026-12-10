@@ -10,7 +10,12 @@ let
   cfg = config.services.dnscrypt-proxy;
   package = self.packages.${pkgs.stdenv.hostPlatform.system}.dnscrypt-proxy;
   configFile = import ./config.nix {
-    inherit lib pkgs package cfg;
+    inherit
+      lib
+      pkgs
+      package
+      cfg
+      ;
     cacheDirectory = "/var/cache/dnscrypt-proxy";
   };
 in

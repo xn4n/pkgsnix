@@ -101,6 +101,10 @@ in
           };
           services = {
             cloudflare-warp.enable = true;
+            dnscrypt-proxy = {
+              enable = true;
+              settings.sources.public-resolvers.refresh_delay = 48;
+            };
             rayfish.enable = true;
             santa.enable = true;
           };
