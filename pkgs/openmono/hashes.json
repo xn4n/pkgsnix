@@ -1,7 +1,7 @@
 {
-  "version": "1.001",
+  "version": "1.002",
   "hashes": {
-    "OpenMono": "sha256-lDK1CMseeoOSYmFuaWfFjNr88Y0e9tukbRGsNpVjdHc=",
-    "OpenMonoNerd": "sha256-HOQfwJ7BgCROzBwV0B2it1X+SRKMR5ZLiiPnYx3A5mc="
+    "OpenMono": "sha256-KwfTgROJPYysY5irBdJ/Ngq1BdCkE+sYNN8No97RYTs=",
+    "OpenMonoNerd": "sha256-d+y+P6KSSFQ7Z5+KnbsWcHB0ND3+BvtCvSM/tdEVSeo="
   }
 }
