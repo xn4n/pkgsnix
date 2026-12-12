@@ -1,8 +1,8 @@
 {
-  "version": "26.49.20",
-  "build": "1135177246",
-  "url": "https://web.whatsapp.com/desktop/mac_native/release/?version=2.26.49.20&extension=zip&configuration=Release&branch=master&is_buck=true",
+  "version": "26.49.22",
+  "build": "1136118073",
+  "url": "https://web.whatsapp.com/desktop/mac_native/release/?version=2.26.49.22&extension=zip&configuration=Release&branch=master&is_buck=true",
   "hashes": {
-    "WhatsApp.app.zip": "sha256-+pOFY4AXbcSOlzOwa51z9yCpEATWv9s8zT/o3nJWDPc="
+    "WhatsApp.app.zip": "sha256-cnNpue/rQeTMLa7XTsVMFSGeSzRQNpI4baXGNVezEYw="
   }
 }
