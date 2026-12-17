@@ -1,7 +1,7 @@
 {
-  "version": "0.3.2",
-  "url": "https://download.runkiri.com/Kiri-0.3.2-arm64.tar.gz",
+  "version": "0.3.3",
+  "url": "https://download.runkiri.com/Kiri-0.3.3-arm64.tar.gz",
   "hashes": {
-    "Kiri.app.tar.gz": "sha256-IEgjkHMDl8SoSFhGBt4uro7Klf2JS7Xt/pE7D5XTm1c="
+    "Kiri.app.tar.gz": "sha256-Uw4Mji7dv0M1JVZwxA8fyJ3g+Y49mUa4YTLyKgIqlQA="
   }
 }
