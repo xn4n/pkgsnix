@@ -43,6 +43,7 @@ stdenvNoCC.mkDerivation {
       -P RWTk1xXqcTODeYttYMCMLo0YJHaFEHn7a3akqHlb/7QvIQXHVPxKbjB5
   '';
 
+  dontConfigure = true;
   dontBuild = true;
   dontFixup = true;
 
@@ -61,8 +62,16 @@ stdenvNoCC.mkDerivation {
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    actual="$("$out/bin/dnscrypt-proxy" -version)"
-    test "$actual" = "$version"
+    if actual="$("$out/bin/dnscrypt-proxy" -version 2>&1)"; then
+      if [ "$actual" != "$version" ]; then
+        printf 'dnscrypt-proxy: expected version %s, got %s\n' "$version" "$actual" >&2
+        exit 1
+      fi
+    else
+      status=$?
+      printf 'dnscrypt-proxy -version exited %s: %s\n' "$status" "$actual" >&2
+      exit "$status"
+    fi
     runHook postInstallCheck
   '';
 
