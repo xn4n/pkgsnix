@@ -9,7 +9,7 @@ version="$(gh_latest dnscrypt-proxy DNSCrypt/dnscrypt-proxy '^[0-9]+\.[0-9]+\.[0
 skip_if_current dnscrypt-proxy "$version"
 
 base="https://github.com/DNSCrypt/dnscrypt-proxy/releases/download/$version"
-macos="$base/dnscrypt-proxy-macos_arm64-$version.zip"
+macos="$base/dnscrypt-proxy-macos_arm64-$version.tar.gz"
 arm64="$base/dnscrypt-proxy-linux_arm64-$version.tar.gz"
 x86_64="$base/dnscrypt-proxy-linux_x86_64-$version.tar.gz"
 write_hashes "$version" \

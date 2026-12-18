@@ -3,13 +3,12 @@
   stdenvNoCC,
   fetchurl,
   minisign,
-  unzip,
 }:
 
 let
   inherit (lib.importJSON ./hashes.json) version hashes;
   assets = {
-    "aarch64-darwin" = "macos_arm64-${version}.zip";
+    "aarch64-darwin" = "macos_arm64-${version}.tar.gz";
     "aarch64-linux" = "linux_arm64-${version}.tar.gz";
     "x86_64-linux" = "linux_x86_64-${version}.tar.gz";
   };
@@ -30,7 +29,7 @@ stdenvNoCC.mkDerivation {
     hash = hashes.${system};
   };
 
-  nativeBuildInputs = [ minisign ] ++ lib.optional stdenvNoCC.hostPlatform.isDarwin unzip;
+  nativeBuildInputs = [ minisign ];
 
   # Verify the archive before unpacking with the release key from the
   # upstream installation guide, not the separate resolver-list key.
@@ -39,10 +38,6 @@ stdenvNoCC.mkDerivation {
       -P RWTk1xXqcTODeYttYMCMLo0YJHaFEHn7a3akqHlb/7QvIQXHVPxKbjB5
   '';
 
-  # The macOS ZIP puts its files at the archive root; Linux uses a directory.
-  sourceRoot = if stdenvNoCC.hostPlatform.isDarwin then "." else null;
-
-  dontConfigure = true;
   dontBuild = true;
   dontFixup = true;
 

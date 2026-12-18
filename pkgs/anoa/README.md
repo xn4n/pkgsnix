@@ -1,34 +1,16 @@
 # anoa
 
-[Anoa](https://github.com/porcupine-md/anoa-browser), a headless browser with
-full CDP support and a command per action for agents, from upstream's prebuilt
-releases (MIT). Nothing is compiled.
+[Anoa](https://github.com/porcupine-md/anoa-browser) is a browser CLI with
+emulated CDP on macOS and Linux. This package uses upstream's prebuilt binaries.
 
-Systems: `aarch64-darwin`, `aarch64-linux`, `x86_64-linux`.
-
-- macOS: upstream's universal `anoa.app`, signed with its Developer ID and
-  notarized, untouched in `$out/Applications`, with a `bin/anoa` launcher.
-- Linux: upstream's portable bundle (Qt 6 and QtWebEngine), unpatched, run
-  through its own `anoa.sh` in an FHS environment that adds the libraries the
-  bundle expects from the host (udev, OpenSSL, NSS).
-
-On macOS, `anoa` runs the app's copy in Home Manager's, then nix-darwin's app
-folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
-**How it's installed:** upstream's prebuilt release, with the macOS app left
-unchanged so its signature holds; nothing compiles.
-
-## Usage
+- macOS Apple Silicon: the signed universal executable uses WKWebView. Anoa
+  2 no longer ships an app bundle.
+- Linux x86-64 and ARM64: the executable uses Nix's WebKitGTK 4.1 and GTK 3.
+  Xvfb is on the launcher path for headless use without a display.
 
 ```nix
 { environment.systemPackages = [ pkgs.xn4n.anoa ]; }
 ```
 
-## Updates and telemetry
-
-Updates come from this flake (`nix flake update xn4n`); this package turns
-nothing off. `update.sh` follows upstream's latest GitHub release and checks
-each archive against GitHub's digest. The install check runs `anoa --version`
-and, on macOS, checks `anoa.app`'s whole Developer ID seal (team
-`TVFQAT4MZP`). Updates go through a PR so macOS CI verifies the seal before they land.
+Updates come from the flake. CI checks `anoa --version` and verifies the macOS
+binary's Developer ID signature (team `TVFQAT4MZP`).

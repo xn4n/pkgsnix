@@ -34,8 +34,18 @@ ui_url="https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b$build/dist.ta
 ui_sum="$(curl -fsSL "$ui_url.sha256" | awk '{ print $1 }')"
 ui="$(prefetch "$ui_url" "$ui_sum")"
 
+# The Vulkan backend builds its pinned Shaderc stack starting with 1.2.
+manifest=ggml/src/ggml-vulkan/cmake/shaderc/sources.json
+shaderc_sources="$(curl -fsSL "https://raw.githubusercontent.com/ggml-org/llama.cpp/$full/$manifest")"
+jq -e '
+  (keys == ["glslang", "shaderc", "spirv-headers", "spirv-tools"]) and
+  all(.[]; (.url | test("^https://codeload[.]github[.]com/[^/]+/[^/]+/tar[.]gz/[0-9a-f]{40}$"))
+    and (.sha256 | test("^[0-9a-f]{64}$")))
+' <<<"$shaderc_sources" >/dev/null
+
 jq -n --arg v "$version" --arg b "$build" --arg c "$commit" --arg s "$src" --arg u "$ui" \
-  '{version: $v, build: $b, commit: $c, hashes: {src: $s, ui: $u}}' > hashes.json
+  --argjson shaderc "$shaderc_sources" \
+  '{version: $v, build: $b, commit: $c, hashes: {src: $s, ui: $u}, shadercSources: $shaderc}' > hashes.json
 jq -e '.hashes | all(.[]; startswith("sha256-"))' hashes.json >/dev/null ||
   { echo "llama: a download failed" >&2; exit 1; }
 echo "llama: $current -> $version"
