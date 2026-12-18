@@ -1,11 +1,12 @@
 {
   "version": "2.1.22",
   "hashes": {
-    "aarch64-darwin": "sha256-Qok0KVHTFvcxg5KCf/XHBBC9Gvt7t2C48v5XUqjxL18=",
-    "aarch64-darwin-signature": "sha256-/XwzH5SDEHF9q0cjMelqpAfCBE7nPblnB4Ei5Kexeyc=",
+    "aarch64-darwin": "sha256-aRfamqLOoDB3BnSmOfZqQOGakIMSrMwN/XiwiVusgMU=",
+    "aarch64-darwin-signature": "sha256-TyHZzYDkPofDP5B0q4wWdKj+IGwxUsgUjybIfOeQGqM=",
     "aarch64-linux": "sha256-dxt9/iwxI4ZkKKH/CnLZJ0WcYPFRK66yJNhmLJ3zvq0=",
     "aarch64-linux-signature": "sha256-Kt3hox8qNEbsXCtdIrXCT7++YgnBwAwH7crLpQprAL8=",
     "x86_64-linux": "sha256-JAJCren8r0Nw9PxPjaRZa7184H+I5YZyKqAdLGJ8bpY=",
     "x86_64-linux-signature": "sha256-gT83ruvsNZjWLnjMNIseMXDCQD+v7UXjxqK25/hA6cg="
-  }
+  },
+  "macosArchive": "zip"
 }

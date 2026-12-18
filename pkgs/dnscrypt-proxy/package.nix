@@ -3,12 +3,16 @@
   stdenvNoCC,
   fetchurl,
   minisign,
+  unzip,
 }:
 
 let
-  inherit (lib.importJSON ./hashes.json) version hashes;
+  release = lib.importJSON ./hashes.json;
+  inherit (release) version hashes;
+  macosArchive = release.macosArchive or "zip";
+  macosZip = stdenvNoCC.hostPlatform.isDarwin && macosArchive == "zip";
   assets = {
-    "aarch64-darwin" = "macos_arm64-${version}.tar.gz";
+    "aarch64-darwin" = "macos_arm64-${version}.${macosArchive}";
     "aarch64-linux" = "linux_arm64-${version}.tar.gz";
     "x86_64-linux" = "linux_x86_64-${version}.tar.gz";
   };
@@ -29,7 +33,8 @@ stdenvNoCC.mkDerivation {
     hash = hashes.${system};
   };
 
-  nativeBuildInputs = [ minisign ];
+  nativeBuildInputs = [ minisign ] ++ lib.optional macosZip unzip;
+  sourceRoot = if macosZip then "." else null;
 
   # Verify the archive before unpacking with the release key from the
   # upstream installation guide, not the separate resolver-list key.
@@ -43,6 +48,10 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     runHook preInstall
+    # The ZIP normally unpacks at the root; also accept a macos-arm64 folder.
+    if [ ! -f dnscrypt-proxy ] && [ -f macos-arm64/dnscrypt-proxy ]; then
+      cd macos-arm64
+    fi
     install -Dm755 dnscrypt-proxy "$out/bin/dnscrypt-proxy"
     install -Dm644 -t "$out/share/dnscrypt-proxy" example-dnscrypt-proxy.toml example-*.txt localhost.pem
     install -Dm644 LICENSE "$out/share/licenses/dnscrypt-proxy/LICENSE"
