@@ -6,6 +6,7 @@
   cmake,
   ninja,
   pkg-config,
+  python3,
   openssl,
   shaderc,
   spirv-headers,
@@ -74,8 +75,9 @@ stdenv.mkDerivation (finalAttrs: {
     ninja
     pkg-config
   ]
-  # glslc compiles the shaders.
-  ++ lib.optionals vulkanSupport [ shaderc ];
+  # glslc compiles shaders, and SPIRV-Tools generates tables with Python.
+  ++ lib.optionals vulkanSupport [ shaderc ]
+  ++ lib.optional offlineShaderc python3;
 
   buildInputs = [
     openssl
