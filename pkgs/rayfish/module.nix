@@ -66,6 +66,11 @@ let
   '';
 in
 {
+  # nix-darwin ships a minimal services.rayfish (services/rayfish.nix) that
+  # declares the same options; this module replaces it. NixOS has no such
+  # module, and a missing path here is ignored.
+  disabledModules = [ "services/rayfish.nix" ];
+
   options.services.rayfish = {
     enable = mkEnableOption "Rayfish mesh VPN";
     package = mkOption {
