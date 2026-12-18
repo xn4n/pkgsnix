@@ -128,8 +128,8 @@ says what is off and how.
 
 On macOS, `homeManagerModules.read-only-apps` keeps Home Manager's copies of
 the apps read-only between activations, so an updater running as the user
-can't replace them without an administrator's password. The `anoa` and
-`zed` commands run their bundle's executable from such a copy only when its
+can't replace them without an administrator's password. The `zed` command runs
+its bundle's executable from such a copy only when its
 executable, `Info.plist` and `CodeResources` are byte for byte the store's.
 
 ### Binary cache

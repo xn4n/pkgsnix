@@ -8,6 +8,7 @@
   gnugrep,
   libx11,
   libxi,
+  libxtst,
   libxkbcommon,
 }:
 
@@ -40,6 +41,7 @@ stdenvNoCC.mkDerivation {
   buildInputs = [
     libx11
     libxi
+    libxtst
     libxkbcommon
     stdenv.cc.cc.lib # libgcc_s
   ];

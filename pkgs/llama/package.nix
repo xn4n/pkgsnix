@@ -6,6 +6,7 @@
   cmake,
   ninja,
   pkg-config,
+  python3,
   openssl,
   shaderc,
   spirv-headers,
@@ -23,6 +24,10 @@ let
     commit
     hashes
     ;
+  # Use the exact archives pinned by upstream, fetched outside the sandbox.
+  shadercSources = sources.shadercSources or { };
+  shadercArchive = name: fetchurl { inherit (shadercSources.${name}) url sha256; };
+  offlineShaderc = vulkanSupport && shadercSources != { };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "llama";
@@ -46,6 +51,23 @@ stdenv.mkDerivation (finalAttrs: {
   postPatch = ''
     mkdir ui/apps/chat/dist
     tar -xzf ${finalAttrs.ui} -C ui/apps/chat/dist
+  ''
+  + lib.optionalString offlineShaderc ''
+    shaderc_dir="$PWD/.offline-shaderc"
+    mkdir -p "$shaderc_dir"
+    tar --strip-components=1 -xzf ${shadercArchive "shaderc"} -C "$shaderc_dir"
+    ${lib.concatMapStringsSep "\n"
+      (name: ''
+        mkdir -p "$shaderc_dir/third_party/${name}"
+        tar --strip-components=1 -xzf ${shadercArchive name} -C "$shaderc_dir/third_party/${name}"
+      '')
+      [
+        "glslang"
+        "spirv-tools"
+        "spirv-headers"
+      ]
+    }
+    cmakeFlagsArray+=("-DGGML_VULKAN_SHADERC_SOURCE_DIR=$shaderc_dir")
   '';
 
   nativeBuildInputs = [
@@ -53,8 +75,9 @@ stdenv.mkDerivation (finalAttrs: {
     ninja
     pkg-config
   ]
-  # glslc compiles the shaders.
-  ++ lib.optionals vulkanSupport [ shaderc ];
+  # glslc compiles shaders, and SPIRV-Tools generates tables with Python.
+  ++ lib.optionals vulkanSupport [ shaderc ]
+  ++ lib.optional offlineShaderc python3;
 
   buildInputs = [
     openssl

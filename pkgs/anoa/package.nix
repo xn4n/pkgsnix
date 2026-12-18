@@ -1,19 +1,29 @@
 {
   lib,
+  stdenv,
   stdenvNoCC,
   fetchurl,
   runCommand,
-  buildFHSEnv,
+  autoPatchelfHook,
+  wrapGAppsHook3,
+  cairo,
+  gdk-pixbuf,
+  glib,
+  glib-networking,
+  gsettings-desktop-schemas,
+  gtk3,
+  libsoup_3,
+  webkitgtk_4_1,
+  xorg-server,
+  zlib,
   openssl,
   python3,
   rcodesign,
 }:
 
 let
-  # Version and per-system hashes live in hashes.json so update.sh can rewrite
-  # them without touching Nix code.
-  versionData = lib.importJSON ./hashes.json;
-  inherit (versionData) version hashes;
+  inherit (lib.importJSON ./hashes.json) version hashes;
+  inherit (stdenvNoCC.hostPlatform) isDarwin system;
 
   assets = {
     "aarch64-darwin" = "macos-universal";
@@ -21,58 +31,74 @@ let
     "x86_64-linux" = "linux-x86_64";
   };
 
-  system = stdenvNoCC.hostPlatform.system;
   srcFor =
     system:
     fetchurl {
-      url = "https://github.com/porcupine-md/anoa-browser/releases/download/v${version}/anoa-${
-        assets.${system} or (throw "anoa has no prebuilt release for ${system}")
-      }.tar.gz";
+      url = "https://github.com/porcupine-md/anoa-browser/releases/download/v${version}/anoa-${assets.${system}}.tar.gz";
       hash = hashes.${system};
     };
-  src = srcFor system;
 
-  meta = {
-    description = "Headless browser with full CDP support and a command per action for agents, from upstream's prebuilt release";
-    homepage = "https://github.com/porcupine-md/anoa-browser";
-    license = lib.licenses.mit;
-    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    mainProgram = "anoa";
-    platforms = builtins.attrNames hashes;
-  };
-
-  # The portable bundle as released: one binary with Qt 6 and QtWebEngine
-  # (Chromium) in lib/, and anoa.sh, which sets Qt's paths and puts its own
-  # GL, X11, libstdc++ and NSS copies (lib/hostfirst) on the library path for
-  # whichever of them the host lacks. Left as released and run in an FHS
-  # environment below, so anoa.sh's host-library logic works unchanged.
-  bundle = stdenvNoCC.mkDerivation {
-    pname = "anoa-bundle";
-    inherit version meta;
-
-    inherit src;
-
-    sourceRoot = "anoa";
-    dontConfigure = true;
-    dontBuild = true;
-    dontFixup = true;
-
-    installPhase = ''
-      runHook preInstall
-      cp -r . $out
-      runHook postInstall
-    '';
-  };
-
-  # Upstream's universal anoa.app, signed with its Developer ID and
-  # notarized, untouched; the command is its main executable. Nothing is
-  # compiled.
   team = "TVFQAT4MZP";
-  codesignCheck = app: ''
-    ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${app}
+  codesignCheck = path: ''
+    ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${team} ${path}
   '';
-  # Optional stand-alone signature check; CI verifies the installed macOS build.
-  passthru = {
+in
+stdenvNoCC.mkDerivation {
+  pname = "anoa";
+  inherit version;
+  src = srcFor system;
+  sourceRoot = ".";
+
+  dontConfigure = true;
+  dontBuild = true;
+  # No rewriting or stripping the signed universal Mach-O.
+  dontFixup = isDarwin;
+
+  nativeBuildInputs = lib.optionals (!isDarwin) [
+    autoPatchelfHook
+    wrapGAppsHook3
+  ];
+
+  buildInputs = lib.optionals (!isDarwin) [
+    cairo
+    gdk-pixbuf
+    glib
+    glib-networking
+    gsettings-desktop-schemas
+    gtk3
+    libsoup_3
+    stdenv.cc.cc.lib
+    webkitgtk_4_1
+    zlib
+  ];
+
+  # Upstream launches Xvfb itself when running headless without a display.
+  preFixup = lib.optionalString (!isDarwin) ''
+    gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ xorg-server ]})
+  '';
+
+  installPhase = ''
+    runHook preInstall
+    install -Dm755 anoa "$out/bin/anoa"
+    install -Dm644 LICENSE "$out/share/licenses/anoa/LICENSE"
+    runHook postInstall
+  '';
+
+  doInstallCheck = true;
+  nativeInstallCheckInputs = lib.optionals isDarwin [
+    openssl
+    rcodesign
+  ];
+  installCheckPhase = ''
+    runHook preInstallCheck
+    "$out/bin/anoa" --version | grep -Fx "anoa ${version}"
+  ''
+  + lib.optionalString isDarwin (codesignCheck ''"$out/bin/anoa"'')
+  + ''
+    runHook postInstallCheck
+  '';
+
+  passthru = lib.optionalAttrs isDarwin {
     inherit team;
     codesign =
       runCommand "anoa-codesign-${version}"
@@ -84,79 +110,21 @@ let
         }
         (
           ''
-            tar xzf ${srcFor "aarch64-darwin"} anoa.app
+            tar xzf ${srcFor "aarch64-darwin"} anoa
           ''
-          + codesignCheck "anoa.app"
+          + codesignCheck "anoa"
           + ''
             touch "$out"
           ''
         );
   };
 
-  darwin = stdenvNoCC.mkDerivation {
-    pname = "anoa";
-    inherit version src;
-
-    sourceRoot = ".";
-    dontConfigure = true;
-    dontBuild = true;
-    # Stripping or patching would break the bundle's code signature.
-    dontFixup = true;
-
-    installPhase = ''
-      runHook preInstall
-      mkdir -p "$out/Applications" "$out/bin"
-      cp -R anoa.app "$out/Applications/"
-      # Upstream's Homebrew cask links the executable; a launcher instead, to
-      # run it from the installed copy of anoa.app. It execs the bundle's
-      # executable by its real path, where it finds its frameworks.
-      ${import ../../lib/app-copy-launcher.nix {
-        bundle = "anoa.app";
-        executable = "Contents/MacOS/anoa";
-        launcher = "$out/bin/anoa";
-      }}
-      runHook postInstall
-    '';
-
-    doInstallCheck = true;
-    nativeInstallCheckInputs = [
-      openssl
-      rcodesign
-    ];
-    # The bundle carries no version; `--version` runs on Qt's offscreen
-    # platform, without a window server.
-    installCheckPhase = ''
-      runHook preInstallCheck
-      ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/anoa.app" "" "" arm64
-      "$out/bin/anoa" --version | grep -Fx "anoa ${version}"
-    ''
-    + codesignCheck ''"$out/Applications/anoa.app"''
-    + ''
-      runHook postInstallCheck
-    '';
-
-    inherit passthru meta;
+  meta = {
+    description = "Headless browser with CDP support using the system web engine";
+    homepage = "https://github.com/porcupine-md/anoa-browser";
+    license = lib.licenses.mit;
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    mainProgram = "anoa";
+    platforms = builtins.attrNames hashes;
   };
-
-  # Linux: a glibc FHS environment for the unpatched binaries, like the
-  # Ubuntu upstream builds on.
-  linux = buildFHSEnv {
-    pname = "anoa";
-    inherit version passthru meta;
-
-    # Libraries the bundle expects from the host and does not ship: Chromium
-    # aborts at startup (SIGTRAP) without libudev, and Qt's TLS backend
-    # dlopen()s libssl.so.3. NSS too: anoa.sh only takes its own copy when
-    # ldconfig does not list the host's, and that copy then fails to load
-    # libsoftokn3, so every HTTPS page aborts the browser.
-    targetPkgs = pkgs: [
-      pkgs.udev
-      pkgs.openssl
-      pkgs.nss
-      pkgs.nspr
-    ];
-
-    runScript = "${bundle}/anoa.sh";
-  };
-in
-if stdenvNoCC.hostPlatform.isDarwin then darwin else linux
+}
