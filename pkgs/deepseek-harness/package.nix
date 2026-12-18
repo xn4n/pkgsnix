@@ -8,6 +8,7 @@
   bash,
   pnpm,
   autoPatchelfHook,
+  zlib,
 }:
 
 let
@@ -33,7 +34,10 @@ stdenvNoCC.mkDerivation {
     makeWrapper
   ]
   ++ lib.optional isLinux autoPatchelfHook;
-  buildInputs = lib.optional isLinux stdenv.cc.cc.lib;
+  buildInputs = lib.optionals isLinux [
+    stdenv.cc.cc.lib
+    zlib
+  ];
   dontBuild = true;
   dontStrip = true;
 
