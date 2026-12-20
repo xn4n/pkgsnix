@@ -4,9 +4,9 @@
 queries using encrypted protocols such as DNSCrypt and DNS-over-HTTPS.
 Packaged for Apple Silicon macOS and Linux on x86-64 and ARM64.
 
-**How it's installed:** Apple Silicon macOS builds the pinned upstream source
-with its vendored dependencies. Linux uses native upstream binaries verified
-with the upstream Minisign release key.
+**How it's installed:** native upstream binaries, verified with the upstream
+Minisign release key. No local compilation. macOS is pinned to 2.1.21 for now;
+see Maintenance.
 
 ## Usage
 
@@ -74,7 +74,14 @@ configuration.
 
 ## Maintenance
 
-`update.sh` pins the macOS source archive and the Linux archives and their
-detached signatures with SHA-256. Linux builds verify the upstream signature
-before unpacking. Both builds check `dnscrypt-proxy -version` after installing. Recheck the asset names, release
-key, example configuration and runtime update behavior on a bump.
+`update.sh` pins the Linux archives and their detached signatures with
+SHA-256 in `hashes.json`. macOS has its own pin in `darwin.json`, which
+`update.sh` leaves alone: upstream's macOS ZIP for 2.1.22 holds a 2.1.21
+executable, so macOS stays on the 2.1.21 ZIP. When a later macOS ZIP
+reports its own version, pin it in `darwin.json` (version, archive hash and
+signature hash) or fold macOS back into `update.sh`.
+
+Every build checks the signature before unpacking and runs
+`dnscrypt-proxy -version` after installing, which fails if an archive's
+executable reports another version. Recheck the asset names, release key,
+example configuration and runtime update behavior on a bump.
