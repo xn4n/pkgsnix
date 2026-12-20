@@ -1,7 +1,6 @@
 {
   "version": "2.1.22",
   "hashes": {
-    "aarch64-darwin-source": "sha256-OsAKJfpFruvWe8n3SMM9ZQ9m4uHUqxtWjA4eGNrHp1w=",
     "aarch64-linux": "sha256-dxt9/iwxI4ZkKKH/CnLZJ0WcYPFRK66yJNhmLJ3zvq0=",
     "aarch64-linux-signature": "sha256-Kt3hox8qNEbsXCtdIrXCT7++YgnBwAwH7crLpQprAL8=",
     "x86_64-linux": "sha256-JAJCren8r0Nw9PxPjaRZa7184H+I5YZyKqAdLGJ8bpY=",

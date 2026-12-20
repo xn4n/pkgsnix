@@ -3,23 +3,76 @@
   stdenvNoCC,
   fetchurl,
   minisign,
-  buildGo127Module,
+  unzip,
 }:
 
 let
-  inherit (lib.importJSON ./hashes.json) version hashes;
-  system = stdenvNoCC.hostPlatform.system;
-  linuxAsset = {
-    "aarch64-linux" = "linux_arm64";
-    "x86_64-linux" = "linux_x86_64";
-  };
-  url = "https://github.com/DNSCrypt/dnscrypt-proxy/releases/download/${version}/dnscrypt-proxy-${linuxAsset.${system}}-${version}.tar.gz";
+  linux = lib.importJSON ./hashes.json;
+  # macOS has its own pin: upstream's macOS ZIP for 2.1.22 holds a 2.1.21
+  # executable, so macOS stays on the last release whose ZIP carries its own
+  # version. update.sh leaves this file alone; see the README.
+  darwin = lib.importJSON ./darwin.json;
 
-  installExamples = dir: ''
-    install -Dm644 -t "$out/share/dnscrypt-proxy" "${dir}"/example-dnscrypt-proxy.toml "${dir}"/example-*.txt "${dir}"/localhost.pem
-    install -Dm644 LICENSE "$out/share/licenses/dnscrypt-proxy/LICENSE"
+  system = stdenvNoCC.hostPlatform.system;
+  isDarwin = stdenvNoCC.hostPlatform.isDarwin;
+  version = if isDarwin then darwin.version else linux.version;
+  assets = {
+    "aarch64-darwin" = "macos_arm64-${version}.zip";
+    "aarch64-linux" = "linux_arm64-${version}.tar.gz";
+    "x86_64-linux" = "linux_x86_64-${version}.tar.gz";
+  };
+  asset = assets.${system} or (throw "dnscrypt-proxy has no packaged release for ${system}");
+  url = "https://github.com/DNSCrypt/dnscrypt-proxy/releases/download/${version}/dnscrypt-proxy-${asset}";
+  hashes =
+    if isDarwin then
+      {
+        archive = darwin.hash;
+        signature = darwin.signature;
+      }
+    else
+      {
+        archive = linux.hashes.${system};
+        signature = linux.hashes."${system}-signature";
+      };
+in
+stdenvNoCC.mkDerivation {
+  pname = "dnscrypt-proxy";
+  inherit version;
+
+  src = fetchurl {
+    inherit url;
+    hash = hashes.archive;
+  };
+
+  nativeBuildInputs = [ minisign ] ++ lib.optional isDarwin unzip;
+
+  # Verify the archive before unpacking with the release key from the
+  # upstream installation guide, not the separate resolver-list key.
+  preUnpack = ''
+    minisign -Vm "$src" -x "${
+      fetchurl {
+        url = "${url}.minisig";
+        hash = hashes.signature;
+      }
+    }" -P RWTk1xXqcTODeYttYMCMLo0YJHaFEHn7a3akqHlb/7QvIQXHVPxKbjB5
   '';
 
+  # The macOS ZIP puts its files at the archive root; Linux uses a directory.
+  sourceRoot = if isDarwin then "." else null;
+
+  dontConfigure = true;
+  dontBuild = true;
+  dontFixup = true;
+
+  installPhase = ''
+    runHook preInstall
+    install -Dm755 dnscrypt-proxy "$out/bin/dnscrypt-proxy"
+    install -Dm644 -t "$out/share/dnscrypt-proxy" example-dnscrypt-proxy.toml example-*.txt localhost.pem
+    install -Dm644 LICENSE "$out/share/licenses/dnscrypt-proxy/LICENSE"
+    runHook postInstall
+  '';
+
+  doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
     if actual="$("$out/bin/dnscrypt-proxy" -version 2>&1)"; then
@@ -41,58 +94,11 @@ let
     changelog = "https://github.com/DNSCrypt/dnscrypt-proxy/releases/tag/${version}";
     license = lib.licenses.isc;
     mainProgram = "dnscrypt-proxy";
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [
       "aarch64-darwin"
       "aarch64-linux"
       "x86_64-linux"
     ];
   };
-
-  # Upstream's replacement macOS ZIP for 2.1.22 contains a 2.1.21
-  # executable. Build the tagged source with its vendored dependencies.
-  darwin = buildGo127Module {
-    pname = "dnscrypt-proxy";
-    inherit version meta installCheckPhase;
-    src = fetchurl {
-      url = "https://codeload.github.com/DNSCrypt/dnscrypt-proxy/tar.gz/refs/tags/${version}";
-      name = "dnscrypt-proxy-${version}.tar.gz";
-      hash = hashes."aarch64-darwin-source";
-    };
-    vendorHash = null;
-    subPackages = [ "dnscrypt-proxy" ];
-    postInstall = installExamples "dnscrypt-proxy";
-    doInstallCheck = true;
-  };
-
-  linux = stdenvNoCC.mkDerivation {
-    pname = "dnscrypt-proxy";
-    inherit version installCheckPhase;
-    src = fetchurl {
-      inherit url;
-      hash = hashes.${system};
-    };
-    nativeBuildInputs = [ minisign ];
-    preUnpack = ''
-      minisign -Vm "$src" -x "${
-        fetchurl {
-          url = "${url}.minisig";
-          hash = hashes."${system}-signature";
-        }
-      }" -P RWTk1xXqcTODeYttYMCMLo0YJHaFEHn7a3akqHlb/7QvIQXHVPxKbjB5
-    '';
-    dontConfigure = true;
-    dontBuild = true;
-    dontFixup = true;
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 dnscrypt-proxy "$out/bin/dnscrypt-proxy"
-      ${installExamples "."}
-      runHook postInstall
-    '';
-    doInstallCheck = true;
-    meta = meta // {
-      sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    };
-  };
-in
-if stdenvNoCC.hostPlatform.isDarwin then darwin else linux
+}
