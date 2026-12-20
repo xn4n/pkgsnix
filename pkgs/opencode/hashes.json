@@ -1,8 +1,8 @@
 {
-  "version": "2.6.4",
+  "version": "2.6.5",
   "hashes": {
-    "aarch64-darwin": "sha512-LahJuTx/WjP/QzUeS5sntvHFksfteJE4Ad82tz4UmdX+B9xx01Lb++q4mDJ/pB6I8LuVhOKGKXIyhWf/0bCrcQ==",
-    "x86_64-linux": "sha512-HN/a2dY8YmULNDTHm13A322DFUSpI8/XmQs2oZeRTiTsiIuJf8fRfhf+tJBq555Ez9YuqMoMBjHUBMIcwUCk+Q==",
-    "aarch64-linux": "sha512-gczTqSyEcYVUOcY/GaDTH8p5s7sYrRCyiUMyShKNMKAyRnoWQ0QHGxXM3RG/126NmY6NyKlTtW9aksWbeIQZMA=="
+    "aarch64-darwin": "sha512-0guR3pq7Zf3RgXNsqEOKzqORVWUwniOrO8Myla6wPTAcdYhTM11o1IF++c+JVrYEB8iDDVZzva6k2gC2DP6YBA==",
+    "x86_64-linux": "sha512-5BsJkHsxKG8kNRvc6vtNLAb1q5EYtJQbRKC7XaSTpuVmmKg8+8xTyBk/kDXnOoFEd1ihyn34S02mRgWzmgn9xg==",
+    "aarch64-linux": "sha512-Js0P8FCz+Z27LWRxScnuWoXvfF+4RCj0ZF36PlXLexexfSvD8XaZPBUfO+50bF6dW383EdlcvNdKCTe1CDlLhA=="
   }
 }
