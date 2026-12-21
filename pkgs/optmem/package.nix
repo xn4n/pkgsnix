@@ -28,6 +28,7 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     install -Dm755 "$src" "$out/bin/memo"
+    substituteInPlace "$out/bin/memo" --replace-fail "#!/usr/bin/env python3" "#!${python313}/bin/python3"
     runHook postInstall
   '';
 
