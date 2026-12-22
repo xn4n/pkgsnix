@@ -144,8 +144,10 @@ this repository's CI.
 
 - Workflows default to a read-only `GITHUB_TOKEN`. Only the update
   workflow's jobs can write (to propose updates and open their pull
-  requests), and the check workflow's `merge` job (to merge an
-  `update/<name>` pull request it built, or rebase it and check it again).
+  requests), the check workflow's `merge` job (to merge an
+  `update/<name>` pull request it built, or rebase it and check it again),
+  and the macOS rerun job, which holds `actions: write` only and checks out
+  no code.
 - No checkout keeps the token: the scripts push through `gh`'s credential
   helper with the token their step gets.
 - Secrets and the token reach only the step that uses them (the Cachix push,

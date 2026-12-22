@@ -1,0 +1,51 @@
+# Reruns a Check run whose only failures are macOS jobs that no GitHub-hosted
+# runner picked up. A build or test failure is never rerun. Rerunning the
+# failed jobs also reruns the jobs that wait for them, so an update branch is
+# still merged by check.yml's merge job. Runs from main's copy of this file
+# and checks out nothing.
+
+name: Rerun macOS
+
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  rerun:
+    # At most three attempts in all.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # To read the jobs and rerun them.
+      actions: write
+      # To read why a job failed (its annotations).
+      checks: read
+    steps:
+      - name: Rerun jobs that found no macOS runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          # The failed jobs, apart from the summary that fails with them.
+          jobs="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled")
+              | select(.name != "Validate all systems") | "\(.id) \(.name)"')"
+          if [[ -z "$jobs" ]]; then
+            echo "No failed job to rerun"
+            exit 0
+          fi
+          while read -r id name; do
+            notes="$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')"
+            if [[ "$name" != *aarch64-darwin* || "$notes" != *"was not acquired by Runner"* ]]; then
+              echo "$name failed for another reason: not rerunning"
+              exit 0
+            fi
+          done <<<"$jobs"
+          gh api -X POST "repos/$GH_REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
