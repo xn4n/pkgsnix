@@ -40,6 +40,7 @@ in
             # Unfree, through the overlay: nixosModules.default allows it.
             environment.systemPackages = [ pkgs.xn4n.rex ];
             programs.herdr.enable = true;
+            programs.pi-roam.enable = true;
             services = {
               "1mcp" = {
                 enable = true;
@@ -93,6 +94,7 @@ in
             };
             google-drive.enable = true;
             herdr.enable = true;
+            pi-roam.enable = true;
             # PowerPoint left off, so the selection is exercised too.
             microsoft-office = {
               word.enable = true;
@@ -137,6 +139,7 @@ in
             firefox.enable = true;
             helium.enable = true;
             muxin.enable = true;
+            pi-roam.enable = true;
             # Home Manager writes ~/.ssh/config, where programs.rex adds its
             # ssh guard, only with this.
             ssh = {
@@ -146,6 +149,7 @@ in
             zed-editor.enable = true;
           };
           services.nullclaw.enable = true;
+          services.pi-roam.enable = true;
           rex = {
             enable = darwinHome system;
             server.enable = !darwinHome system;
