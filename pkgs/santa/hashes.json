@@ -1,7 +1,7 @@
 {
-  "version": "2026.10",
-  "build": "2026.10.263",
+  "version": "2026.11",
+  "build": "2026.11.270",
   "hashes": {
-    "aarch64-darwin": "sha256-nkAOG5HdqqYqHKM8SXKpsq/OhwztkPbfW1kcc6JAXr8="
+    "aarch64-darwin": "sha256-xyQIsnvG0eA7oE4WNqdraLWb4vpGLT/wLiFsrzhnvyI="
   }
 }
