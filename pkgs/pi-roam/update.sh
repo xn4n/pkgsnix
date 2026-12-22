@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
+# Bump the upstream stable channel release from its manifest and checksums.
 set -euo pipefail
 cd "$(dirname "$0")"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/update-lib.sh
 . ../../scripts/update-lib.sh
 
 manifest_url="https://dl.earendil.com/pi-roam/stable/manifest.json"
@@ -16,7 +18,9 @@ skip_if_current pi-roam "$version"
 
 sha="$(jq -er '.sha' <<<"$manifest")"
 node_version="$(jq -er '.node | ltrimstr("v")' <<<"$manifest")"
+check_version pi-roam "$node_version"
 pi_env_version="$(jq -er '.piEnv' <<<"$manifest")"
+check_version pi-roam "$pi_env_version" '^[0-9]+\.[0-9]+\.[0-9]+-build\.[0-9]{12}$'
 
 roam_file="$(jq -er '.pieces["pi-roam"].file' <<<"$manifest")"
 roam_sha256="$(jq -er '.pieces["pi-roam"].sha256' <<<"$manifest")"

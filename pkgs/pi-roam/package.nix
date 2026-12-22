@@ -42,7 +42,8 @@ stdenvNoCC.mkDerivation {
   # patchelf 0.19 breaks that when it sets the interpreter before the rpath,
   # which autoPatchelfHook does, and the binary segfaults on start; the other
   # order works with old and new patchelf alike. Patch node by hand: rpath,
-  # then interpreter.
+  # then interpreter. esbuild and pi-env are statically linked and need no
+  # patching.
   nativeBuildInputs = lib.optional stdenv.hostPlatform.isLinux patchelf;
   dontConfigure = true;
   dontBuild = true;
@@ -69,9 +70,6 @@ stdenvNoCC.mkDerivation {
     }"
     patchelf --set-rpath "$rpath" "$root/node/bin/node"
     patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} "$root/node/bin/node"
-    patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} "$root/node/bin/esbuild"
-    patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} \
-      "$root/pi-env/pi-env-${target}/pi-env"
   ''
   + ''
     ln -s "$root/bin/pi-roam" "$out/bin/pi-roam"

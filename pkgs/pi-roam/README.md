@@ -53,7 +53,11 @@ Supported platforms: Apple Silicon macOS (`aarch64-darwin`), Linux ARM64
 (`aarch64-linux`), and Linux x86_64 (`x86_64-linux`). The macOS desktop app
 (`apps/roam-mac`) is separate and not packaged here.
 
-## Updates
+## Updates and telemetry
+
+No update check or telemetry switch is set yet (see "Not fully Nix-controlled").
+
+## Maintenance
 
 ```sh
 pkgs/pi-roam/update.sh
