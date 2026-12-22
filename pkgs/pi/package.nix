@@ -109,7 +109,7 @@ stdenvNoCC.mkDerivation {
   '';
 
   meta = {
-    description = "Pi coding agent, assembled from upstream npm releases with Node.js 24 LTS";
+    description = "Pi coding agent, assembled from upstream npm releases with Node.js 26 LTS";
     homepage = "https://pi.dev";
     license = lib.licenses.mit;
     mainProgram = "pi";
