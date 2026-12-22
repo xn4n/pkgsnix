@@ -59,6 +59,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [nh](nh) | full | full | – |
 | [nixos-shell](nixos-shell) | full | – | – |
 | [nodejs-24-lts](nodejs-24-lts) | full | full | – |
+| [nodejs-26-lts](nodejs-26-lts) | full | full | – |
 | [nullclaw](nullclaw) | full | full | home, darwin, nixos |
 | [nullclaw-chat-ui](nullclaw-chat-ui) | full | full | – |
 | [opencode](opencode) | full | full | – |
