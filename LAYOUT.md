@@ -96,6 +96,7 @@ and every later step, as the module checks assume.
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that nan.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
 | `.github/workflows/flakehub.yml` | From `main` only: publishes the flake to FlakeHub as `xn4n/pkgsnix`, a rolling release (`0.1.<commit count>`). Started by a push to `main`, and by `ci/merge-update.sh` after it lands an update. |
 | `.github/workflows/microsoft-office.yml` | On request (a `build-office` label or Run workflow): builds the Office apps that differ from `main` on macOS, one at a time. |
+| `.github/workflows/pullfrog.yml` | Run workflow only: runs the Pullfrog agent action on a given prompt. |
 | `.github/dependabot.yml` | Weekly bumps of the pinned actions, once a release is a week old. |
 | `ci/update-all.sh` | Runs the `update.sh` scripts of one system, builds each update before it lands, bumps nixpkgs weekly. |
 | `ci/check-plan.sh`, `changed-checks.sh`, `build-checks.sh` | Plan, identify and build checks whose derivation differs from a baseline. |
