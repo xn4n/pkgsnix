@@ -2,7 +2,7 @@
   lib,
   stdenvNoCC,
   stdenv,
-  nodejs-24-lts,
+  nodejs-26-lts,
   importNpmLock,
   makeWrapper,
   autoPatchelfHook,
@@ -15,7 +15,7 @@
 }:
 
 let
-  nodejs = nodejs-24-lts;
+  nodejs = nodejs-26-lts;
   versionData = lib.importJSON ./hashes.json;
   npmRoot = ./install-lock;
   packageJson = lib.importJSON (npmRoot + "/package.json");
@@ -109,7 +109,7 @@ stdenvNoCC.mkDerivation {
   '';
 
   meta = {
-    description = "Pi coding agent, assembled from upstream npm releases with Node.js 24 LTS";
+    description = "Pi coding agent, assembled from upstream npm releases with Node.js 26 LTS";
     homepage = "https://pi.dev";
     license = lib.licenses.mit;
     mainProgram = "pi";

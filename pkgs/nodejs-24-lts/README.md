@@ -18,15 +18,15 @@ nix build github:xn4n/pkgsnix#nodejs-24-lts
 ```
 
 Supports Apple Silicon macOS, Linux ARM64 and Linux x86_64 (glibc, not musl).
-Pi in this flake uses this runtime. Installing Pi does not replace a separately
+Pi in this flake uses `nodejs-26-lts`. Installing this package does not replace a separately
 installed global Node, nor does it change the user's project Node selection.
 
 ## Updates and telemetry
 
 ```sh
 pkgs/nodejs-24-lts/update.sh
-nix build --dry-run .#nodejs-24-lts .#pi
-nix build .#nodejs-24-lts .#pi
+nix build --dry-run .#nodejs-24-lts .#cf .#deepseek-harness
+nix build .#nodejs-24-lts .#cf .#deepseek-harness
 ```
 
 Python 3 standard library only, plus `gpgv`. The updater selects the newest stable Node 24
