@@ -63,6 +63,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [nullclaw-chat-ui](nullclaw-chat-ui) | full | full | – |
 | [opencode](opencode) | full | full | – |
 | [openmono](openmono) | full | full | – |
+| [optmem](optmem) | full | full | – |
 | [pi](pi) | full | full | – |
 | [pi-roam](pi-roam) | [partial](pi-roam/README.md#not-fully-nix-controlled) | [partial](pi-roam/README.md#not-fully-nix-controlled) | – |
 | [rayfish](rayfish) | full | full | darwin, nixos |
