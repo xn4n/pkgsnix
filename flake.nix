@@ -90,6 +90,7 @@
         "microsoft-office"
         "microsoft-powerpoint"
         "microsoft-word"
+        "optmem"
         "rex"
         "whatsapp"
       ];
