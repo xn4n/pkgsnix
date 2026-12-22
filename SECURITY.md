@@ -151,9 +151,12 @@ this repository's CI.
 - Secrets and the token reach only the step that uses them (the Cachix push,
   the update script, the merge script), never a whole job.
 - The FlakeHub workflow publishes `main` with the job's GitHub OIDC token
-  (`id-token: write`), which only that job gets; FlakeHub holds no secret
+  (`id-token: write`); FlakeHub holds no secret
   of this repository. Its action and the `flakehub-push` binary the action
   downloads are pinned to the same upstream commit.
+- The Pullfrog workflow, started only by Run workflow, runs a third-party
+  agent action with the model provider API keys that are set as secrets and
+  its own OIDC token (`id-token: write`).
 - Every job has a time limit. `checks.lint` runs shellcheck over the scripts
   and actionlint over the workflows.
 - Actions are pinned by commit SHA. Dependabot proposes their bumps once a
