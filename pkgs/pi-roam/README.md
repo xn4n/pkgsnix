@@ -29,8 +29,18 @@ Concerns macOS and Linux.
    no source by default; the Home Manager module turns the daily source update
    check off. No self-update or telemetry exporter was found, and an idle
    server with no sign-in made no outbound connection.
-4. **What remains to audit:** traffic after a provider sign-in and with the page
-   open, the `pi-env` binary, and a run on macOS.
+4. **What remains to audit:** traffic after a provider or Radius sign-in,
+   the Radius agent below on a running system, and a run on macOS.
+
+Enrolling the device with Radius (`pi-env install`, from the app) copies the
+bundled `pi-env` into the user's data directory and runs it there as a user
+service, outside Nix. The server copies its own build over it only when that
+is newer, so a flake rollback keeps the newer copy. No download of `pi-env`
+was found. Before enrolment there is no copy and no service.
+
+The page and a server with no sign-in were checked on x86_64 Linux: opening
+the home page, a workspace and the provider list made no request to another
+host, from the browser or the server.
 
 While a signed-in provider is in use, the server fetches its model list from
 `pi.dev` every four hours (data, not code). `PI_ROAM_MODEL_CATALOG` names
