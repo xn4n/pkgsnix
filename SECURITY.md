@@ -186,6 +186,7 @@ one. On macOS (launchd) there is none.
 | `microsoft-office` (nix-darwin) | Microsoft's licensing helper, a root LaunchDaemon the apps start over XPC, with upstream's plist; its signature checked against Microsoft's team before install | none |
 | `google-drive` (nix-darwin) | the app in `/Applications` with `mount_helper` setuid root, as Google's installer does; no daemon, no Google updater | none |
 | `santa` (nix-darwin) | Santa.app in `/Applications`, as its installer does; its system extension (root, Endpoint Security) installs its own launch jobs. Tamper protection keeps the installed copy; an update goes through `santactl install`, which checks it | as upstream ships it |
+| `pi-roam` (Home Manager) | `pi-roam server` as a user service, running agents as the user; the NixOS and nix-darwin modules add device policy that admits no plugin source | none |
 | `nullclaw`, `1mcp` | upstream's service (nullclaw: a Home Manager user service) | none upstream; `hardening.enable` (off by default) adds one |
 
 `hardening.enable` means no privilege gain (so no `sudo`); nullclaw can then
