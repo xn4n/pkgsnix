@@ -7,8 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-version=v3.24.5
-sha256=77baae9ff4aba160439b2d45c935adca9c50d5fcdd847602fa9cebeb90ea2321
+version=v3.25.0
+sha256=275c0a23ecad306d7a27628c6668b9470d6db1d22220180d1b39cbfb0d8231ab
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
