@@ -89,10 +89,11 @@ jobs:
   macos-circleci:
     name: check (aarch64-darwin, CircleCI)
     needs: [plan, macos]
-    # always(): a cancelled job would skip this one. The first step tells a
-    # missing runner from a cancelled run.
+    # always(): a cancelled job would skip this one. A job that found no
+    # runner is `abandoned` here, though the API calls it cancelled. The first
+    # step tells a missing runner from a cancelled run.
     if: >-
-      always() && needs.macos.result == 'cancelled' && vars.CIRCLECI_PROJECT != '' &&
+      always() && contains(fromJSON('["abandoned", "cancelled"]'), needs.macos.result) && vars.CIRCLECI_PROJECT != '' &&
       github.actor != 'dependabot[bot]' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
@@ -203,7 +204,7 @@ jobs:
         run: |
           [[ "$PLAN" == success ]]
           [[ "$MACOS" == success || ( "$MACOS" == skipped && -z "$MACOS_CHECKS" ) ||
-            ( "$MACOS" == cancelled && "$CIRCLECI" == success ) ]]
+            ( "$MACOS" =~ ^(abandoned|cancelled)$ && "$CIRCLECI" == success ) ]]
           [[ "$LINUX" == success || ( "$LINUX" == skipped && "$LINUX_MATRIX" == '[]' ) ]]
           [[ "$QUALITY" == success ]]
 
