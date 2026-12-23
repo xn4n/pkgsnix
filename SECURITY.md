@@ -152,6 +152,11 @@ this repository's CI.
   helper with the token their step gets.
 - Secrets and the token reach only the step that uses them (the Cachix push,
   the update script, the merge script), never a whole job.
+- The macOS fallback runs the checks on CircleCI, in a job without secrets
+  that pushes nothing; trusting a check's result then means trusting
+  CircleCI too. The step that starts it holds `CIRCLECI_TOKEN`, a personal
+  API token with write access, which reaches every project of its CircleCI
+  account.
 - The FlakeHub workflow publishes `main` with the job's GitHub OIDC token
   (`id-token: write`); FlakeHub holds no secret
   of this repository. Its action and the `flakehub-push` binary the action
