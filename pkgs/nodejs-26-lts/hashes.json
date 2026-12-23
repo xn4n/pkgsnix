@@ -1,0 +1,12 @@
+{
+  "version": "26.15.1",
+  "hashes": {
+    "aarch64-darwin": "sha256-bAuxXe/i9c6EBFbB+7R6nlOleDrmptoAFLc7uB8NLSA=",
+    "aarch64-linux": "sha256-R3QMR5yDnewXS//8zaggdUAhHE0zAxdZ+haEcvL6ZCA=",
+    "x86_64-linux": "sha256-OC5/iklsJC/PogY9I9eQTLWwYppssFniZUjwR1EeQa4="
+  },
+  "npm": {
+    "version": "12.2.3",
+    "hash": "sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q=="
+  }
+}

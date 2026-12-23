@@ -101,6 +101,9 @@ repo's daily workflow runs it, builds the Linux package, runs
 
 Consumers still pick it up with `nix flake update xn4n`.
 
+It skips v0.5.23: upstream replaced that release's x86_64 Linux binary after
+publishing it, with one that holds unreleased code under the same version.
+
 ## Outputs
 
 - `packages.<system>.rayfish`

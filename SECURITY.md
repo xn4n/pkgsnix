@@ -144,12 +144,19 @@ this repository's CI.
 
 - Workflows default to a read-only `GITHUB_TOKEN`. Only the update
   workflow's jobs can write (to propose updates and open their pull
-  requests), and the check workflow's `merge` job (to merge an
-  `update/<name>` pull request it built, or rebase it and check it again).
+  requests), the check workflow's `merge` job (to merge an
+  `update/<name>` pull request it built, or rebase it and check it again),
+  and the macOS rerun job, which holds `actions: write` only and checks out
+  no code.
 - No checkout keeps the token: the scripts push through `gh`'s credential
   helper with the token their step gets.
 - Secrets and the token reach only the step that uses them (the Cachix push,
   the update script, the merge script), never a whole job.
+- The macOS fallback runs the checks on CircleCI, in a job without secrets
+  that pushes nothing; trusting a check's result then means trusting
+  CircleCI too. The step that starts it holds `CIRCLECI_TOKEN`, a personal
+  API token with write access, which reaches every project of its CircleCI
+  account.
 - The FlakeHub workflow publishes `main` with the job's GitHub OIDC token
   (`id-token: write`); FlakeHub holds no secret
   of this repository. Its action and the `flakehub-push` binary the action
@@ -186,6 +193,7 @@ one. On macOS (launchd) there is none.
 | `microsoft-office` (nix-darwin) | Microsoft's licensing helper, a root LaunchDaemon the apps start over XPC, with upstream's plist; its signature checked against Microsoft's team before install | none |
 | `google-drive` (nix-darwin) | the app in `/Applications` with `mount_helper` setuid root, as Google's installer does; no daemon, no Google updater | none |
 | `santa` (nix-darwin) | Santa.app in `/Applications`, as its installer does; its system extension (root, Endpoint Security) installs its own launch jobs. Tamper protection keeps the installed copy; an update goes through `santactl install`, which checks it | as upstream ships it |
+| `pi-roam` (Home Manager) | `pi-roam server` as a user service, running agents as the user; the NixOS and nix-darwin modules add device policy that admits no plugin source | none |
 | `nullclaw`, `1mcp` | upstream's service (nullclaw: a Home Manager user service) | none upstream; `hardening.enable` (off by default) adds one |
 
 `hardening.enable` means no privilege gain (so no `sudo`); nullclaw can then

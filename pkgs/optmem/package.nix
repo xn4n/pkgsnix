@@ -6,20 +6,20 @@
 }:
 
 let
-  rev = "1fb164cf39028047781f72ac3bb1e5a691c1dcb0";
-  base = "https://raw.githubusercontent.com/VictorTaelin/OptMem/${rev}";
+  pin = lib.importJSON ./hashes.json;
+  base = "https://raw.githubusercontent.com/VictorTaelin/OptMem/${pin.rev}";
   tests = fetchurl {
     url = "${base}/test.py";
-    hash = "sha256-BhEYI+Ssv9pztWQgj0npieztcaQEB2IEG/EYBNu6fi4=";
+    hash = pin.hashes.test;
   };
 in
 stdenvNoCC.mkDerivation {
   pname = "optmem";
-  version = "0-unstable-2026-07-31";
+  inherit (pin) version;
 
   src = fetchurl {
     url = "${base}/memo";
-    hash = "sha256-PcEg0BvjEV72Jn6rQQPnkJ/IMNYie1SfIJkbqZnun/s=";
+    hash = pin.hashes.memo;
   };
 
   dontUnpack = true;
@@ -28,7 +28,13 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     install -Dm755 "$src" "$out/bin/memo"
-    substituteInPlace "$out/bin/memo" --replace-fail "#!/usr/bin/env python3" "#!${python313}/bin/python3"
+    # The setup block that `memo init` prints names the tool by its own path,
+    # which in the store changes with every update: name the command instead
+    # while one is on PATH. Without it the full path stays, as every printed
+    # command has to run (checked by upstream's tests).
+    substituteInPlace "$out/bin/memo" \
+      --replace-fail "#!/usr/bin/env python3" "#!${python313}/bin/python3" \
+      --replace-fail 'ME = pretty(__file__)' 'ME = "memo" if __import__("shutil").which("memo") else pretty(__file__)'
     runHook postInstall
   '';
 
@@ -37,7 +43,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstallCheck
     export HOME="$TMPDIR/home"
     mkdir -p "$HOME"
-    "$out/bin/memo" init >/dev/null
+    PATH="$out/bin:$PATH" "$out/bin/memo" init >setup
+    ! grep -F /nix/store setup
     "$out/bin/memo" wake >/dev/null
     cp "$out/bin/memo" memo
     cp ${tests} test.py

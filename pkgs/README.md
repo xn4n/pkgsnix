@@ -59,13 +59,14 @@ general, see [the top-level README](../README.md#quick-start).
 | [nh](nh) | full | full | – |
 | [nixos-shell](nixos-shell) | full | – | – |
 | [nodejs-24-lts](nodejs-24-lts) | full | full | – |
+| [nodejs-26-lts](nodejs-26-lts) | full | full | – |
 | [nullclaw](nullclaw) | full | full | home, darwin, nixos |
 | [nullclaw-chat-ui](nullclaw-chat-ui) | full | full | – |
 | [opencode](opencode) | full | full | – |
 | [openmono](openmono) | full | full | – |
-| [optmem](optmem) | full | full | – |
+| [optmem](optmem) | full | full | home |
 | [pi](pi) | full | full | – |
-| [pi-roam](pi-roam) | [partial](pi-roam/README.md#not-fully-nix-controlled) | [partial](pi-roam/README.md#not-fully-nix-controlled) | – |
+| [pi-roam](pi-roam) | [partial](pi-roam/README.md#not-fully-nix-controlled) | [partial](pi-roam/README.md#not-fully-nix-controlled) | home, darwin, nixos |
 | [rayfish](rayfish) | full | full | darwin, nixos |
 | [rex](rex) | [partial](rex/README.md#not-fully-nix-controlled) | full | home, nixos |
 | [santa](santa) | full | – | darwin |

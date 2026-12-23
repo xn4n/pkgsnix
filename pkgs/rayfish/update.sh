@@ -6,6 +6,12 @@ cd "$(dirname "$0")"
 . ../../scripts/update-lib.sh
 
 version="$(gh_latest rayfish rayfish/rayfish)"
+# Upstream replaced ray-linux-x86_64 of v0.5.23 two days after the release,
+# with a build that holds later, unreleased code. Any newer release is taken.
+if [ "$version" = 0.5.23 ]; then
+  echo "rayfish: skipping 0.5.23, whose x86_64 Linux binary upstream replaced"
+  exit 0
+fi
 skip_if_current rayfish "$version"
 
 base="https://github.com/rayfish/rayfish/releases/download/v$version"
