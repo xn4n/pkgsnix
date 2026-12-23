@@ -25,10 +25,15 @@ runners=(
 # end as a success.
 base=""
 reason="no successful ancestor found"
-if ! candidates=$(gh api "repos/$GH_REPO/actions/workflows/check.yml/runs?status=completed&per_page=100" \
-  --jq ".workflow_runs[] | select(.head_repository.full_name == \"$GH_REPO\")
-    | select(.event == \"push\" or .event == \"workflow_dispatch\" or .event == \"pull_request\")
-    | \"\(.head_sha) \(.id) \(.conclusion)\""); then
+# Runs are listed by conclusion, so that many failed ones do not push the
+# successful ones out of the listing; the highest id is the newest.
+runs_ended() {
+  gh api "repos/$GH_REPO/actions/workflows/check.yml/runs?status=$1&per_page=100" \
+    --jq ".workflow_runs[] | select(.head_repository.full_name == \"$GH_REPO\")
+      | select(.event == \"push\" or .event == \"workflow_dispatch\" or .event == \"pull_request\")
+      | \"\(.id) \(.head_sha) \(.conclusion)\""
+}
+if ! candidates="$(runs_ended success && runs_ended failure && runs_ended cancelled)"; then
   reason="workflow run lookup failed"
   candidates=""
 fi
@@ -36,13 +41,13 @@ validated() {
   gh api --paginate "repos/$GH_REPO/actions/runs/$1/jobs" \
     --jq '.jobs[] | select(.name == "Validate all systems") | .conclusion' | grep -qx success
 }
-while read -r rev id conclusion; do
+while read -r id rev conclusion; do
   git merge-base --is-ancestor "$rev" HEAD 2>/dev/null || continue
   if [ "$conclusion" = success ] || validated "$id"; then
     base=$rev
     break
   fi
-done <<<"$candidates"
+done < <(sort -rn <<<"$candidates")
 # Changes to the check machinery must exercise the builds too, even when
 # package derivations are unchanged (for example a new Nix installer): that
 # is check.yml, .circleci/, the Nix setup action (.github/actions/) and ci/. It also
