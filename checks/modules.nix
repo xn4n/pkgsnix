@@ -148,6 +148,10 @@ in
             };
             zed-editor.enable = true;
           };
+          programs.optmem = {
+            enable = true;
+            memoryDir = "/home/alice/memory";
+          };
           services.nullclaw.enable = true;
           services.pi-roam.enable = true;
           rex = {
