@@ -49,11 +49,20 @@ if [ "$remaining" = 0 ]; then
   # that could merge an untested combination. GitHub recognizes a PR
   # whose head is reachable from main as merged.
   if git_auth push -q origin "$SHA:refs/heads/main"; then
-    # Wait for GitHub to recognize the PR as merged before deleting the
-    # branch. If recognition is delayed, leave the branch for reuse.
-    if [ "$(gh pr view "$number" --json state -q .state || true)" = MERGED ]; then
+    # GitHub recognizes the PR as merged some seconds after the push, and a
+    # branch deleted before that closes it unmerged: wait up to a minute,
+    # then leave the branch for reuse.
+    state=""
+    for _ in {1..12}; do
+      state="$(gh pr view "$number" --json state -q .state || true)"
+      [ "$state" != MERGED ] || break
+      sleep 5
+    done
+    if [ "$state" = MERGED ]; then
       git_auth push -q --force-with-lease="refs/heads/$BRANCH:$SHA" origin ":refs/heads/$BRANCH" ||
         echo "::warning::$BRANCH moved or was already deleted"
+    else
+      echo "::warning::GitHub does not show #$number as merged yet: leaving $BRANCH"
     fi
     gh workflow run cache.yml --ref main ||
       echo "::warning::could not start cache.yml on main"
