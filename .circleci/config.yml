@@ -1,0 +1,65 @@
+# The fallback for the macOS checks of .github/workflows/check.yml, when
+# GitHub has no macOS runner for them. Its macos-circleci job starts this
+# pipeline (ci/circleci-macos.sh) with the commit and the checks to build,
+# and waits for the result. A pipeline without checks, such as one
+# CircleCI starts for a push, runs no workflow and spends no credits.
+# Holds no secrets and pushes nothing.
+version: 2.1
+
+parameters:
+  # The commit to check: the branch may have moved on.
+  sha:
+    type: string
+    default: ""
+  # The space-separated checks (ci/build-checks.sh), in parts, as CircleCI
+  # takes at most 512 characters per value.
+  checks_1:
+    type: string
+    default: ""
+  checks_2:
+    type: string
+    default: ""
+  checks_3:
+    type: string
+    default: ""
+  checks_4:
+    type: string
+    default: ""
+
+jobs:
+  macos:
+    macos:
+      # The image: macOS 26, as check.yml's macos-26 runner.
+      xcode: 27.3.0
+    resource_class: m4pro.medium
+    environment:
+      SHA: << pipeline.parameters.sha >>
+      SYSTEM: aarch64-darwin
+      CHECKS: << pipeline.parameters.checks_1 >> << pipeline.parameters.checks_2 >> << pipeline.parameters.checks_3 >> << pipeline.parameters.checks_4 >>
+      # Determinate Nix's telemetry and crash reports off for every step.
+      DETSYS_IDS_TELEMETRY: disabled
+      NIX_SENTRY_ENDPOINT: ""
+    steps:
+      - checkout
+      - run:
+          name: Check out the commit
+          command: |
+            git fetch -q origin "$SHA"
+            git checkout -q --detach "$SHA"
+      - run:
+          name: Install Determinate Nix
+          command: ci/circleci-install-nix.sh
+      - run:
+          name: Build the changed macOS checks
+          no_output_timeout: 50m
+          command: ci/build-checks.sh
+      - run:
+          name: Smoke test the Rex CLI and bundled server
+          command: |
+            if [[ " $CHECKS " == *" rex "* ]]; then ci/rex-macos-smoke.sh; fi
+
+workflows:
+  macos:
+    when: << pipeline.parameters.checks_1 >>
+    jobs:
+      - macos

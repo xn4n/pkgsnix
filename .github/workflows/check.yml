@@ -80,6 +80,65 @@ jobs:
         if: contains(format(' {0} ', needs.plan.outputs.macos_checks), ' rex ')
         run: ci/rex-macos-smoke.sh
 
+  # The fallback: when GitHub found no macOS runner for the job above (it
+  # cancels such a job after 15 minutes), the same checks on CircleCI
+  # (.circleci/config.yml), which this job only starts and waits for. A build
+  # that failed or was cancelled for another reason is not repeated there.
+  # Off until the repository variable CIRCLECI_PROJECT is set. Pull requests
+  # from forks and Dependabot get no secrets, so theirs have no fallback.
+  macos-circleci:
+    name: check (aarch64-darwin, CircleCI)
+    needs: [plan, macos]
+    # always(): a cancelled job would skip this one. The first step tells a
+    # missing runner from a cancelled run.
+    if: >-
+      always() && needs.macos.result == 'cancelled' && vars.CIRCLECI_PROJECT != '' &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      # To read this run's jobs and why one was cancelled (its annotations).
+      actions: read
+      checks: read
+    env:
+      PIPELINE_FILE: ${{ github.workspace }}/.circleci-pipeline
+    steps:
+      - name: Check that GitHub found no macOS runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          id="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "check (aarch64-darwin)") | .id')"
+          notes="$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')"
+          if [[ "$notes" != *"was not acquired by Runner"* ]]; then
+            echo "::error::The macOS job was cancelled for another reason: no fallback"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build the changed macOS checks on CircleCI
+        env:
+          CIRCLECI_TOKEN: ${{ secrets.CIRCLECI_TOKEN }}
+          CIRCLECI_PROJECT: ${{ vars.CIRCLECI_PROJECT }}
+          CIRCLECI_DEFINITION: ${{ vars.CIRCLECI_DEFINITION }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CHECKS: ${{ needs.plan.outputs.macos_checks }}
+        run: ci/circleci-macos.sh run
+      # Also after the time limit, which cancels the job.
+      - name: Stop the CircleCI pipeline
+        if: cancelled()
+        env:
+          CIRCLECI_TOKEN: ${{ secrets.CIRCLECI_TOKEN }}
+        run: ci/circleci-macos.sh cancel
+
   # Linux builds in parallel with macOS, only if its matrix is nonempty.
   # Linux pulls cached packages from the public nan.cachix.org cache.
   linux:
@@ -127,7 +186,7 @@ jobs:
   # One status for every affected system and the static checks.
   validated:
     name: Validate all systems
-    needs: [plan, macos, linux, quality]
+    needs: [plan, macos, macos-circleci, linux, quality]
     if: always()
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -136,13 +195,15 @@ jobs:
         env:
           PLAN: ${{ needs.plan.result }}
           MACOS: ${{ needs.macos.result }}
+          CIRCLECI: ${{ needs.macos-circleci.result }}
           MACOS_CHECKS: ${{ needs.plan.outputs.macos_checks }}
           LINUX: ${{ needs.linux.result }}
           LINUX_MATRIX: ${{ needs.plan.outputs.linux_matrix }}
           QUALITY: ${{ needs.quality.result }}
         run: |
           [[ "$PLAN" == success ]]
-          [[ "$MACOS" == success || ( "$MACOS" == skipped && -z "$MACOS_CHECKS" ) ]]
+          [[ "$MACOS" == success || ( "$MACOS" == skipped && -z "$MACOS_CHECKS" ) ||
+            ( "$MACOS" == cancelled && "$CIRCLECI" == success ) ]]
           [[ "$LINUX" == success || ( "$LINUX" == skipped && "$LINUX_MATRIX" == '[]' ) ]]
           [[ "$QUALITY" == success ]]
 
