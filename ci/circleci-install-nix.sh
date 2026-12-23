@@ -18,6 +18,10 @@ echo "$sha256  $tmp/nix-installer" | shasum -a 256 -c -
 chmod +x "$tmp/nix-installer"
 "$tmp/nix-installer" install macos --determinate --no-confirm --diagnostic-endpoint ""
 
-# shellcheck disable=SC1091 # Made by the installer.
-. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+# For this script and, through CircleCI's $BASH_ENV, every later step. The
+# installer's nix-daemon.sh adds nothing in a shell that inherited its guard
+# variable.
+export PATH="/nix/var/nix/profiles/default/bin:$PATH"
+# shellcheck disable=SC2016 # Expanded by each step's shell.
+echo 'export PATH="/nix/var/nix/profiles/default/bin:$PATH"' >>"${BASH_ENV:?}"
 ci/determinate-telemetry-off.sh

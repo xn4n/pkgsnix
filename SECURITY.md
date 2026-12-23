@@ -155,8 +155,8 @@ this repository's CI.
 - The macOS fallback runs the checks on CircleCI, in a job without secrets
   that pushes nothing; trusting a check's result then means trusting
   CircleCI too. The step that starts it holds `CIRCLECI_TOKEN`, a personal
-  API token, which acts with all of its account's rights on CircleCI: a
-  separate account limits it to this project.
+  API token with write access, which reaches every project of its CircleCI
+  account.
 - The FlakeHub workflow publishes `main` with the job's GitHub OIDC token
   (`id-token: write`); FlakeHub holds no secret
   of this repository. Its action and the `flakehub-push` binary the action
