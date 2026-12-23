@@ -33,6 +33,13 @@ jobs:
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
+          # Nothing to do if the checks passed on CircleCI instead
+          # (check.yml's fallback), whatever the run itself ended as.
+          if gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "Validate all systems") | .conclusion' | grep -qx success; then
+            echo "All systems validated: not rerunning"
+            exit 0
+          fi
           # The failed jobs, apart from the summary that fails with them.
           jobs="$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
             --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled")
