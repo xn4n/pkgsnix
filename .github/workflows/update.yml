@@ -88,16 +88,24 @@ jobs:
       - name: Compute macOS cache key
         id: macos-cache
         run: |
+          set -euo pipefail
           key="$(ci/macos-cache-key.sh)"
+          version="$(nix --version)"
+          schema="$(sudo sqlite3 -batch -readonly /nix/var/nix/db/db.sqlite "SELECT type || ':' || name || ':' || sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type, name;")"
+          test -n "$version"
+          test -n "$schema"
+          store_key="$(printf '%s\n' "$version" "$schema" | shasum -a 256 | cut -d ' ' -f 1)"
           echo "key=$key" >>"$GITHUB_OUTPUT"
-      # Keyed on the macOS derivations, so Linux-only changes keep the
-      # cache. Heavy packages (the Office apps) are deleted from the store
-      # once built (ci/update-all.sh), so they never fill it.
+          echo "store-key=$store_key" >>"$GITHUB_OUTPUT"
+      # Keyed on the macOS derivations within the same Nix version and
+      # database schema, so Linux-only changes can reuse compatible cache.
+      # Heavy packages (the Office apps) are deleted from the store once
+      # built (ci/update-all.sh), so they never fill it.
       - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
-          # v3: the store of Determinate Nix, not of the earlier installer.
-          primary-key: nix-${{ runner.os }}-${{ runner.arch }}-v3-${{ steps.macos-cache.outputs.key }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}-v3-
+          # v4: isolate incompatible Nix versions and database schemas.
+          primary-key: nix-${{ runner.os }}-${{ runner.arch }}-v4-${{ steps.macos-cache.outputs.store-key }}-${{ steps.macos-cache.outputs.key }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}-v4-${{ steps.macos-cache.outputs.store-key }}-
           gc-max-store-size-macos: 4G
       # macOS ships bash 3.2 and BSD tools; the update scripts run with
       # nixpkgs' bash and GNU tools, as on Linux.
