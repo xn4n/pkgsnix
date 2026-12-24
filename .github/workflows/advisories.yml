@@ -1,0 +1,31 @@
+# Looks up every npm lock's packages in OSV's advisories, once a day. Fails,
+# which GitHub mails to the owner, only when a dependency needs an entry in
+# its package's security-overrides.json; one that waits for upstream is a
+# warning on the run (scripts/npm-advisories.py). A few seconds on Linux,
+# without Nix or secrets.
+
+name: Advisories
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: advisories
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the npm locks
+        run: scripts/npm-advisories.py

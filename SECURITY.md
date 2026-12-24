@@ -40,7 +40,8 @@ fixes; there are no release branches.
   exception: `security-overrides.json` lifts a vulnerable dependency to its
   first patched release within the same major version, changing nothing
   else in the lock, and the update drops each override once upstream's own
-  pins reach it.
+  pins reach it. `advisories.yml` checks the locks against OSV daily and
+  fails when such an override is missing.
 - **Rolling builds.** `ghostty-tip` follows upstream builds that are
   replaced in place; its pin only downloads until the next build.
 
