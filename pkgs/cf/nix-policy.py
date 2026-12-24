@@ -41,12 +41,15 @@ find_one(
     "export function maybeStartBackgroundUpdateCheck() {}\n"
 )
 
-updater = find_one("self-update-*.mjs", lambda text: "command:`self-update [target]`" in text)
-source = updater.read_text()
-handler = (
-    r"(command:`self-update \[target\]`,describe:`Update the current installation of cf`,"
-    r"builder:[\w$]+,handler:async [\w$]+=>\{)"
+updater = find_one(
+    "self-update-*.mjs",
+    lambda text: "command:`self-update [target]`" in text
+    and "describe:`Update the current installation of cf`" in text,
 )
+source = updater.read_text()
+# The builder may be a reference or an inlined function (cf 1.3.0).
+# The selected command's bundle must contain exactly one async handler.
+handler = r"(,handler:async [\w$]+=>\{)"
 source, count = re.subn(
     handler,
     r"\g<1>throw new Error(`cf: updates are managed through Nix`);",

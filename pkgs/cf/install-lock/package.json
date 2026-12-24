@@ -3,6 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "dependencies": {
-    "cf": "1.2.0"
+    "cf": "1.4.0"
   }
 }
