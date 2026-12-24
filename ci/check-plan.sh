@@ -14,53 +14,86 @@ runners=(
   "aarch64-linux ubuntu-24.04-arm"
 )
 
-# The baseline: the newest successful Check of an ancestor of HEAD, from this
-# repository (not a fork). Its run built every check that differed from its
-# own baseline, on every system, so all checks at that commit passed, and
-# a check whose derivation is unchanged since needs no new build. A push or
-# dispatch run built the commit it reports; so does a pull_request run,
-# whose check.yml checks out the head rather than GitHub's merge commit.
-# A run qualifies by its "Validate all systems" job: one whose macOS checks
-# passed on CircleCI, after GitHub had no runner for them, does not itself
-# end as a success.
-base=""
-reason="no successful ancestor found"
+# The baselines: commits at which every check passed. A Check run builds each
+# check that differs from its own baselines, on every system, so after a
+# successful one all checks at its commit have passed, and a check with the
+# same derivation at any of them needs no new build. A push or dispatch run
+# built the commit it reports; so does a pull_request run, whose check.yml
+# checks out the head rather than GitHub's merge commit.
+# Up to three, each the newest of its kind, as they cover different checks:
+#   ancestor  of HEAD: most often main as this branch found it
+#   branch    this branch's last run, also when a rebase replaced its commit
+#   main      what landed there, for a branch whose own run is its newest
+#             ancestor
+# A pull request lands on main as a squashed commit that no run reports: a
+# run of a commit with the very same files (its tree) counts for it.
+# Only runs of this repository count (not a fork's), and only those with the
+# same check machinery as HEAD: check.yml, .circleci/, the Nix setup action
+# (.github/actions/) and ci/. A change to it must exercise the builds too,
+# even when package derivations are unchanged (for example a new Nix
+# installer). That also leaves out runs from before check.yml checked out a
+# pull request's head (they built a merge commit). The shared files package
+# builds read (verify/, lib) change their derivations instead, so only the
+# checks that read them run.
+branch="${UPDATE_BRANCH:-}"
 # Runs are listed by conclusion, so that many failed ones do not push the
 # successful ones out of the listing; the highest id is the newest.
 runs_ended() {
   gh api "repos/$GH_REPO/actions/workflows/check.yml/runs?status=$1&per_page=100" \
     --jq ".workflow_runs[] | select(.head_repository.full_name == \"$GH_REPO\")
       | select(.event == \"push\" or .event == \"workflow_dispatch\" or .event == \"pull_request\")
-      | \"\(.id) \(.head_sha) \(.conclusion)\""
+      | \"\(.id) \(.head_sha) \(.head_commit.tree_id) \(.conclusion) \(.head_branch)\""
 }
 if ! candidates="$(runs_ended success && runs_ended failure && runs_ended cancelled)"; then
-  reason="workflow run lookup failed"
+  echo "::warning::Could not list the earlier Check runs"
   candidates=""
 fi
+# A run counts by its "Validate all systems" job: one whose macOS checks
+# passed on CircleCI, after GitHub had no runner for them, does not itself
+# end as a success, nor does one that its own rebase cancelled.
 validated() {
   gh api --paginate "repos/$GH_REPO/actions/runs/$1/jobs" \
     --jq '.jobs[] | select(.name == "Validate all systems") | .conclusion' | grep -qx success
 }
-while read -r id rev conclusion; do
-  git merge-base --is-ancestor "$rev" HEAD 2>/dev/null || continue
-  if [ "$conclusion" = success ] || validated "$id"; then
-    base=$rev
-    break
-  fi
+# A commit that a rebase replaced is on no branch: fetch it by its hash.
+have() { git cat-file -e "$1^{commit}" 2>/dev/null || git fetch -q origin "$1" 2>/dev/null; }
+same_machinery() {
+  git diff --quiet "$1" HEAD -- .github/workflows/check.yml .github/actions .circleci ci/
+}
+declare -A baseline=() landed=()
+while read -r tree rev; do
+  landed[$tree]="${landed[$tree]:-$rev}"
+done < <(git log --format='%T %H' HEAD origin/main)
+while read -r id rev tree conclusion head_branch; do
+  [ -n "$id" ] || continue
+  rev="${landed[$tree]:-$rev}"
+  kinds=()
+  [ -n "${baseline[branch]:-}" ] || [ "$head_branch" != "$branch" ] || kinds+=(branch)
+  [ -n "${baseline[ancestor]:-}" ] || ! git merge-base --is-ancestor "$rev" HEAD 2>/dev/null || kinds+=(ancestor)
+  [ -n "${baseline[main]:-}" ] || ! git merge-base --is-ancestor "$rev" origin/main 2>/dev/null || kinds+=(main)
+  [ ${#kinds[@]} -gt 0 ] || continue
+  if ! have "$rev" || ! same_machinery "$rev"; then continue; fi
+  if [ "$conclusion" != success ] && ! validated "$id"; then continue; fi
+  for kind in "${kinds[@]}"; do baseline[$kind]=$rev; done
+  [ ${#baseline[@]} -lt 3 ] || break
 done < <(sort -rn <<<"$candidates")
-# Changes to the check machinery must exercise the builds too, even when
-# package derivations are unchanged (for example a new Nix installer): that
-# is check.yml, .circleci/, the Nix setup action (.github/actions/) and ci/. It also
-# keeps runs from before check.yml checked out a pull request's head (they
-# built a merge commit) from being a baseline.
-# The shared files package builds read (verify/, lib) change their
-# derivations instead, so only the checks that read them run.
-if [ -n "$base" ] && ! git diff --quiet "$base" HEAD -- .github/workflows/check.yml .github/actions .circleci ci/; then
-  base=""
-  reason="check workflow, Nix setup action or CI scripts changed"
-fi
-[ -n "$base" ] || echo "Building all checks: $reason"
-echo "Baseline: ${base:-none}"
+base="${baseline[ancestor]:-}"
+revs=()
+for kind in ancestor branch main; do
+  rev="${baseline[$kind]:-}"
+  echo "Baseline ($kind): ${rev:-none}"
+  [ -z "$rev" ] || [[ " ${revs[*]} " == *" $rev "* ]] || revs+=("$rev")
+done
+[ ${#revs[@]} -gt 0 ] || echo "Building all checks: no successful run with this check machinery"
+
+# Whether the output of packages.<system>.<attr>, which no check covers,
+# passed in this update branch's last run: every run of the branch builds it.
+passed_on_branch() {
+  local rev="${baseline[branch]:-}" now
+  [ -n "$rev" ] || return 1
+  now="$(nix eval --raw ".#packages.$1.drvPath")" || return 1
+  [ "$now" = "$(nix eval --raw "git+file://$PWD?shallow=1&rev=$rev#packages.$1.drvPath" 2>/dev/null)" ]
+}
 
 # Evaluation errors fail the job rather than silently skipping checks.
 macos_checks=""
@@ -69,27 +102,29 @@ for entry in "${runners[@]}"; do
   read -r system runner <<<"$entry"
   nix eval --json ".#packages.$system" \
     --apply 'ps: builtins.mapAttrs (n: p: p.drvPath) ps' >/dev/null
-  checks="$(ci/changed-checks.sh "$system" "$base" | tr '\n' ' ' | sed 's/ *$//')"
+  checks="$(ci/changed-checks.sh "$system" "${revs[@]}" | tr '\n' ' ' | sed 's/ *$//')"
   # Rolling/heavy packages are excluded from flake checks. An update PR
-  # must still build its target on every supported platform, also after
-  # a rebase. Normal packages are already covered by derivation checks.
+  # must still build its target on every supported platform, unless its last
+  # run built the same derivation. Normal packages are already covered by
+  # derivation checks.
   target="${UPDATE_BRANCH:-}"
   if [[ "$target" =~ ^update/([a-zA-Z0-9._+-]+)$ ]]; then
     name="${BASH_REMATCH[1]}"
     package_names="$(nix eval --json ".#packages.$system" --apply builtins.attrNames)"
     check_names="$(nix eval --json ".#checks.$system" --apply builtins.attrNames)"
     if jq -e --arg n "$name" 'index($n) != null' <<<"$package_names" >/dev/null &&
-      ! jq -e --arg n "$name" 'index($n) != null' <<<"$check_names" >/dev/null; then
+      ! jq -e --arg n "$name" 'index($n) != null' <<<"$check_names" >/dev/null &&
+      ! passed_on_branch "$system.\"$name\""; then
       checks="${checks:+$checks }package:$name"
     fi
   fi
   # Gate desktop updates on the current Codex package, not vice versa.
   # Also test changes to ChatGPT in ordinary PRs (including its test files).
   if [ "$system" = aarch64-darwin ] &&
-    { [ "$target" = update/chatgpt ] ||
+    { { [ "$target" = update/chatgpt ] && ! passed_on_branch "$system.chatgpt.tests.coexistence"; } ||
       { [[ "$target" != update/* ]] &&
         { [[ " $checks " == *" chatgpt "* ]] ||
-          { [ -n "$base" ] && ! git diff --quiet "$base" HEAD -- pkgs/chatgpt; }; }; }; }; then
+          [ -z "$base" ] || ! git diff --quiet "$base" HEAD -- pkgs/chatgpt; }; }; }; then
     if nix eval --json ".#packages.$system" --apply builtins.attrNames | jq -e 'index("chatgpt") != null' >/dev/null; then
       checks="${checks:+$checks }chatgpt-coexistence"
     fi
