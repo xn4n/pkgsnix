@@ -15,7 +15,8 @@ the file's own header comment says how it works.
     installed app is the pinned one.
   - `lib/`: Nix functions and values the packages and modules share.
   - `modules/`: modules that belong to no one package (`modules/README.md`).
-  - `scripts/`: tools the packages' `update.sh` scripts use.
+  - `scripts/`: tools the packages' `update.sh` scripts use, and the npm
+    advisory check.
   - `checks/`: the flake's own checks that belong to no one package or
     folder: the module evaluations and the lint.
   - `ci/`: the CI and update machinery the workflows run, which no package
@@ -85,6 +86,7 @@ and every later step, as the module checks assume.
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
 | `scripts/macos-app-release.py` | Picks the newest stable ChatGPT, Rex or WhatsApp build from their Sparkle feeds. |
+| `scripts/npm-advisories.py` | Checks the npm locks under `pkgs/` against OSV's advisories; fails when one needs an entry in `security-overrides.json`. |
 
 ### CI
 
@@ -95,6 +97,7 @@ and every later step, as the module checks assume.
 | `.circleci/config.yml`, `ci/circleci-macos.sh`, `ci/circleci-install-nix.sh` | The macOS fallback of `check.yml`: the pipeline, the script that starts it and waits, and its Nix setup, whose installer version and hash follow `.github/actions/nix` by hand. Off until the repository has the variables `CIRCLECI_PROJECT` (the project slug) and `CIRCLECI_DEFINITION` (the pipeline definition's id) and the secret `CIRCLECI_TOKEN` (a personal API token with write access, which expires after a year at most). |
 | `.github/workflows/rerun-macos.yml` | After a failed Check or Update run: reruns it, at most twice, when its only failures are macOS jobs that found no runner. |
 | `.github/workflows/update.yml` | Scheduled: `ci/update-all.sh` on Linux and macOS independently from the same event SHA. Every update is an `update/<name>` pull request; `check.yml` queues publication of checked heads to `main`; `ON_REQUEST` (the Office apps) only when named; nixpkgs weekly, always as a pull request. |
+| `.github/workflows/advisories.yml` | Daily: `scripts/npm-advisories.py` on Linux. Fails only when a fix within the major version exists. |
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that nan.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
 | `.github/workflows/flakehub.yml` | From `main` only: publishes the flake to FlakeHub as `xn4n/pkgsnix`, a rolling release (`0.1.<commit count>`). Started by a push to `main`, and by `ci/merge-update.sh` after it lands an update. |
 | `.github/workflows/microsoft-office.yml` | On request (a `build-office` label or Run workflow): builds the Office apps that differ from `main` on macOS, one at a time. |

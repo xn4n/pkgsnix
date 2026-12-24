@@ -28,10 +28,17 @@ Run `dsh web` to start the local UI.
 `security-overrides.json` lifts dependencies with a published advisory to
 their first patched release, through npm `overrides` in
 `install-lock/package.json`, where upstream's exact pins still name a
-vulnerable one (`undici`, `fflate`, `@modelcontextprotocol/client`). Each
+vulnerable one (`fflate`, `@modelcontextprotocol/client`,
+`@modelcontextprotocol/server`). Each
 stays within the major version upstream asks for, and nothing else in the
 lock changes. `update.sh` resolves every release without them first and
 drops each override that upstream's pins already meet.
+
+`tar` 7 has open advisories that only version 8 fixes, a major version that
+upstream does not ask for yet, so it stays until upstream moves. The Harness
+uses it (`dsh-upstream-skills`) only to list the entries of the skill
+archives it downloads from GitHub, never to extract one to disk, which most
+of those advisories need; a crafted archive could still stall or crash it.
 
 ## Updates and telemetry
 

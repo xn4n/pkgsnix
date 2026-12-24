@@ -121,7 +121,8 @@ dependency with a published advisory to its first patched release in
 that release keeps the major version upstream asks for; `update.sh` applies
 the file with `npm_security_overrides`, which also drops an override once
 upstream's own pins meet it. A fix that needs a new major version waits for
-upstream.
+upstream. `scripts/npm-advisories.py`, which `advisories.yml` runs daily, names
+the entries that are missing.
 
 For a macOS profile command that launches an executable inside an app bundle,
 use `lib/app-copy-launcher.nix` so it prefers a matching installed copy and

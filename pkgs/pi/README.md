@@ -46,7 +46,7 @@ headers) unless `PI_TELEMETRY` or `enableInstallTelemetry` is set in Pi's
 `security-overrides.json` lifts dependencies with a published advisory to
 their first patched release, through npm `overrides` beside upstream's own
 in `install-lock/package.json`, where upstream's installer lock still names
-a vulnerable one (`ws`, `minimatch`, `cross-spawn`). Each stays within the
+a vulnerable one (`semver`). Each stays within the
 major version upstream asks for, and nothing else in upstream's lock
 changes. On each bump, `update.sh` applies them to upstream's new lock and
 drops each override that lock already meets.
