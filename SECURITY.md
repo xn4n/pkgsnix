@@ -97,11 +97,12 @@ before the update lands:
 ### What CI rebuilds
 
 CI evaluates every system's checks on a Linux runner and rebuilds, on each
-system's runner, those whose derivation differs from the newest successful
-ancestor Check run of this repository (never a fork's). Unchanged
-derivations reuse that run's result. No baseline, or a change to the check
-machinery (`check.yml`, `.github/actions/`, `ci/`), rebuilds every check on
-every system; a change to `verify/`, `lib/` or `scripts/` changes the
+system's runner, those whose derivation differs from every baseline: the
+newest successful Check runs of this repository (never a fork's) among the
+commit's ancestors, on its branch and on `main`. A derivation that passed in
+one of them reuses its result, also after a rebase or a squash merge. Only runs with the same check machinery (`check.yml`,
+`.circleci/`, `.github/actions/`, `ci/`) count, so the first run after a
+change to it rebuilds every check on every system; a change to `verify/`, `lib/` or `scripts/` changes the
 derivations of the packages that read it.
 
 A pull request is checked at its head, not merged with `main`, so the

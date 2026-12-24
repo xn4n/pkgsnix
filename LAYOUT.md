@@ -24,7 +24,7 @@ the file's own header comment says how it works.
 Nix rebuilds a derivation when a file it references changes, wherever the
 file lives, so a change in `verify/`, `lib/` or `scripts/` rebuilds only the
 packages that read it. A change in `ci/`, `.github/actions/` or `check.yml`
-makes CI build every check on every system (`ci/check-plan.sh`).
+makes CI build every check on every system, once (`ci/check-plan.sh`).
 
 Every workflow job that runs Nix sets it up with `.github/actions/nix`:
 Determinate Nix with its installer diagnostics off and its telemetry off
@@ -91,9 +91,9 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `.github/actions/nix/action.yml` | Sets Nix up for a job (see above); with `cachix: true` also pulls from nan.cachix.org. |
-| `.github/workflows/check.yml` | Pull requests and Run workflow. `plan` picks, per system, the checks that differ from the newest successful ancestor run (`ci/check-plan.sh`); macOS ARM64 and the nonempty Linux matrix build independently in parallel; `macos-circleci` builds the macOS checks on CircleCI instead when GitHub has no runner for them; `quality` checks lint and formatting once on x86_64-linux; `Validate all systems` accepts only successful jobs or intentionally empty platform plans; `merge` lands a dispatched `update/<name>` branch (`ci/merge-update.sh`); desktop updates also run the one-way macOS coexistence smoke check. |
+| `.github/workflows/check.yml` | Pull requests and Run workflow. `plan` picks, per system, the checks whose derivation passed in no recent successful run (`ci/check-plan.sh`); macOS ARM64 and the nonempty Linux matrix build independently in parallel; `macos-circleci` builds the macOS checks on CircleCI instead when GitHub has no runner for them; `quality` checks lint and formatting once on x86_64-linux; `Validate all systems` accepts only successful jobs or intentionally empty platform plans; `merge` lands a dispatched `update/<name>` branch (`ci/merge-update.sh`); desktop updates also run the one-way macOS coexistence smoke check. |
 | `.circleci/config.yml`, `ci/circleci-macos.sh`, `ci/circleci-install-nix.sh` | The macOS fallback of `check.yml`: the pipeline, the script that starts it and waits, and its Nix setup, whose installer version and hash follow `.github/actions/nix` by hand. Off until the repository has the variables `CIRCLECI_PROJECT` (the project slug) and `CIRCLECI_DEFINITION` (the pipeline definition's id) and the secret `CIRCLECI_TOKEN` (a personal API token with write access, which expires after a year at most). |
-| `.github/workflows/rerun-macos.yml` | After a failed Check run: reruns it, at most twice, when its only failures are macOS jobs that found no runner. |
+| `.github/workflows/rerun-macos.yml` | After a failed Check or Update run: reruns it, at most twice, when its only failures are macOS jobs that found no runner. |
 | `.github/workflows/update.yml` | Scheduled: `ci/update-all.sh` on Linux and macOS independently from the same event SHA. Every update is an `update/<name>` pull request; `check.yml` queues publication of checked heads to `main`; `ON_REQUEST` (the Office apps) only when named; nixpkgs weekly, always as a pull request. |
 | `.github/workflows/cache.yml` | From `main` only: pushes the packages of `ci/cached-packages.sh` that nan.cachix.org lacks, and the NixOS shell guest and launcher, then boots the guest (`ci/nixos-shell-smoke.exp`). |
 | `.github/workflows/flakehub.yml` | From `main` only: publishes the flake to FlakeHub as `xn4n/pkgsnix`, a rolling release (`0.1.<commit count>`). Started by a push to `main`, and by `ci/merge-update.sh` after it lands an update. |
@@ -101,7 +101,7 @@ and every later step, as the module checks assume.
 | `.github/workflows/pullfrog.yml` | Run workflow only: runs the Pullfrog agent action on a given prompt. |
 | `.github/dependabot.yml` | Weekly bumps of the pinned actions, once a release is a week old. |
 | `ci/update-all.sh` | Runs the `update.sh` scripts of one system, builds each update before it lands, bumps nixpkgs weekly. |
-| `ci/check-plan.sh`, `changed-checks.sh`, `build-checks.sh` | Plan, identify and build checks whose derivation differs from a baseline. |
+| `ci/check-plan.sh`, `changed-checks.sh`, `build-checks.sh` | Plan, identify and build checks whose derivation differs from those of earlier successful runs. |
 | `ci/merge-update.sh`, `drop-approval-runs.sh` | Publishes a checked update with a non-forced fast-forward in the shared merge queue (or rebases it onto `main` and checks it again), starting `cache.yml` and `flakehub.yml` after a merge, and deletes the runs GitHub holds for approval on it. |
 | `ci/cached-packages.sh`, `cache-plan.sh` | The packages pushed to nan.cachix.org (`hermes-agent`, `llama`), and those it lacks. |
 | `ci/determinate-telemetry-off.sh` | Turns the Nix daemon's telemetry off and checks it is. |
