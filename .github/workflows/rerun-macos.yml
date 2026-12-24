@@ -1,14 +1,14 @@
-# Reruns a Check run whose only failures are macOS jobs that no GitHub-hosted
-# runner picked up. A build or test failure is never rerun. Rerunning the
-# failed jobs also reruns the jobs that wait for them, so an update branch is
-# still merged by check.yml's merge job. Runs from main's copy of this file
-# and checks out nothing.
+# Reruns a Check or Update run whose only failures are macOS jobs that no
+# GitHub-hosted runner picked up. A build or test failure is never rerun.
+# Rerunning the failed jobs also reruns the jobs that wait for them, so an
+# update branch is still merged by check.yml's merge job. Runs from main's
+# copy of this file and checks out nothing.
 
 name: Rerun macOS
 
 on:
   workflow_run:
-    workflows: [Check]
+    workflows: [Check, Update]
     types: [completed]
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
           fi
           while read -r id name; do
             notes="$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')"
-            if [[ "$name" != *aarch64-darwin* || "$notes" != *"was not acquired by Runner"* ]]; then
+            if [[ ! "$name" =~ (aarch64|update)-darwin || "$notes" != *"was not acquired by Runner"* ]]; then
               echo "$name failed for another reason: not rerunning"
               exit 0
             fi

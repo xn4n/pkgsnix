@@ -95,11 +95,9 @@ passed_on_branch() {
   [ "$now" = "$(nix eval --raw "git+file://$PWD?shallow=1&rev=$rev#packages.$1.drvPath" 2>/dev/null)" ]
 }
 
-# Evaluation errors fail the job rather than silently skipping checks.
-macos_checks=""
-linux_matrix='[]'
-for entry in "${runners[@]}"; do
-  read -r system runner <<<"$entry"
+# plan_system SYSTEM FILE: writes the checks to build on SYSTEM to FILE.
+plan_system() {
+  local system=$1 checks target name package_names check_names
   nix eval --json ".#packages.$system" \
     --apply 'ps: builtins.mapAttrs (n: p: p.drvPath) ps' >/dev/null
   checks="$(ci/changed-checks.sh "$system" "${revs[@]}" | tr '\n' ' ' | sed 's/ *$//')"
@@ -129,6 +127,33 @@ for entry in "${runners[@]}"; do
       checks="${checks:+$checks }chatgpt-coexistence"
     fi
   fi
+  printf '%s' "$checks" >"$2"
+}
+
+# The systems evaluate side by side, at some 2 GB of memory each. Evaluation
+# errors fail the job rather than silently skipping checks.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+declare -A pids=()
+for entry in "${runners[@]}"; do
+  read -r system _ <<<"$entry"
+  (plan_system "$system" "$tmp/$system") >"$tmp/$system.log" 2>&1 &
+  pids[$system]=$!
+done
+macos_checks=""
+linux_matrix='[]'
+failed=0
+for entry in "${runners[@]}"; do
+  read -r system runner <<<"$entry"
+  status=0
+  wait "${pids[$system]}" || status=$?
+  cat "$tmp/$system.log"
+  if [ "$status" != 0 ]; then
+    echo "::error::Could not plan the checks of $system"
+    failed=1
+    continue
+  fi
+  checks="$(cat "$tmp/$system")"
   echo "To build on $system: ${checks:-nothing}"
   if [ "$system" = aarch64-darwin ]; then
     macos_checks="$checks"
@@ -137,5 +162,6 @@ for entry in "${runners[@]}"; do
       '. + [{system: $s, runner: $r, checks: $c}]' <<<"$linux_matrix")"
   fi
 done
+[ "$failed" = 0 ] || exit 1
 
 printf 'macos_checks=%s\nlinux_matrix=%s\n' "$macos_checks" "$linux_matrix" >>"$GITHUB_OUTPUT"
