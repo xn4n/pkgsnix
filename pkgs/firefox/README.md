@@ -28,28 +28,6 @@ follows Mozilla's releases directly, on the day they ship.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
-## Not fully Nix-controlled
-
-Concerns macOS and Linux.
-
-1. **What escapes Nix:** Firefox downloads its media plugins, which are
-   executable code, into the profile and updates them there: OpenH264, and
-   Widevine once DRM playback is on. On macOS, the package without the Home
-   Manager module also checks for updates of Firefox itself, and the updater
-   can replace Home Manager's copy.
-2. **Why:** the plugins come from Mozilla's plugin update service
-   (`media.gmp-manager.url`) and are not part of the release. Turning it off
-   would cost H.264 video calls and DRM playback. On macOS the bundle is
-   signed and has no wrapper, so policies come only from the
-   `org.mozilla.firefox` defaults domain after `EnterprisePoliciesEnabled` is
-   set there.
-3. **What the package and module do:** `DisableAppUpdate` and
-   `DisableSystemAddonUpdate` stop updates of Firefox and of its built-in
-   add-ons: on Linux through the wrapper's `policies.json`, on macOS through
-   the Home Manager module's `programs.firefox.policies`.
-4. **What would close the gap:** media plugins packaged by Nix and
-   `media.gmp-manager.updateEnabled` set to `false`. Recheck on a bump.
-
 ## Usage
 
 ```nix
@@ -125,6 +103,13 @@ defaults write org.mozilla.firefox DisableTelemetry -bool true
 ```
 
 `about:policies` lists the policies in effect.
+
+What Firefox downloads while it runs, on both systems: its media plugins,
+OpenH264 and, once DRM playback is on, Widevine. They come from Mozilla's
+plugin update service (`media.gmp-manager.url`) into the profile, where they
+also update, and they never replace Firefox itself. Setting
+`media.gmp-manager.updateEnabled` to `false` turns this off, at the cost of
+H.264 video calls and DRM playback.
 
 `update.sh` follows Mozilla's latest release (product-details, as
 firefox.com offers it) and checks every download against the release's

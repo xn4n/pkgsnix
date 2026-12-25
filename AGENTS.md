@@ -173,13 +173,17 @@ turned on, another flake's module and a step in the README don't count.
 A package is `pinned` on a platform only if all three conditions hold without
 a manual step by the user:
 
-1. **Version lock:** the executable code and version change only when the
+1. **Version lock:** the program's own code and version change only when the
    flake input or pin changes.
-2. **No self-update or dynamic code download:** the package performs no
-   self-update, automatic update check, or download of executable code
-   outside what Nix pins.
+2. **No self-update:** the program performs no self-update and no automatic
+   update check.
 3. **No mutable overwrite:** nothing in the package can overwrite `/nix/store`
    or a copy managed by Nix (such as `targets.darwin.copyApps` on macOS).
+
+Add-on components that a program downloads for its features (such as plugins,
+extensions, language servers, provider SDKs, formatters or media plugins)
+don't count, as long as they don't replace the program itself. The package's
+README says what it downloads.
 
 Each condition must be enforced by the package or its module (a wrapper, an
 environment variable, a policy, a managed setting), without a manual step by

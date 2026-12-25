@@ -10,8 +10,9 @@ general, see [the top-level README](../README.md#quick-start).
   available. macOS means Apple Silicon (`aarch64-darwin`); Linux means both
   `x86_64-linux` and `aarch64-linux`.
   - `pinned`: Nix controls the package's version and updates (no self-update,
-    update check, or mutable overwrite). Telemetry is documented separately
-    under `Updates and telemetry`.
+    update check, or mutable overwrite). Add-ons it downloads for its
+    features, such as plugins and extensions, don't count. They and telemetry
+    are documented under `Updates and telemetry`.
   - `pinned (module)`: the same, but only with the package's module enabled.
     The package alone leaves an update check on, or a self-update that can be
     turned on; the link says what to do without the module.
@@ -35,7 +36,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [brew](brew) | pinned | – | darwin |
 | [cf](cf) | pinned | pinned | – |
 | [chatgpt](chatgpt) | [unpinned](chatgpt/README.md#not-fully-nix-controlled) | – | darwin |
-| [claude-code](claude-code) | [unpinned](claude-code/README.md#not-fully-nix-controlled) | [unpinned](claude-code/README.md#not-fully-nix-controlled) | – |
+| [claude-code](claude-code) | pinned | pinned | – |
 | [claude-desktop](claude-desktop) | [unpinned](claude-desktop/README.md#not-fully-nix-controlled) | – | – |
 | [cloudflare-warp](cloudflare-warp) | pinned ([module](cloudflare-warp/README.md#updates-and-telemetry)) | pinned ([module](cloudflare-warp/README.md#updates-and-telemetry)) | darwin, nixos |
 | [cloudflared](cloudflared) | pinned | pinned | – |
@@ -43,14 +44,14 @@ general, see [the top-level README](../README.md#quick-start).
 | [cua-driver](cua-driver) | – | [unpinned](cua-driver/README.md#not-fully-nix-controlled) | – |
 | [deepseek-harness](deepseek-harness) | pinned | pinned | – |
 | [dnscrypt-proxy](dnscrypt-proxy) | pinned | pinned | darwin, nixos |
-| [firefox](firefox) | [unpinned](firefox/README.md#not-fully-nix-controlled) | [unpinned](firefox/README.md#not-fully-nix-controlled) | home |
+| [firefox](firefox) | pinned ([module](firefox/README.md#updates-and-telemetry)) | pinned | home |
 | [ghostty](ghostty) | [unpinned](ghostty/README.md#not-fully-nix-controlled) | – | – |
 | [ghostty-tip](ghostty-tip) | [unpinned](ghostty-tip/README.md#not-fully-nix-controlled) | – | – |
 | [google-chrome](google-chrome) | [unpinned](google-chrome/README.md#not-fully-nix-controlled) | – | – |
 | [google-drive](google-drive) | [unpinned](google-drive/README.md#not-fully-nix-controlled) | – | darwin |
 | [helium](helium) | [unpinned](helium/README.md#not-fully-nix-controlled) | pinned | home |
 | [herdr](herdr) | pinned ([module](herdr/README.md#updates-and-telemetry)) | pinned | darwin, nixos |
-| [hermes-agent](hermes-agent) | – | [unpinned](hermes-agent#not-fully-nix-controlled) (x86_64 only) | home, nixos |
+| [hermes-agent](hermes-agent) | – | pinned (x86_64 only) | home, nixos |
 | [kiri](kiri) | [unpinned](kiri/README.md#not-fully-nix-controlled) | – | home |
 | [leaf](leaf) | pinned | pinned | – |
 | [lite-xl](lite-xl) | pinned | – | – |
@@ -67,7 +68,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [nodejs-26-lts](nodejs-26-lts) | pinned | pinned | – |
 | [nullclaw](nullclaw) | pinned | pinned | home, darwin, nixos |
 | [nullclaw-chat-ui](nullclaw-chat-ui) | pinned | pinned | – |
-| [opencode](opencode) | [unpinned](opencode/README.md#not-fully-nix-controlled) | [unpinned](opencode/README.md#not-fully-nix-controlled) | – |
+| [opencode](opencode) | pinned | pinned | – |
 | [openmono](openmono) | pinned | pinned | – |
 | [optmem](optmem) | pinned | pinned | home |
 | [pi](pi) | pinned | pinned | – |
@@ -80,4 +81,4 @@ general, see [the top-level README](../README.md#quick-start).
 | [tinycast](tinycast) | [unpinned](tinycast/README.md#not-fully-nix-controlled) | – | home |
 | [utm](utm) | pinned | – | – |
 | [whatsapp](whatsapp) | [unpinned](whatsapp/README.md#not-fully-nix-controlled) | – | home |
-| [zed](zed) | [unpinned](zed/README.md#not-fully-nix-controlled) | [unpinned](zed/README.md#not-fully-nix-controlled) | home |
+| [zed](zed) | pinned ([module](zed/README.md#updates-and-telemetry)) | pinned | home |

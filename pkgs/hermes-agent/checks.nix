@@ -22,6 +22,14 @@ pkgs.runCommand "hermes-agent-cli-check" { } ''
   cat install.txt
   grep -F 'managed by Nix' install.txt
 
+  if ${hermes}/bin/hermes update > update.txt 2>&1; then
+    echo 'hermes update was not refused' >&2
+    cat update.txt >&2
+    exit 1
+  fi
+  cat update.txt
+  grep -F 'Nix' update.txt
+
   ${hermes.hermesVenv}/bin/python3 -I - <<'PYTHON'
   from agent.lsp.install import try_install
   from hermes_cli import browser_runtime, default_plugins

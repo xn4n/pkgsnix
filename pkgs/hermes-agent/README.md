@@ -34,26 +34,6 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
 it. CI builds it for `x86_64-linux` and pushes it to `nan.cachix.org`, so a
 configuration with that cache downloads it instead (see Usage).
 
-## Not fully Nix-controlled
-
-On Linux x86-64, the package disables Hermes version checks, automatic
-runtime-tool installs, and plugin installation/update. Directory plugins are
-loaded only from Nix store symlinks, such as those installed by
-`services.hermes-agent.extraPlugins`. The local browser only accepts a
-Nix-store executable. Upstream disables metrics collection and upload by
-default; providing model or tool credentials does not enable those settings.
-The package also refuses Skills Hub downloads/updates, automatic LSP
-installation, and the unpackaged WhatsApp Web bridge. Built-in and
-user-authored skills still work; add language servers with Nix.
-
-The package does not sandbox commands executed by the agent or by explicitly
-configured MCP servers. In particular, an MCP command such as `npx` that is
-explicitly configured can download its own code. Use a Nix-provided executable
-for local MCP servers. Only the covered setup and runtime paths are enforced so far; other optional
-integrations, including local model and voice assets, have not been audited,
-so this package remains partial. Local profiles, memory, and existing plugin files
-are not deleted.
-
 ## Usage
 
 Two modules, both upstream's from the pinned commit with
@@ -221,6 +201,27 @@ Tools for the agent go in `extraPackages`, which leaves the package untouched.
 
 ## Updates and telemetry
 
+Updates come from this flake. The package turns off Hermes' version checks
+(`nix-runtime-policy.patch`), and `hermes update` refuses on an install from
+the Nix store and points to Nix. Upstream disables metrics collection and
+upload by default; providing model or tool credentials does not enable those
+settings.
+
+The package also keeps most add-ons on Nix. It refuses automatic runtime-tool
+installs, plugin installation and updates, Skills Hub downloads and updates,
+automatic LSP installation and the unpackaged WhatsApp Web bridge. Directory
+plugins are loaded only from Nix store symlinks, such as those installed by
+`services.hermes-agent.extraPlugins`, and the local browser only accepts a
+Nix-store executable. Built-in and user-authored skills still work; add
+language servers with Nix. Local profiles, memory, and existing plugin files
+are not deleted.
+
+What can still be downloaded while it runs: files of other optional
+integrations, such as local models and voices, which have not been audited one
+by one, and whatever an explicitly configured MCP command such as `npx`
+fetches. Use a Nix-provided executable for local MCP servers. The package does
+not sandbox commands executed by the agent or by MCP servers.
+
 `update.sh` reads the release GitHub marks latest, resolves the annotated
 tag to its commit and writes `{ version, rev, narHash }` to `hashes.json`.
 `update.yml` then builds it on x86_64 Linux and proposes
@@ -234,7 +235,7 @@ On a bump, check:
 - The `hermes-agent-cli` check runs the CLI and gateway help, imports the
   Telegram, MCP, and scheduler dependencies, and rejects Desktop/Electron in
   the runtime closure. It also verifies that runtime installation, upstream
-  checks and a non-Nix browser executable are refused.
+  checks, `hermes update` and a non-Nix browser executable are refused.
 - `hermes --version` shows the new version, not `0.0.0` (upstream may change
   the `version` argument of `nix/hermes-agent.nix`).
 - The groups still exist in upstream's `uv.lock`.

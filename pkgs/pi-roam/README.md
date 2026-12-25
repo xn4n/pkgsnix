@@ -20,24 +20,17 @@ nothing compiles.
 
 Concerns macOS and Linux.
 
-1. **What escapes Nix:**
-   - `pi-roam plugin install` fetches plugin code from npm, git or a folder,
-     and `plugin update` replaces it. Without the NixOS or nix-darwin module
-     (`nix run`, a profile, Home Manager alone) nothing stops this.
-   - Enrolling the device with Radius (from the app) copies the bundled
-     `pi-env` into the user's data directory and runs it there as a user
-     service. The server installs its own build over that copy only when it
-     is newer, so a flake rollback or removing the package leaves the copy in
-     place. No download of `pi-env` was found, and before enrolment there is
-     no copy and no service.
-2. **Why:** only device policy (a root-owned `pi.json`) restricts plugin
-   sources, and `pi-env install` keeps a newer installed binary unless it is
-   given `--force`.
-3. **What the package and modules do:** the NixOS and nix-darwin modules admit
-   no plugin source by default; the Home Manager module turns the daily source
-   update check off. Nothing manages the Radius agent. No update of Pi Roam
-   itself or telemetry exporter was found, and an idle server with no sign-in
-   made no outbound connection.
+1. **What escapes Nix:** enrolling the device with Radius (from the app) copies
+   the bundled `pi-env` into the user's data directory and runs it there as a
+   user service. The server installs its own build over that copy only when it
+   is newer, so a flake rollback or removing the package leaves the copy in
+   place. No download of `pi-env` was found, and before enrolment there is no
+   copy and no service.
+2. **Why:** `pi-env install` keeps a newer installed binary unless it is given
+   `--force`.
+3. **What the package and modules do:** nothing manages the Radius agent. No
+   update of Pi Roam itself or telemetry exporter was found, and an idle
+   server with no sign-in made no outbound connection.
 4. **What would close the gap:** leaving the device unenrolled avoids the
    agent copy; an upstream switch to run the agent from the installed package
    would remove it. To audit on a bump: traffic after a provider or Radius
@@ -93,6 +86,12 @@ Supported platforms: Apple Silicon macOS (`aarch64-darwin`), Linux ARM64
 There is no self-update; versions come from this flake. The Home Manager module
 sets `plugins.updateChecks` to `false`; `settings.plugins.updateChecks = true`
 turns it back on.
+
+What Pi Roam downloads while it runs: `pi-roam plugin install` fetches plugin
+code from npm, git or a folder, and `plugin update` replaces it. Only device
+policy (a root-owned `pi.json`) restricts plugin sources: the NixOS and
+nix-darwin modules admit none by default, and without them (`nix run`, a
+profile, Home Manager alone) nothing does.
 
 ## Maintenance
 
