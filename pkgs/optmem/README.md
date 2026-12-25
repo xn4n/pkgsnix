@@ -1,8 +1,12 @@
-# OptMem
+# optmem
 
-Installs [OptMem](https://github.com/VictorTaelin/OptMem) as `memo` on macOS
-and Linux (arm64 and x86_64). Treated as unfree because the pinned revision
-has no license.
+Installs [OptMem](https://github.com/VictorTaelin/OptMem) as `memo`.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
+
+**License:** unfree: the pinned revision has no license. This flake's own
+`packages` allow it; through the overlay, the consuming nixpkgs config has to
+allow `optmem`.
 
 **How it's installed:** Nix fetches the pinned Python script and sets its
 interpreter to Python 3.13. No compilation or upstream installer is needed.

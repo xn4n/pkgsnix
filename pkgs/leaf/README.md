@@ -2,8 +2,9 @@
 
 [Leaf](https://leaf.rivolink.mg) is a terminal Markdown previewer with rich
 formatting, syntax highlighting, LaTeX math, Mermaid diagrams, file picking,
-watch mode and inline rendering. Systems: `aarch64-darwin`,
-`aarch64-linux` and `x86_64-linux`. MIT licensed.
+watch mode and inline rendering. MIT licensed.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's native prebuilt release; nothing compiles.
 The Linux ELF binary is patched for the Nix dynamic loader, while the
@@ -29,16 +30,17 @@ The application retains its own configuration and history.
 
 ## Updates and telemetry
 
+The wrapper refuses `--update` before the positional argument separator;
+updates come through `nix flake update xn4n` instead. The upstream source for
+this release only invokes its updater on an explicit update request. No
+telemetry or automatic update-check setting was found in the inspected CLI and
+configuration source.
+
+## Maintenance
+
 `update.sh` tracks the latest stable GitHub release, verifies its binaries
 against upstream's checksums.txt and GitHub's asset digests, and pins the
 SHA-256 hashes. The initial pin uses GitHub's published asset digests.
-The wrapper refuses `--update` before the positional argument separator;
-updates come through `nix flake update xn4n` instead. The upstream source
-for this release only invokes its updater on an explicit update request.
-No telemetry or automatic update-check setting was found in the inspected
-CLI and configuration source.
-
-## Maintenance
 
 Recheck the asset names, checksum format, Linux shared libraries, self-update
 flag, and completion commands on each bump. Install checks verify the

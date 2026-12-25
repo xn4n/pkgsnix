@@ -30,6 +30,8 @@ repo's or the consumer's nixpkgs (the overlay gives the same store path).
 - `meta.platforms` is `x86_64-linux` only, so other CI runners skip the build
   and the Cachix cache only holds its x86_64-linux closure.
 
+**Systems:** `x86_64-linux`.
+
 **How it's installed:** built by upstream's own Nix flake, which compiles
 it. CI builds it for `x86_64-linux` and pushes it to `nan.cachix.org`, so a
 configuration with that cache downloads it instead (see Usage).
@@ -199,6 +201,13 @@ Do not set `services.hermes-agent.extraDependencyGroups` or
 locally instead of using the cache. Add groups to `package.nix` here instead.
 Tools for the agent go in `extraPackages`, which leaves the package untouched.
 
+## Outputs
+
+- `packages.x86_64-linux.hermes-agent`
+- `pkgs.xn4n.hermes-agent` through `overlays.default`
+- `nixosModules.hermes-agent`
+- `homeManagerModules.hermes-agent`
+
 ## Updates and telemetry
 
 Updates come from this flake. The package turns off Hermes' version checks
@@ -222,6 +231,8 @@ by one, and whatever an explicitly configured MCP command such as `npx`
 fetches. Use a Nix-provided executable for local MCP servers. The package does
 not sandbox commands executed by the agent or by MCP servers.
 
+## Maintenance
+
 `update.sh` reads the release GitHub marks latest, resolves the annotated
 tag to its commit and writes `{ version, rev, narHash }` to `hashes.json`.
 `update.yml` then builds it on x86_64 Linux and proposes
@@ -241,10 +252,3 @@ On a bump, check:
 - The groups still exist in upstream's `uv.lock`.
 - The module options a configuration sets still exist; build such a
   configuration's `toplevel` before updating its lock.
-
-## Outputs
-
-- `packages.x86_64-linux.hermes-agent`
-- `pkgs.xn4n.hermes-agent` through `overlays.default`
-- `nixosModules.hermes-agent`
-- `homeManagerModules.hermes-agent`

@@ -1,7 +1,9 @@
-# DeepSeek Harness
+# deepseek-harness
 
-Packages the upstream `dsh` CLI for Apple Silicon macOS and x86_64 and
-AArch64 Linux. The package includes the browser UI shipped with the CLI.
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), the
+upstream `dsh` CLI. The package includes the browser UI shipped with the CLI.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** assembled from upstream's published npm packages,
 with dependencies lifted past their advisories (see Security overrides);

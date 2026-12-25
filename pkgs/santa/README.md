@@ -5,12 +5,12 @@ authorization system for macOS, from upstream's signed, notarized installer
 package (Apache-2.0), with a nix-darwin module that installs it as the
 package does. Nothing is compiled.
 
-Systems: `aarch64-darwin`, macOS 14 or later. Santa is macOS-only.
-
 The package holds `Santa.app` untouched (`$out/Applications/Santa.app`: the
 GUI agent, `santactl`, the helper services and the system extensions) and
 `bin/santactl`. The installer's launch job that migrates from Google's Santa
 is left out.
+
+**Systems:** `aarch64-darwin`, macOS 14 or later. Santa is macOS-only.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -23,11 +23,6 @@ unchanged so its signature holds; nothing compiles.
   services.santa.enable = true;
 }
 ```
-
-| Option | Default | |
-|---|---|---|
-| `enable` | `false` | Install Santa. |
-| `package` | this flake's | The Santa package. |
 
 Santa must live in `/Applications/Santa.app`: its system extension is
 loaded from there and installs Santa's launch jobs itself. So the module
@@ -68,6 +63,13 @@ Turning the module off leaves Santa installed: its tamper protection keeps
 it. Remove it with upstream's `conf/uninstall.sh` from the release's
 `.tar.gz` (`sudo ./uninstall.sh`).
 
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `enable` | `false` | Install Santa. |
+| `package` | this flake's | The Santa package. |
+
 ## Updates and telemetry
 
 Santa has no self-update: the installed version changes only when a new
@@ -76,14 +78,14 @@ and the module's activation installs them. Santa sends nothing anywhere
 unless its configuration names a sync server (`SyncBaseURL`) or a metrics
 endpoint (`MetricURL`); neither is set by default.
 
+## Maintenance
+
 `update.sh` follows upstream's latest GitHub release and checks the package
 against GitHub's digest. The macOS install check verifies `Santa.app`'s whole Developer ID seal (North Pole Security's team
 `ZMCG7MLDV9`), its system extensions and helpers included.
 `verify/codesign-check.py` checks each code page against its signed hash itself
 for `sleigh`, a Go binary whose layout `rcodesign verify` rejects. Updates
 pass through a pull request: the module installs a root system extension.
-
-## Maintenance
 
 On a bump, check that the release still has `santa-<version>.pkg` with one
 component `app.pkg` (a gzip cpio payload) holding

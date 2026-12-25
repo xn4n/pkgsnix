@@ -8,12 +8,16 @@ and [microsoft-powerpoint](../microsoft-powerpoint), built by
 `builder.nix` here; this package is the three together (each app
 bundle linked whole), and the directory holds the module.
 
-All four are unfree (this flake's own `packages` allow them; through the
-overlay, the consuming nixpkgs config has to allow `microsoft-word`,
-`microsoft-excel`, `microsoft-powerpoint` and `microsoft-office`). Each app
-is a universal (Apple Silicon and Intel) bundle, installed untouched;
-nothing is compiled. Microsoft ships no native Linux build, so Linux is
-unsupported. macOS 15 or later, as the installers require.
+Each app is a universal (Apple Silicon and Intel) bundle, installed untouched;
+nothing is compiled.
+
+**Systems:** `aarch64-darwin`, macOS 15 or later, as the installers require.
+Microsoft ships no native Linux build, so Linux is unsupported.
+
+**License:** all four are unfree. This flake's own `packages` allow them;
+through the overlay, the consuming nixpkgs config has to allow
+`microsoft-word`, `microsoft-excel`, `microsoft-powerpoint` and
+`microsoft-office`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -31,14 +35,6 @@ unchanged so its signature holds; nothing compiles.
 }
 ```
 
-| Option | Default | |
-|---|---|---|
-| `word.enable`, `excel.enable`, `powerpoint.enable` | `false` | Install that app. Nothing is installed unless selected. |
-| `word.package`, `excel.package`, `powerpoint.package` | this flake's | The app's package. |
-| `licensingHelper` | the `licensing` output of the newest enabled app | The licensing helper to install (below). |
-| `diagnosticData` | `"ZeroDiagnosticData"` | Office's diagnostic data level (below). |
-| `autoUpdate.howToCheck` | `"Manual"` | Microsoft AutoUpdate's update checks (below). |
-
 The selected apps go into `environment.systemPackages`, which nix-darwin
 copies into `/Applications/Nix Apps` (real directories owned by root, not
 links into the store). Microsoft's installer puts them in `/Applications`;
@@ -47,6 +43,16 @@ the installer's legacy-helper cleanup look for them there, and the
 licensing helper's binary also names them by their `/Applications` paths. Another copy of the same app elsewhere (from
 Microsoft's installer or Homebrew) has the same bundle identifier, so
 Launch Services may open either: remove it.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `word.enable`, `excel.enable`, `powerpoint.enable` | `false` | Install that app. Nothing is installed unless selected. |
+| `word.package`, `excel.package`, `powerpoint.package` | this flake's | The app's package. |
+| `licensingHelper` | the `licensing` output of the newest enabled app | The licensing helper to install (below). |
+| `diagnosticData` | `"ZeroDiagnosticData"` | Office's diagnostic data level (below). |
+| `autoUpdate.howToCheck` | `"Manual"` | Microsoft AutoUpdate's update checks (below). |
 
 ### Licensing helper
 
@@ -107,6 +113,34 @@ before this module's, so removing the casks and enabling the module in the
 same switch ends with the helper installed; a `brew uninstall` run later
 unloads it again (the next activation puts it back).
 
+## What the installer does
+
+Inspected for 16.115.1 (Word); Excel and PowerPoint carry the same three
+components. The `Distribution` (macOS 15 or later, arm64 and x86_64) has
+three choices:
+
+| Choice | Component | Installs | Scripts |
+|---|---|---|---|
+| `com.microsoft.word` (always on) | `Microsoft_Word.pkg` (`com.microsoft.package.Microsoft_Word.app`) | `Microsoft Word.app` in `/Applications` (~2.8 GB, ~51,000 files) | preinstall: quits a running Word. postinstall: registers the app with MAU (`Applications` in the console user's `com.microsoft.autoupdate2`, `ApplicationsSystem` in `/Library/Preferences/com.microsoft.autoupdate2`); runs the licensing reconciliation in "app" mode (only with a working V3 helper: may retire the V2 helper, see above); starts `chain_app`, which waits for Installer to quit and runs `gktool scan` on the app (a Gatekeeper pre-scan that makes the first launch faster). |
+| `com.microsoft.autoupdate` (optional) | `Office16_all_autoupdate.pkg` (MAU 4.85) | `Microsoft AutoUpdate.app` in `/Library/Application Support/Microsoft/MAU2.0` | Quits MAU, fixes the permissions of `/Library/Application Support/Microsoft`, installs MAU's root helper (`com.microsoft.autoupdate.helper`) and launch agent (`com.microsoft.update.agent`), opens MAU. |
+| `com.microsoft.licensing` (hidden, always on) | `Office16_all_licensing.pkg` (`com.microsoft.pkg.licensing.v3`) | The helper and its plist, staged in `/Library/Application Support/Microsoft` | postinstall ("component" mode): what the module reproduces, above; also registers the helper with MAU (`OLIC02`, hidden). |
+
+What the packages and module do with each: the app component is extracted
+into the store (`out`); the licensing component into the `licensing` output,
+already at its final paths, which the module installs as described above;
+MAU is left out. Left out of the app component's scripts: quitting a running
+app, registering with MAU (not installed), the V2 reconciliation (needs receipts) and `gktool scan` (an
+optimization; Gatekeeper scans the app at its first launch instead).
+
+## Migration
+
+Before activating a configuration migrated from an older repository identity,
+move the previous root-owned licensing marker to
+`/var/db/xn4n-microsoft-office-licensing` if the new marker is absent. Preserve
+the recorded hashes so disabling the module can still identify and remove
+only its own helper and plist. Do not synthesize a marker for an unowned
+installation.
+
 ## Updates and telemetry
 
 - **Self-update: off.** Microsoft AutoUpdate (MAU), the updater the
@@ -139,34 +173,6 @@ it. To turn either back on from the configuration, set it to another value
 `"AutomaticDownload"`), or to `null` to stop writing it; `null` leaves the
 value already written, which `sudo defaults delete /Library/Preferences/<domain> <key>`
 removes so Office's own default applies.
-
-## What the installer does
-
-Inspected for 16.115.1 (Word); Excel and PowerPoint carry the same three
-components. The `Distribution` (macOS 15 or later, arm64 and x86_64) has
-three choices:
-
-| Choice | Component | Installs | Scripts |
-|---|---|---|---|
-| `com.microsoft.word` (always on) | `Microsoft_Word.pkg` (`com.microsoft.package.Microsoft_Word.app`) | `Microsoft Word.app` in `/Applications` (~2.8 GB, ~51,000 files) | preinstall: quits a running Word. postinstall: registers the app with MAU (`Applications` in the console user's `com.microsoft.autoupdate2`, `ApplicationsSystem` in `/Library/Preferences/com.microsoft.autoupdate2`); runs the licensing reconciliation in "app" mode (only with a working V3 helper: may retire the V2 helper, see above); starts `chain_app`, which waits for Installer to quit and runs `gktool scan` on the app (a Gatekeeper pre-scan that makes the first launch faster). |
-| `com.microsoft.autoupdate` (optional) | `Office16_all_autoupdate.pkg` (MAU 4.85) | `Microsoft AutoUpdate.app` in `/Library/Application Support/Microsoft/MAU2.0` | Quits MAU, fixes the permissions of `/Library/Application Support/Microsoft`, installs MAU's root helper (`com.microsoft.autoupdate.helper`) and launch agent (`com.microsoft.update.agent`), opens MAU. |
-| `com.microsoft.licensing` (hidden, always on) | `Office16_all_licensing.pkg` (`com.microsoft.pkg.licensing.v3`) | The helper and its plist, staged in `/Library/Application Support/Microsoft` | postinstall ("component" mode): what the module reproduces, above; also registers the helper with MAU (`OLIC02`, hidden). |
-
-What the packages and module do with each: the app component is extracted
-into the store (`out`); the licensing component into the `licensing` output,
-already at its final paths, which the module installs as described above;
-MAU is left out. Left out of the app component's scripts: quitting a running
-app, registering with MAU (not installed), the V2 reconciliation (needs receipts) and `gktool scan` (an
-optimization; Gatekeeper scans the app at its first launch instead).
-
-## Migration
-
-Before activating a configuration migrated from an older repository identity,
-move the previous root-owned licensing marker to
-`/var/db/xn4n-microsoft-office-licensing` if the new marker is absent. Preserve
-the recorded hashes so disabling the module can still identify and remove
-only its own helper and plist. Do not synthesize a marker for an unowned
-installation.
 
 ## Maintenance
 

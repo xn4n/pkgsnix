@@ -6,10 +6,12 @@ upstream's `Ghostty.dmg` as `$out/Applications/Ghostty.app` plus a
 `bin/ghostty` launcher. Nothing is compiled: the derivation unpacks the dmg and
 copies the signed, notarized bundle untouched (`dontFixup`).
 
-macOS only (universal binary). `version` in `hashes.json` is
-`<build date>-<short commit>`, bumped daily by `update.sh`. See
-[ghostty](../ghostty/README.md) for outputs (`man`, `shell_integration`,
-`terminfo`, `vim`), the launcher copy selection and bundle ID notes.
+`version` in `hashes.json` is `<build date>-<short commit>`, bumped daily by
+`update.sh`. See [ghostty](../ghostty/README.md) for outputs (`man`,
+`shell_integration`, `terminfo`, `vim`), the launcher copy selection and
+bundle ID notes.
+
+**Systems:** `aarch64-darwin` (universal binary).
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.

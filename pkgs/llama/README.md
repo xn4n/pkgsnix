@@ -1,10 +1,12 @@
-# Llama
+# llama
 
 The command-line version of [Llama](https://llama.app/) from the llama.cpp
-team: the unified `llama` binary (`llama serve`, `llama cli`, `llama download`,
-`llama bench`, ...), plus the tools llama.cpp installs next to it
-(`llama-server`, `llama-cli`, ...). Linux only (`x86_64-linux`,
-`aarch64-linux`); on macOS and Windows llama.app is a desktop app.
+team: the unified `llama` binary (`llama serve`, `llama cli`, `llama
+download`, `llama bench`, ...), plus the tools llama.cpp installs next to it
+(`llama-server`, `llama-cli`, ...).
+
+**Systems:** `x86_64-linux`, `aarch64-linux`. On macOS and Windows llama.app
+is a desktop app.
 
 **How it's installed:** compiled here from llama.cpp's source (see How it is
 built). CI pushes the `x86_64-linux` and `aarch64-linux` builds to
@@ -55,6 +57,8 @@ with that cache as a substituter the package is downloaded instead.
   llama.app. Update through this flake.
 - **Telemetry and update checks:** none in the program. Models are downloaded
   from Hugging Face only on request (`llama download`, `-hf`, the chat UI).
+
+## Maintenance
 
 Recheck on a bump: `llama update` in `app/llama.cpp`, any new network call at
 startup, and that `ui/apps/chat/dist` (`tools/ui/dist` before v1.1.0) is

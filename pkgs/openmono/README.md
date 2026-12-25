@@ -1,10 +1,12 @@
-# OpenMono
+# openmono
 
-[OpenMono](https://openmono.com/) is a monospace font for code, licensed under the
-SIL Open Font License 1.1. This package installs the standard family's TrueType
-faces on Linux and Apple Silicon macOS.
+[OpenMono](https://openmono.com/) is a monospace font for code, licensed under
+the SIL Open Font License 1.1. This package installs the standard family's
+TrueType faces.
 
 The optional Nerd variant adds Nerd Fonts glyphs and ships four TrueType faces.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 

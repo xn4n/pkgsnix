@@ -1,4 +1,4 @@
-# Pi
+# pi
 
 [Pi](https://pi.dev) coding agent assembled from official npm releases, using
 the flake's `nodejs-26-lts` (official Node 26 LTS binary with independently
@@ -9,6 +9,8 @@ and create a launcher. Node/npm come from upstream release archives. Packaging
 tools and system libraries must be cached to avoid compiling those dependencies;
 check the dry run first. The npm assembly hook uses nixpkgs' cached Node tooling;
 the installed Pi launcher and npm use `nodejs-26-lts`.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** assembled from upstream's published npm packages,
 with dependencies lifted past their advisories (see Security overrides);
@@ -27,19 +29,13 @@ Home Manager or nix-darwin, with `xn4n` passed as an input:
 home.packages = [ pkgs.xn4n.pi ];
 ```
 
-Supported platforms: Apple Silicon macOS, Linux ARM64 and Linux x86_64. Only
-native helpers for the host are retained in the output. CI builds it and
-checks native-helper loading on every supported system.
-The launcher includes fd/ripgrep, plus Linux clipboard tools. It appends Node
-and npm to PATH, preserving the user's preferred Node for commands run by Pi.
-It pins `PI_PACKAGE_DIR` to this installation so a parent Pi installation cannot
+Only native helpers for the host are retained in the output. CI builds it and
+checks native-helper loading on every supported system. The launcher includes
+fd/ripgrep, plus Linux clipboard tools. It appends Node and npm to PATH,
+preserving the user's preferred Node for commands run by Pi. It pins
+`PI_PACKAGE_DIR` to this installation so a parent Pi installation cannot
 supply a different version's package assets. User configuration and sessions
 remain under the normal Pi directories and are not managed by this package.
-It also defaults `PI_SKIP_VERSION_CHECK=1` (no `pi.dev` latest-version
-request: updates come through this flake; setting it overrides that) and
-`PI_TELEMETRY=0` (no install or update telemetry, no provider attribution
-headers) unless `PI_TELEMETRY` or `enableInstallTelemetry` is set in Pi's
-`settings.json` (global or the project's), which then decides.
 
 ## Security overrides
 
@@ -52,6 +48,16 @@ changes. On each bump, `update.sh` applies them to upstream's new lock and
 drops each override that lock already meets.
 
 ## Updates and telemetry
+
+The launcher defaults `PI_SKIP_VERSION_CHECK=1` (no `pi.dev`
+latest-version request: updates come through this flake; setting it overrides
+that) and `PI_TELEMETRY=0` (no install or update telemetry, no provider
+attribution headers) unless `PI_TELEMETRY` or `enableInstallTelemetry` is set
+in Pi's `settings.json` (global or the project's), which then decides.
+
+Update Pi through this flake, not `pi update self`.
+
+## Maintenance
 
 ```sh
 pkgs/pi/update.sh
@@ -69,11 +75,11 @@ to source builds when upstream's versioned installer files are unavailable.
 actual dependency hashes live in `install-lock/package-lock.json`. After a bump,
 `update.sh` applies `security-overrides.json` (see above).
 
-Update Pi through this flake, not `pi update self`. Node and npm pins are updated
-separately by `pkgs/nodejs-26-lts/update.sh`; they no longer wait for nixpkgs to
-package the latest patch. Consumers still explicitly update their flake lock.
+Node and npm pins are updated separately by `pkgs/nodejs-26-lts/update.sh`;
+they no longer wait for nixpkgs to package the latest patch. Consumers still
+explicitly update their flake lock.
 
-## Sources
+### Sources
 
 Packaging checked on 2026-10-22 against Pi 1.4.0:
 

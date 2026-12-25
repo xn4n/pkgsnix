@@ -1,17 +1,19 @@
 # claude-desktop
 
 Claude Desktop for macOS (Claude, Claude Code and Cowork in one app), from
-upstream's signed, notarized universal zip. `$out/Applications/Claude.app`
-is the bundle unchanged, with a `bin/claude-desktop` launcher. Nothing is
-compiled. Unfree: overlay users must allow `claude-desktop` in their nixpkgs
-configuration.
-
-Systems: `aarch64-darwin`, macOS 13 or later. Upstream also ships Linux
-`.deb` builds (beta); this flake doesn't package them yet.
+upstream's signed, notarized universal zip. `$out/Applications/Claude.app` is
+the bundle unchanged, with a `bin/claude-desktop` launcher. Nothing is
+compiled.
 
 On macOS, `claude-desktop` runs the app's copy in Home Manager's, then
 nix-darwin's app folder when its executable, `Info.plist` and code-signature
 seal match the package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin`, macOS 13 or later. Upstream also ships Linux
+`.deb` builds (beta); this flake doesn't package them yet.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `claude-desktop`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -62,6 +64,12 @@ Apple code signature, without macOS (`verify/codesign-check.py`, with
 
 The macOS install check runs this on the installed bundle before an update lands. Updates pass through a pull
 request.
+
+## Migration
+
+If the previous configuration profile is installed, remove that profile
+in System Settings before installing the replacement from this package.
+The payload identifiers have changed; keeping both profiles is unnecessary.
 
 ## Updates and telemetry
 
@@ -119,15 +127,9 @@ and the like) apply only to its third-party-inference mode; for a Claude.ai
 account no client-side switch was found, so this package doesn't claim to
 turn telemetry off. The account's privacy settings on claude.ai still apply.
 
-## Migration
-
-If the previous configuration profile is installed, remove that profile
-in System Settings before installing the replacement from this package.
-The payload identifiers have changed; keeping both profiles is unnecessary.
-
 ## Maintenance
 
-The feed's layout and URL pattern, the bundle identifier and minimum macOS
-version, the signing team, the `disableAutoUpdates` key and where the app
-reads managed preferences from, and whether a Claude.ai account gains a
-telemetry switch.
+On a bump, recheck the feed's layout and URL pattern, the bundle identifier
+and minimum macOS version, the signing team, the `disableAutoUpdates` key and
+where the app reads managed preferences from, and whether a Claude.ai account
+gains a telemetry switch.

@@ -2,7 +2,8 @@
 
 [DNSCrypt Proxy](https://github.com/DNSCrypt/dnscrypt-proxy) forwards DNS
 queries using encrypted protocols such as DNSCrypt and DNS-over-HTTPS.
-Packaged for Apple Silicon macOS and Linux on x86-64 and ARM64.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** native upstream binaries, verified with the upstream
 Minisign release key. No local compilation. macOS is pinned to 2.1.21 for now;

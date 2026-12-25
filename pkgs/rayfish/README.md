@@ -5,15 +5,13 @@ VPN built on iroh. One `module.nix` covers both nix-darwin (launchd) and NixOS
 (systemd).
 
 The package uses upstream prebuilt release binaries and does not compile
-Rayfish locally. The pinned release (`version` in `hashes.json`) has SHA-256
-checksums for:
-
-- Apple Silicon macOS (`aarch64-darwin`)
-- ARM64 Linux (`aarch64-linux`)
-- x86_64 Linux (`x86_64-linux`)
+Rayfish locally. The pinned release is `version` in `hashes.json`, with
+SHA-256 checksums for each system.
 
 On Linux the binaries are patched with `autoPatchelfHook` so they
 run on NixOS.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -45,7 +43,7 @@ run on NixOS.
 `darwinModules.rayfish` and `nixosModules.rayfish` are the same module. It
 detects nix-darwin from the `launchd` option.
 
-## Options
+### Options
 
 | Option | Default | Platform | Description |
 |---|---|---|---|
@@ -93,6 +91,12 @@ After an earlier `sudo ray up`, remove the service it installed before
 switching (on macOS, `sudo rm /Library/LaunchDaemons/com.rayfish.vpn.plist`),
 since `ray uninstall` is blocked.
 
+## Outputs
+
+- `packages.<system>.rayfish`
+- `pkgs.xn4n.rayfish` through `overlays.default`
+- `darwinModules.rayfish`, `nixosModules.rayfish`
+
 ## Updates and telemetry
 
 - **Automatic updates: off.** Upstream ships them off, but the web UI can turn
@@ -103,16 +107,12 @@ since `ray uninstall` is blocked.
   module, leave that switch off.
 - **`ray update`** is refused by the `ray` guard (above).
 
+Updates come from this flake (`nix flake update xn4n`).
+
+## Maintenance
+
 `update.sh` checks the latest upstream release and rewrites `hashes.json`; the
 update reaches `main` through a pull request.
 
-Consumers pick it up with `nix flake update xn4n`.
-
 It skips v0.5.23: upstream replaced that release's x86_64 Linux binary after
 publishing it, with one that holds unreleased code under the same version.
-
-## Outputs
-
-- `packages.<system>.rayfish`
-- `pkgs.xn4n.rayfish` through `overlays.default`
-- `darwinModules.rayfish`, `nixosModules.rayfish`

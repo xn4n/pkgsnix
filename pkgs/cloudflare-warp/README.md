@@ -21,17 +21,17 @@ installer's payload untouched (`dontFixup`: patching would break its code
 signature and the system extension inside it) into `$out/Applications`, with
 `warp-cli`, `warp-dex` and `warp-diag` in `$out/bin`.
 
-**How it's installed:** upstream's prebuilt release, with the macOS app left
-unchanged so its signature holds; nothing compiles.
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
-## License: unfree
-
-The client is proprietary. This flake's own `packages` allow it. Through the
-overlay, the consuming nixpkgs has to allow it:
+**License:** unfree (proprietary). This flake's own `packages` allow it.
+Through the overlay, the consuming nixpkgs has to allow it:
 
 ```nix
 nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "cloudflare-warp" ];
 ```
+
+**How it's installed:** upstream's prebuilt release, with the macOS app left
+unchanged so its signature holds; nothing compiles.
 
 ## Usage
 
@@ -66,6 +66,33 @@ module. It detects nix-darwin from the `launchd` option. nixpkgs has its own
 `services.cloudflare-warp` module, with other options (`rootDir`, `udpPort`,
 `openFirewall`); on NixOS this module replaces it (`disabledModules`), so
 importing both is fine but those options are gone.
+
+### Options
+
+| Option | Default | Platform | Description |
+|---|---|---|---|
+| `services.cloudflare-warp.enable` | `false` | both | Run the WARP daemon and put `warp-cli` on `PATH`. |
+| `services.cloudflare-warp.excludeHosts` | `[ ]` | both | Add domain exclusions to consumer WARP, preserving existing entries. |
+| `services.cloudflare-warp.excludeRayfish` | `false` | both | Add the Rayfish IPv6 overlay to consumer WARP exclusions; see below. |
+| `services.cloudflare-warp.package` | this flake's package | both | Package to run. No overlay needed. |
+| `services.cloudflare-warp.settings` | `{ allow_updates = false; }`, plus `allow_managed_deployments = false` on macOS | both | The client's [deployment parameters](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/mdm-deployment/parameters/), written to its `mdm.xml`. Values are booleans, integers or strings. Setting it replaces the defaults; `{ }` writes nothing (see below). |
+| `services.cloudflare-warp.taskbar.enable` | `true`, `false` for the headless package | NixOS | Start the tray app with the graphical session, as upstream's deb does. |
+
+`settings` is also how to enroll in a Zero Trust organization declaratively:
+
+```nix
+services.cloudflare-warp.settings = {
+  allow_updates = false;
+  organization = "my-team";
+};
+```
+
+The module owns the `mdm.xml` it writes and overwrites it on every activation
+(`/var/lib/cloudflare-warp/mdm.xml` on NixOS, `/Library/Application
+Support/Cloudflare/mdm.xml` on macOS). With `settings = { }` it writes nothing
+and leaves an existing file alone, but doesn't remove one it wrote before.
+The Linux daemon doesn't pick up an `mdm.xml` that is a link into the store, so
+on both systems it is written as a copy.
 
 ### Domain exclusions (consumer WARP)
 
@@ -136,33 +163,6 @@ out; `taskbar.enable` then defaults to `false`:
 
 Through the overlay, allow `cloudflare-warp-headless` as well as
 `cloudflare-warp` in `allowUnfreePredicate`.
-
-## Options
-
-| Option | Default | Platform | Description |
-|---|---|---|---|
-| `services.cloudflare-warp.enable` | `false` | both | Run the WARP daemon and put `warp-cli` on `PATH`. |
-| `services.cloudflare-warp.excludeHosts` | `[ ]` | both | Add domain exclusions to consumer WARP, preserving existing entries. |
-| `services.cloudflare-warp.excludeRayfish` | `false` | both | Add the Rayfish IPv6 overlay to consumer WARP exclusions; see below. |
-| `services.cloudflare-warp.package` | this flake's package | both | Package to run. No overlay needed. |
-| `services.cloudflare-warp.settings` | `{ allow_updates = false; }`, plus `allow_managed_deployments = false` on macOS | both | The client's [deployment parameters](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/mdm-deployment/parameters/), written to its `mdm.xml`. Values are booleans, integers or strings. Setting it replaces the defaults; `{ }` writes nothing (see below). |
-| `services.cloudflare-warp.taskbar.enable` | `true`, `false` for the headless package | NixOS | Start the tray app with the graphical session, as upstream's deb does. |
-
-`settings` is also how to enroll in a Zero Trust organization declaratively:
-
-```nix
-services.cloudflare-warp.settings = {
-  allow_updates = false;
-  organization = "my-team";
-};
-```
-
-The module owns the `mdm.xml` it writes and overwrites it on every activation
-(`/var/lib/cloudflare-warp/mdm.xml` on NixOS, `/Library/Application
-Support/Cloudflare/mdm.xml` on macOS). With `settings = { }` it writes nothing
-and leaves an existing file alone, but doesn't remove one it wrote before.
-The Linux daemon doesn't pick up an `mdm.xml` that is a link into the store, so
-on both systems it is written as a copy.
 
 ## Service
 

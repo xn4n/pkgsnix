@@ -23,8 +23,8 @@ Config, logins and sessions stay in `~/.config/opencode` and
 `~/.local/share/opencode`; what OpenCode fetches from npm at runtime goes to
 `~/.cache/opencode`, as upstream does.
 
-Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The x86_64 binary
-needs AVX2 (upstream's `-baseline` build is for older CPUs).
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The x86_64
+binary needs AVX2 (upstream's `-baseline` build is for older CPUs).
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -48,6 +48,8 @@ when OpenCode's formatters are on
 ([`builtins.ts`](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/formatter/builtins.ts)).
 No switch for these was found. They go to `~/.cache/opencode` and never
 replace the program.
+
+## Maintenance
 
 `update.sh` follows npm's `latest` tag of `@opencode/cli` (the version
 `opencode.ai/update/api/latest/cli/npm` reports) and pins each platform

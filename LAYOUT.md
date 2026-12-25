@@ -17,6 +17,7 @@ the file's own header comment says how it works.
   - `modules/`: modules that belong to no one package (`modules/README.md`).
   - `scripts/`: tools the packages' `update.sh` scripts use, and the npm
     advisory check.
+  - `templates/`: the format of the packages' READMEs.
   - `checks/`: the flake's own checks that belong to no one package or
     folder: the module evaluations and the lint.
   - `ci/`: the CI and update machinery the workflows run, which no package
@@ -63,7 +64,7 @@ and every later step, as the module checks assume.
 | `pkgs/<name>/*.asc` | Optional. An upstream release signing key, pinned by fingerprint in `update.sh` (`claude-code`). |
 | `pkgs/<name>/*.mobileconfig` | Optional. A macOS configuration profile for a setting the app reads only from managed preferences (`claude-desktop`). |
 | `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex`). |
-| `pkgs/<name>/README.md` | What the package installs, its options, what it turns off, gotchas and what to recheck on a bump. A package Nix does not fully control also has a `Not fully Nix-controlled` section. |
+| `pkgs/<name>/README.md` | In the format of `templates/package-README.md`: what the package installs, its options, what it turns off, gotchas and what to recheck on a bump. A package Nix does not fully control also has a `Not fully Nix-controlled` section. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order, with its Nix control level on macOS and on Linux (`pinned`, `pinned (module)`, `unpinned` or `–` when not available) and the module kinds it ships. |
 | `pkgs/brew/` | Homebrew at a pinned release, patched in its source (no update, analytics or Portable Ruby download; Nix's Ruby), and `darwinModules.brew`, which links it and the pinned taps into `/opt/homebrew`. `hashes.json` holds the source's hash as `hashes.src`. |
 | `pkgs/rex/app/` | The macOS implementation of `rex`, its stable DMG pin and updater; Linux uses `pkgs/rex/linux.nix`. |
@@ -87,6 +88,7 @@ and every later step, as the module checks assume.
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
 | `scripts/macos-app-release.py` | Picks the newest stable ChatGPT, Rex or WhatsApp build from their Sparkle feeds. |
 | `scripts/npm-advisories.py` | Checks the npm locks under `pkgs/` against OSV's advisories; fails when one needs an entry in `security-overrides.json`. |
+| `templates/package-README.md` | The format every `pkgs/<name>/README.md` follows, to copy for a new package. |
 
 ### CI
 

@@ -16,12 +16,13 @@ Outputs match nixpkgs' `ghostty-bin` (`man`, `shell_integration`, `terminfo`,
 `vim`, copied out of the bundle), so either can replace it, e.g. as Home
 Manager's `programs.ghostty.package`.
 
-macOS only (universal binary). On Linux upstream ships source only; use
-nixpkgs' `ghostty` or upstream's flake, `github:ghostty-org/ghostty`.
-
 On macOS, `ghostty` runs the app's copy in Home Manager's, then nix-darwin's
 app folder when its executable, `Info.plist` and code-signature seal match the
 package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin` (universal binary). On Linux upstream ships
+source only; use nixpkgs' `ghostty` or upstream's flake,
+`github:ghostty-org/ghostty`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.

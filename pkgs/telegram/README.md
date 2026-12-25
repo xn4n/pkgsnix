@@ -1,9 +1,11 @@
 # telegram
 
-[Telegram Desktop](https://desktop.telegram.org/), the official Qt client,
-not Telegram for macOS (Swift). Supports Apple Silicon. The package keeps
-the `Telegram.app` bundle and `telegram` launcher names. Switching clients
-may require signing in again; the clients do not share local data.
+[Telegram Desktop](https://desktop.telegram.org/), the official Qt client, not
+Telegram for macOS (Swift). The package keeps the `Telegram.app` bundle and
+`telegram` launcher names. Switching clients may require signing in again; the
+clients do not share local data.
+
+**Systems:** `aarch64-darwin`.
 
 **How it's installed:** the signed app from the official GitHub release DMG,
 with no compilation or bundle modification.

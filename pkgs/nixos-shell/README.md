@@ -1,4 +1,4 @@
-# NixOS shell
+# nixos-shell
 
 `nixos-shell` boots this flake's ARM64 NixOS guest in a headless QEMU VM on
 Apple Silicon. The terminal attaches to the guest's console, logged in as
@@ -6,6 +6,8 @@ Apple Silicon. The terminal attaches to the guest's console, logged in as
 runs [Determinate Nix](https://docs.determinate.systems) (Determinate's NixOS
 module, with Determinate Nixd as its daemon) with flakes enabled, includes
 `jq` and `ripgrep` and uses QEMU user networking for outbound access.
+
+**Systems:** `aarch64-darwin`. The guest is ARM64 NixOS.
 
 **How it's installed:** a NixOS guest built from nixpkgs. CI builds the
 guest and its launcher and pushes them to `nan.cachix.org`; running a commit
@@ -61,7 +63,16 @@ account's on a Mac, so it owns the Mac user's files there and can write
 them. For a Mac account with another UID, write in the shared folder with
 `sudo`.
 
-## Telemetry
+## Binary cache
+
+Determinate Nix isn't in `cache.nixos.org`. The Cache workflow builds the
+guest with Determinate's public cache, `install.determinate.systems`, as an
+extra substituter, and pushes the guest's closure, Determinate Nix included,
+to `nan.cachix.org`, so the launcher needs only that cache.
+
+## Updates and telemetry
+
+Updates come from this flake (`nix flake update xn4n`).
 
 Determinate Nix collects telemetry and uploads crash reports to Sentry by
 default. The guest sets `DETSYS_IDS_TELEMETRY=disabled`, Determinate's
@@ -73,11 +84,7 @@ Determinate Nix features may not be available. To turn telemetry back on, set
 `environment.variables.DETSYS_IDS_TELEMETRY` to another value, or unset the
 variable inside the guest.
 
-## Binary cache
+## Maintenance
 
-Determinate Nix isn't in `cache.nixos.org`. The Cache workflow builds the
-guest with Determinate's public cache, `install.determinate.systems`, as an
-extra substituter, and pushes the guest's closure, Determinate Nix included,
-to `nan.cachix.org`, so the launcher needs only that cache. Recheck on a bump
-of the `determinate` input that the guest still boots with builds disabled
-(the Cache workflow's smoke test).
+Recheck on a bump of the `determinate` input that the guest still boots with
+builds disabled (the Cache workflow's smoke test).

@@ -7,19 +7,9 @@ Linux builds. It installs the tarball that
 `x86_64-linux` and `aarch64-linux` and compiles nothing; the pinned release is
 `version` in `hashes.json`.
 
-**Linux only.** Upstream's only macOS build is the app (a `.zip` or `.pkg`
-with a system extension), which is not a CLI install, so this package has none.
-For the CLI and daemon on macOS use nixpkgs' `tailscale`, which is built from
-source (its binary is in the NixOS cache). nix-darwin's module runs
-`tailscaled` through launchd and puts `tailscale` on the `PATH`:
-
-```nix
-services.tailscale.enable = true;
-```
-
-That package is not this one: it has none of the settings below, so they have
-to be set by hand. Set `TS_NO_LOGS_NO_SUPPORT` for the daemon to stop its log upload
-(see Updates and telemetry), and use `tailscale set --update-check=false`.
+**Systems:** `x86_64-linux`, `aarch64-linux`. Upstream's only macOS build is
+the app (a `.zip` or `.pkg` with a system extension), which is not a CLI
+install, so this package has none.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -69,6 +59,20 @@ Without that module, link the unit and set `PORT` and `FLAGS` with a drop-in.
 `tailscaled` runs `ip`, `iptables`, `getent` and shadow's tools by name, so the
 package puts them on its `PATH` (as nixpkgs' build does); the NixOS module adds
 a few more.
+
+## macOS
+
+For the CLI and daemon on macOS use nixpkgs' `tailscale`, which is built from
+source (its binary is in the NixOS cache). nix-darwin's module runs
+`tailscaled` through launchd and puts `tailscale` on the `PATH`:
+
+```nix
+services.tailscale.enable = true;
+```
+
+That package is not this one: it has none of the settings below, so they have
+to be set by hand. Set `TS_NO_LOGS_NO_SUPPORT` for the daemon to stop its log upload
+(see Updates and telemetry), and use `tailscale set --update-check=false`.
 
 ## Updates and telemetry
 

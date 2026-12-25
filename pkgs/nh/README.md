@@ -1,8 +1,9 @@
-# NH
+# nh
 
-Packages the official NH release binaries, pinned by version and SHA-256 hash.
-No Rust compilation is performed. Supported systems: `aarch64-darwin`,
-`aarch64-linux`, and `x86_64-linux`.
+[NH](https://github.com/nix-community/nh), from the official release binaries,
+pinned by version and SHA-256 hash. No Rust compilation is performed.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -17,5 +18,11 @@ Nix and platform tools such as `darwin-rebuild` must be available in the caller'
 PATH. Linux binaries use autoPatchelfHook for their Nix loader and runtime
 libraries; the macOS binary is preserved. Upstream binary releases do not include
 manpages or shell completion files.
+
+## Updates and telemetry
+
+Updates come from this flake (`nix flake update xn4n`).
+
+## Maintenance
 
 `update.sh` refreshes all platform hashes from the latest upstream release.

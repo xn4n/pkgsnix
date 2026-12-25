@@ -1,4 +1,4 @@
-# Node.js 24 LTS
+# nodejs-24-lts
 
 Official prebuilt [Node.js](https://nodejs.org) 24 LTS binaries with an
 independently pinned npm release (including npx) from the official npm registry.
@@ -6,6 +6,9 @@ The bundled npm is replaced during assembly. No source compilation or npm
 install/lifecycle scripts: Nix extracts both archives, pins npm/npx JavaScript
 shebangs to this runtime, and patches Linux dynamic-library paths.
 The signed macOS Node executable is not modified or re-signed.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux` (glibc, not
+musl).
 
 **How it's installed:** assembled from the official Node.js and npm release
 archives; nothing compiles.
@@ -17,15 +20,17 @@ nix run github:xn4n/pkgsnix#nodejs-24-lts -- --version
 nix build github:xn4n/pkgsnix#nodejs-24-lts
 ```
 
-Supports Apple Silicon macOS, Linux ARM64 and Linux x86_64 (glibc, not musl).
-Pi in this flake uses `nodejs-26-lts`. Installing this package does not replace a separately
-installed global Node, nor does it change the user's project Node selection.
+Pi in this flake uses `nodejs-26-lts`. Installing this package does not
+replace a separately installed global Node, nor does it change the user's
+project Node selection.
 
 ## Updates and telemetry
 
 npm's update check is off, set in npm's builtin `npmrc`; `update-notifier=true`
 in the user's `.npmrc` turns it back on. `npm install -g` cannot replace the
 store copy, so updates come from this flake. Node.js sends no telemetry.
+
+## Maintenance
 
 ```sh
 pkgs/nodejs-24-lts/update.sh
@@ -52,6 +57,8 @@ Linux system libraries and packaging tools come from nixpkgs. Check the dry run
 before building: no local compilation requires those dependencies to be cached.
 Install checks run Node, npm and npx; CI runs them on every supported system.
 Upstream prebuilt binaries can have stricter OS minimums than nixpkgs builds.
+
+### Sources
 
 Sources checked 2026-10-22 for Node 24.22.1 and npm 12.2.1:
 

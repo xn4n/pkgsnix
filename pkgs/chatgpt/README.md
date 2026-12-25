@@ -2,10 +2,13 @@
 
 OpenAI's official ChatGPT desktop app (Chat, Work and Codex), not ChatGPT
 Classic, from the native Apple Silicon release ZIP on
-`persistent.oaistatic.com`. Supports `aarch64-darwin`, macOS 14 or later
-per OpenAI's system requirements. Unfree: overlay users must allow
-`chatgpt` in their nixpkgs configuration. No Linux or Intel Mac package is
-exported by this flake.
+`persistent.oaistatic.com`.
+
+**Systems:** `aarch64-darwin`, macOS 14 or later per OpenAI's system
+requirements. No Linux or Intel Mac package is exported by this flake.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `chatgpt`.
 
 **How it's installed:** upstream's prebuilt release, with the signed
 `ChatGPT.app` unchanged under `$out/Applications` and a `bin/chatgpt`
@@ -101,16 +104,6 @@ this test or the desktop release.
 
 ## Updates and telemetry
 
-`update.sh` follows OpenAI's stable Apple Silicon Sparkle appcast and pins
-the versioned ZIP's SHA-256. The initial hash is from the
-[Homebrew cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/c/chatgpt.rb);
-subsequent updates prefetch the ZIP and go through the same automatic PR
-validation and serialized publication as other packages, including the
-desktop coexistence smoke check. Failed checks prevent publication of
-that desktop update, not Codex updates. The install
-check verifies the bundle version, ARM64 executable and Apple Developer
-ID signature against OpenAI's team `2DC432GLL2`, without opening the app.
-
 The package alone does not disable the embedded updater. OpenAI documents
 a managed `requirements.toml` feature to turn off the app's update checks,
 downloads and installations. Merge the following into the existing
@@ -162,6 +155,16 @@ app. The package does not claim to disable its analytics; account privacy
 settings still apply. Codex's own analytics configuration is separate.
 
 ## Maintenance
+
+`update.sh` follows OpenAI's stable Apple Silicon Sparkle appcast and pins
+the versioned ZIP's SHA-256. The initial hash is from the
+[Homebrew cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/c/chatgpt.rb);
+subsequent updates prefetch the ZIP and go through the same automatic PR
+validation and serialized publication as other packages, including the
+desktop coexistence smoke check. Failed checks prevent publication of
+that desktop update, not Codex updates. The install
+check verifies the bundle version, ARM64 executable and Apple Developer
+ID signature against OpenAI's team `2DC432GLL2`, without opening the app.
 
 Recheck the appcast, version and archive layout, executable and bundle
 identifier, Apple signing team, supported macOS version, and managed

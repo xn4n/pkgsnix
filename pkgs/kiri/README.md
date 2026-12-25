@@ -8,17 +8,8 @@ Kiri Forge at the version shipped by the Kiri release. The package exposes
 its relative path as `forgeRelativePath` and checks that it is executable.
 Nothing is compiled.
 
-Systems: `aarch64-darwin`, macOS 14 or later. Upstream also ships an Intel
+**Systems:** `aarch64-darwin`, macOS 14 or later. Upstream also ships an Intel
 app, Windows and Linux builds; this flake doesn't package them yet.
-
-```nix
-imports = [ inputs.xn4n.homeManagerModules.kiri ];
-programs.kiri.enable = true;
-```
-
-or just the package, in `environment.systemPackages` (nix-darwin) or
-`home.packages`. Home Manager-managed shells require the module for the
-first-launch integration described below.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -41,6 +32,15 @@ Applies to macOS, the only supported platform.
   write before the first launch. Recheck on each bump.
 
 ## Usage
+
+```nix
+imports = [ inputs.xn4n.homeManagerModules.kiri ];
+programs.kiri.enable = true;
+```
+
+Or just the package, in `environment.systemPackages` (nix-darwin) or
+`home.packages`. Home Manager-managed shells require the module for the
+first-launch integration described below.
 
 Kiri sets itself up when the app opens, as its own installer does (`kiri
 setup`): a LaunchAgent that starts `kiri daemon` at login, `docker` and `kiri`
@@ -116,7 +116,7 @@ Settings, and the code sends nothing else to an analytics service.
 
 ## Maintenance
 
-The feed's layout and URL pattern, the bundle identifier and minimum macOS
-version, the signing team, the `updateAuto` key and the settings file's
-location, the shell-profile marker and PATH entry in `setup.rs`, and what
-`kiri setup` installs.
+On a bump, recheck the feed's layout and URL pattern, the bundle identifier
+and minimum macOS version, the signing team, the `updateAuto` key and the
+settings file's location, the shell-profile marker and PATH entry in
+`setup.rs`, and what `kiri setup` installs.
