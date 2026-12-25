@@ -7,15 +7,6 @@ Silicon macOS and Linux on x86-64 and ARM64.
 **How it's installed:** pinned upstream binaries, without local compilation.
 macOS checks the Cloudflare Developer ID signature without changing the binary.
 
-## Not fully Nix-controlled
-
-Upstream's tunnel code initializes Sentry with a built-in DSN for error
-reporting. The release has no documented switch to disable that reporting,
-and this package leaves the official binary unmodified on macOS and Linux.
-Disabling it would require an upstream opt-out or a source build with a patch.
-Recheck for such a switch when bumping the release. Normal tunnel traffic,
-health metrics and error reporting are distinct from binary updates.
-
 ## Usage
 
 With the pkgsnix overlay:
@@ -44,6 +35,12 @@ assignments that can override it, and refuses the top-level update command
 and built-in service installation. Use the same entry point for manually
 managed daemons; running the unwrapped binary under `libexec` bypasses
 these controls. Update through the pkgsnix flake input.
+
+Upstream's tunnel code initializes Sentry with a built-in DSN for error
+reporting. The release has no documented switch to disable that reporting,
+and this package leaves the official binary unmodified on macOS and Linux.
+Disabling it would require an upstream opt-out or a source build with a patch.
+Telemetry and error reporting are distinct from version and update control.
 
 ## Maintenance
 

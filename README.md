@@ -169,10 +169,31 @@ Differences from NixOS:
 Packages follow their upstream releases automatically, and the pinned nixpkgs
 is bumped weekly. Pick them up with `nix flake update xn4n`.
 
-A package is accepted only if Nix controls its version, updates and
-telemetry on each platform it supports. Where a program does not allow that, its README has a `Not fully
-Nix-controlled` section that says what escapes and why, and the package
-table marks it partial on the platforms concerned; each package's README says how the rest is turned off.
+A package is marked `pinned` on a platform when Nix controls its version and
+updates (no self-update, automatic update check, dynamic code download, or
+mutable overwrite). Where a program does not allow that, its README has a
+`Not fully Nix-controlled` section that says what escapes and why, and the
+[package table](pkgs/README.md) marks it `unpinned` on the platforms
+concerned; each package's README says how the rest is turned off.
+
+## Opinionated
+
+Beyond the core Nix model, this flake makes several opinionated choices of
+its own:
+
+- **No local compilation when avoidable:** upstream flakes that do not
+  compile, signed prebuilt releases, and published artifacts (such as npm)
+  are preferred over building from source locally.
+- **Telemetry off by default:** telemetry and error reporting are not part of
+  the `pinned`/`unpinned` gate (nor of Eelco Dolstra's model), but are turned
+  off by default as a privacy preference where a switch exists, with user
+  configuration taking precedence.
+- **Automatic update checks off:** updates come through this flake rather
+  than in-app update prompts, even where a passive check does not modify
+  files on disk.
+- **Extra pin verification:** upstream checksums, GitHub asset digests, npm
+  security overrides, and Apple Developer ID signatures are verified without
+  requiring macOS to audit them.
 
 ## References
 
