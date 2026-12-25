@@ -64,10 +64,22 @@ stdenv.mkDerivation {
       --set OPENCODE_DISABLE_AUTOUPDATE 1 \
       --suffix PATH : ${lib.makeBinPath [ ripgrep ]} \
       --run ${lib.escapeShellArg ''
-        if [ "''${1-}" = upgrade ] || [ "''${1-}" = update ]; then
-          echo "opencode: installed through Nix; update the flake input that provides it instead" >&2
-          exit 1
-        fi
+        # The command is the first argument that is neither a flag nor the
+        # value of one.
+        skip=
+        for arg in "$@"; do
+          if [ -n "$skip" ]; then skip=; continue; fi
+          case $arg in
+            --) break ;;
+            --server|--session|-s|--prompt|-p|--completions|--log-level) skip=1 ;;
+            -*) ;;
+            upgrade|update)
+              echo "opencode: installed through Nix; update the flake input that provides it instead" >&2
+              exit 1
+              ;;
+            *) break ;;
+          esac
+        done
       ''}
 
     export HOME="$TMPDIR"
@@ -83,6 +95,16 @@ stdenv.mkDerivation {
     runHook preInstallCheck
     export HOME="$TMPDIR"
     test "$("$out/bin/opencode" --version)" = "opencode v$version"
+    # --help, so that a command the guard misses changes nothing.
+    for args in "upgrade" "update" "--print-logs upgrade" "--log-level info update" "-s x upgrade"; do
+      # shellcheck disable=SC2086 # one command per word list
+      if "$out/bin/opencode" $args --help > guard.log 2>&1; then
+        echo "opencode $args was not refused" >&2
+        exit 1
+      fi
+      grep -q 'installed through Nix' guard.log
+    done
+    "$out/bin/opencode" run update --help >/dev/null
     runHook postInstallCheck
   '';
 

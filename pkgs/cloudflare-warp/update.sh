@@ -3,8 +3,9 @@
 # The version is the one Cloudflare's apt repository lists for Ubuntu noble, the
 # builds the package uses, and each Linux download must match the sha256 that
 # index lists. The macOS installer has no upstream checksum: it is pinned by the
-# hash of the download, and only when "macos/ga" (the latest GA installer) is
-# the same version, so all three systems stay on one version.
+# hash of the download, its signature checked by the build, and only when
+# "macos/ga" (the latest GA installer) is the same version, so all three
+# systems stay on one version.
 set -euo pipefail
 cd "$(dirname "$0")"
 # shellcheck source-path=SCRIPTDIR source=../../scripts/update-lib.sh

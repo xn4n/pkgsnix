@@ -70,8 +70,10 @@ before the update lands:
   and WhatsApp, must carry an intact Developer ID signature of their vendor's
   team chaining to Apple's root CA, a bundle's seal covering every file in it.
   Dual-platform packages with this check use a PR so the Linux updater
-  cannot land them before macOS CI passes. Telegram Desktop uses native
-  `codesign` to check its signed bundle and expected Developer ID.
+  cannot land them before macOS CI passes. Telegram Desktop, Rex and
+  cloudflared use native `codesign` to check the signature and the expected
+  Developer ID team; Zed uses it to check that the bundle's signature is
+  intact, not whose it is.
 - **Installer signatures** (`verify/pkg-signature-check.py`,
   `verify/office-pkg-signature-check.py`): Microsoft publishes no checksum
   of its Office installers, so each installer's table of contents must be
@@ -79,7 +81,8 @@ before the update lands:
   Apple's root CA, and every file in it must match the checksum recorded
   there, before an update lands and in every build. The Office app bundles
   inside are not checked on Linux (a ~1.4 GB download each). Google Drive's
-  installer is checked the same way, with Google's team.
+  installer is checked the same way, with Google's team, and Cloudflare
+  WARP's macOS installer, with Cloudflare's, in every build.
 
 ### How updates land
 

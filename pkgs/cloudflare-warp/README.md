@@ -13,7 +13,7 @@ pinned release (`version` in `hashes.json`) is for:
 |---|---|---|
 | `x86_64-linux` | the `.deb` for Ubuntu noble, from Cloudflare's download service (the file in the `pkg.cloudflareclient.com` apt repository) | the sha256 that apt index lists |
 | `aarch64-linux` | the same, for arm64 | the same |
-| `aarch64-darwin` | `Cloudflare_WARP_<version>.pkg` (macOS 14 or later) | nothing: Cloudflare lists no checksum for it, so it is pinned by the hash of the download |
+| `aarch64-darwin` | `Cloudflare_WARP_<version>.pkg` (macOS 14 or later) | Cloudflare's Developer ID Installer signature, in every build; Cloudflare lists no checksum for it |
 
 On Linux the binaries are patched with `autoPatchelfHook` to run on NixOS and
 any other distribution. On macOS the signed app bundle is copied out of the
