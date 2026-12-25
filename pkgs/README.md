@@ -81,4 +81,4 @@ general, see [the top-level README](../README.md#quick-start).
 | [tinycast](tinycast) | [unpinned](tinycast/README.md#not-fully-nix-controlled) | – | home |
 | [utm](utm) | pinned | – | – |
 | [whatsapp](whatsapp) | [unpinned](whatsapp/README.md#not-fully-nix-controlled) | – | home |
-| [zed](zed) | pinned ([module](zed/README.md#updates-and-telemetry)) | pinned | home |
+| [zed](zed) | [unpinned](zed/README.md#not-fully-nix-controlled) | pinned | home |

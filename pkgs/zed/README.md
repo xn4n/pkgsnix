@@ -18,6 +18,27 @@ or CPU emulation.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+Concerns macOS only.
+
+1. **What escapes Nix:** in `Zed.app` opened from Finder or the Dock, the
+   **Check for Updates** menu item downloads a newer Zed and installs it over
+   the running app. It can replace Home Manager's writable copy in
+   `~/Applications/Home Manager Apps`, not the store bundle or nix-darwin's
+   root-owned copy. Without the Home Manager module, Zed opened that way also
+   checks for updates on its own.
+2. **Why:** `auto_update = false` stops only the automatic check. The menu item
+   is blocked by `ZED_UPDATE_EXPLANATION`
+   ([`auto_update.rs`](https://github.com/zed-industries/zed/blob/v1.33.0/crates/auto_update/src/auto_update.rs)),
+   which only the launcher sets, and the signed bundle can't carry it.
+3. **What the package and module do:** `bin/zed` sets
+   `ZED_UPDATE_EXPLANATION`, and the Home Manager module sets
+   `auto_update = false`.
+4. **What would close the gap:** an upstream setting that also turns off the
+   menu item, or `ZED_UPDATE_EXPLANATION` in launchd's user environment.
+   Recheck on a bump.
+
 ## Usage
 
 ```nix
@@ -45,22 +66,17 @@ Home Manager's normal Zed configuration options; it does not patch the app.
 
 The launcher sets upstream's `ZED_UPDATE_EXPLANATION` package-manager switch.
 It prevents updater polling and manual self-update through that launch path,
-and explains that updates come through Nix. On macOS, `Zed.app` opened from
-Finder or the Dock bypasses the launcher environment. For that case the Home
-Manager module's `auto_update = false` turns off automatic checks, and its
-launchd agent sets `ZED_UPDATE_EXPLANATION` in the user's launchd environment
-at login and activation, so the app's **Check for Updates** menu item explains
-that updates come through Nix instead of installing one. A Zed that was
-already open sees it after a restart. `auto_update = true` in `userSettings`
-leaves that agent out.
-
-Without the module, `Zed.app` opened that way checks for updates. The store
-bundle and nix-darwin's root-owned copy in `/Applications/Nix Apps` are
-read-only, but the updater can replace Home Manager's writable copy in
-`~/Applications/Home Manager Apps` (`targets.darwin.copyApps`). To
-turn both off by hand, set `auto_update` to `false` in Zed's settings file and
-`ZED_UPDATE_EXPLANATION` to any text in launchd's user environment
-(nix-darwin's `launchd.user.envVariables`).
+and explains that updates come through Nix. On macOS, launching `Zed.app`
+directly bypasses the launcher environment: the Home Manager settings also
+turn off automatic checks for that case, but not the app's **Check for
+Updates** menu item. Without the module, the same settings can be set in Zed's
+settings file. The store bundle and nix-darwin's root-owned copy in
+`/Applications/Nix Apps` are read-only; Home Manager's copy in
+`~/Applications/Home Manager Apps` (`targets.darwin.copyApps`) is writable, so
+an update from that menu can replace it. Zed reads `ZED_UPDATE_EXPLANATION` at
+runtime, so for `Zed.app` opened from Finder or the Dock it can also go into
+launchd's user environment (nix-darwin's `launchd.user.envVariables`); its
+manual update check then explains that updates come through Nix.
 
 What Zed downloads while it runs: the latest release of the extensions in
 `auto_install_extensions` (`html` by default), updates of installed
