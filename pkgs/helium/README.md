@@ -23,9 +23,9 @@ package's, and falls back to the store bundle.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
-Applies to macOS. Linux is fully controlled (see below).
+Applies to macOS. Linux is `pinned` (see below).
 
 - **What escapes:** on macOS, Helium's Sparkle updater checks
   `updates.helium.computer` while any profile has its update toggle on.
@@ -37,7 +37,7 @@ Applies to macOS. Linux is fully controlled (see below).
   cannot be patched.
 - **What the package does:** the module turns the toggle off in every profile
   on every activation; the read-only-apps module protects Home Manager's copy.
-  The Linux build has no update check, so Linux is fully controlled.
+  The Linux build has no update check, so Linux is `pinned`.
 - **What would close it:** a managed preference or a flag upstream honors
   before profiles load. Recheck on each bump.
 

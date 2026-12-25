@@ -174,9 +174,9 @@ updates (no self-update, automatic update check, or mutable overwrite), and
 `pinned (module)` when that takes the package's module. Add-ons a program
 downloads for its features, such as plugins and extensions, don't count, and
 its README says what it downloads. Where Nix can't control a program fully,
-its README has a `Not fully Nix-controlled` section that says what escapes
-and why, and the [package table](pkgs/README.md) marks it `unpinned` on the
-platforms concerned; each package's README says how the rest is turned off.
+its README has an `Unpinned` section that says what escapes and why, and the
+[package table](pkgs/README.md) marks it `unpinned` on the platforms
+concerned; each package's README says how the rest is turned off.
 
 ## Opinionated
 

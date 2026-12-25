@@ -13,8 +13,8 @@ README if it has none. Every one has the format of
 attribute name as the title; what the package installs, then its
 `**Systems:**`, `**License:**` (only where it is unfree or has none) and
 `**How it's installed:**` (which way of "What a package installs", and for a
-compiled one, where it is cached); `## Not fully Nix-controlled`, only where it
-applies (see "Full Nix control"); `## Usage`, opening with a snippet that uses
+compiled one, where it is cached); `## Unpinned`, only where it applies (see
+"Pinned and unpinned"); `## Usage`, opening with a snippet that uses
 `pkgs.xn4n.<name>` (the overlay) or the package's module, then the module's
 options under `### Options`; any sections of its own;
 `## Updates and telemetry`, what it turns off and how to turn it back on;
@@ -161,7 +161,7 @@ declarative, it doesn't change how it behaves. Updates and telemetry go
 through Nix instead (next section). Anything else beyond upstream, such as a
 sandbox it doesn't ship, is an option that is off by default.
 
-## Full Nix control
+## Pinned and unpinned
 
 A package's `pinned`/`unpinned` status measures whether its deployment follows
 the purely functional model described by Eelco Dolstra in
@@ -210,12 +210,11 @@ They are still turned off by default as a privacy preference where a switch
 exists (see "Updates and telemetry"), with user configuration taking
 precedence.
 
-A half-way package is worse than none: a README that says "off" while the
-app still checks or updates misleads the user. So a package that fails any
-of the three conditions above is not described as controlled. Either close
-the gap, or give the package a `## Not fully Nix-controlled` section in its
-own README, right after the intro and before `## Usage`, that names the
-platforms it concerns and lists:
+A half-way package is worse than none: a README that says "off" while the app
+still checks or updates misleads the user. So a package that fails any of the
+three conditions above is not described as `pinned`. Either close the gap, or
+give the package an `## Unpinned` section in its own README, right after the
+intro and before `## Usage`, that names the platforms it concerns and lists:
 
 1. what escapes Nix (the exact behavior, and the install it can reach),
 2. why: upstream's switch or its absence, with a link, binary string or
@@ -240,10 +239,10 @@ the module kinds (`home`, `darwin`, `nixos`) the package ships.
 
 ## Updates and telemetry
 
-Turn off every package's self-update and update check, as "Full Nix control"
-requires; updates come from this flake. Also turn off telemetry by default
-as a privacy preference where a switch exists. When adding or bumping a
-package, look for all three in its docs, its config schema and its binary.
+Turn off every package's self-update and update check, as "Pinned and
+unpinned" requires; updates come from this flake. Also turn off telemetry by
+default as a privacy preference where a switch exists. When adding or bumping
+a package, look for all three in its docs, its config schema and its binary.
 
 1. Use upstream's documented switch first: a setting, an env var, a flag, or
    an override that upstream offers redistributions.
@@ -271,9 +270,8 @@ program's own config wins. So apply it only while that config doesn't set it
 
 In the package README, say what is off, how, and how to turn it back on. Where
 nothing in the package can turn it off (an updater inside a signed app
-bundle), the package is not fully Nix-controlled: say that in its `## Not
-fully Nix-controlled` section (see "Full Nix control"), with how to turn it
-off in the app.
+bundle), the package is `unpinned`: say that in its `## Unpinned` section (see
+"Pinned and unpinned"), with how to turn it off in the app.
 
 ## Writing docs
 

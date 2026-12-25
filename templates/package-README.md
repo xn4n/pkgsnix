@@ -27,10 +27,10 @@ where it is cached. -->
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
-<!-- Only where the package is `unpinned` on a platform (AGENTS.md, "Full Nix
-control"). -->
+<!-- Only where the package is `unpinned` on a platform (AGENTS.md, "Pinned
+and unpinned"). -->
 
 Applies to <platforms>.
 

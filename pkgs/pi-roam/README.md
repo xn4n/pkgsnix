@@ -19,7 +19,7 @@ desktop app (`apps/roam-mac`) is not packaged here.
 **How it's installed:** prebuilt upstream archives pinned by SRI SHA-256 hash;
 nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Concerns macOS and Linux.
 

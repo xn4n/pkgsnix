@@ -19,7 +19,7 @@ source compilation or CPU emulation.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Concerns macOS only.
 
