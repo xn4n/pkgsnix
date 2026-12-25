@@ -13,8 +13,8 @@ general, see [the top-level README](../README.md#quick-start).
     update check, or mutable overwrite). Telemetry is documented separately
     under `Updates and telemetry`.
   - `pinned (module)`: the same, but only with the package's module enabled.
-    The package alone keeps upstream's update check; the link says how to turn
-    it off.
+    The package alone leaves an update check on, or a self-update that can be
+    turned on; the link says what to do without the module.
   - `unpinned`: the link goes to the package's `Not fully Nix-controlled`
     section, which says what escapes and why.
 - **Modules:** the module kinds the package ships: `home`
