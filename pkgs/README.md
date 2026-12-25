@@ -9,7 +9,9 @@ general, see [the top-level README](../README.md#quick-start).
   (see `AGENTS.md`, "Full Nix control"), or `–` where the package is not
   available. macOS means Apple Silicon (`aarch64-darwin`); Linux means both
   `x86_64-linux` and `aarch64-linux`.
-  - `full`: Nix controls the package's version, updates and telemetry.
+  - `full`: Nix controls the package's version and updates (no self-update,
+    update check, or mutable overwrite). Telemetry is documented separately
+    under `Updates and telemetry`.
   - `partial`: the link goes to the package's `Not fully Nix-controlled`
     section, which says what escapes and why.
 - **Modules:** the module kinds the package ships: `home`
@@ -33,7 +35,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [claude-code](claude-code) | full | full | – |
 | [claude-desktop](claude-desktop) | [partial](claude-desktop/README.md#not-fully-nix-controlled) | – | – |
 | [cloudflare-warp](cloudflare-warp) | full | full | darwin, nixos |
-| [cloudflared](cloudflared) | [partial](cloudflared/README.md#not-fully-nix-controlled) | [partial](cloudflared/README.md#not-fully-nix-controlled) | – |
+| [cloudflared](cloudflared) | full | full | – |
 | [codex](codex) | full | full | home |
 | [cua-driver](cua-driver) | – | full | – |
 | [deepseek-harness](deepseek-harness) | full | full | – |

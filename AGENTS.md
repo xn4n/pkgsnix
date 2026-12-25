@@ -141,35 +141,53 @@ sandbox it doesn't ship, is an option that is off by default.
 
 ## Full Nix control
 
-A package is accepted into `pkgs/` only if Nix controls all of the program:
-its version, its updates and its telemetry. This is judged
-separately on each platform the package supports (macOS and Linux): a package
-can be fully controlled on one and partial on the other. Concretely:
+A package's `full`/`partial` status measures whether its deployment follows
+the purely functional model described by Eelco Dolstra in
+[*The Purely Functional Software Deployment Model* (2006)](https://edolstra.github.io/pubs/phd-thesis.pdf):
+immutable artifacts, reproducible outputs, and no hidden state mutation.
+This is evaluated separately on each platform the package supports
+(`aarch64-darwin` and Linux `x86_64-linux`/`aarch64-linux`) on the default
+artifact installed by `pkgs.xn4n.<name>`.
 
-- The version changes only when the flake input changes. The package has no
-  self-update, update check or download of code that Nix did not pin, and
-  nothing in it can replace the store copy or a copy Nix manages.
-- Each of those is switched off by the package or its module (a wrapper, an
-  environment variable, a policy, a managed setting), without a manual step
-  by the user. "Turn it off in the app's settings" is a manual step, not
-  control.
-- Behavior that cannot be switched off (an updater that re-enables itself, an
-  update path that shares a host or protocol with working features, a
-  signature that forbids patching) is a gap, even if the package works.
+A package is `full` on a platform only if all three conditions hold without
+a manual step by the user:
+
+1. **Version lock:** the executable code and version change only when the
+   flake input or pin changes.
+2. **No self-update or dynamic code download:** the package performs no
+   self-update, automatic update check, or download of executable code
+   outside what Nix pins.
+3. **No mutable overwrite:** nothing in the package can overwrite `/nix/store`
+   or a copy managed by Nix (such as `targets.darwin.copyApps` on macOS).
+
+Each condition must be enforced by the package or its module (a wrapper, an
+environment variable, a policy, a managed setting), without a manual step by
+the user. "Turn it off in the app's settings" is a manual step, not control.
+Behavior that cannot be switched off (an updater that re-enables itself, an
+update path that shares a host or protocol with working features, a
+signature that forbids patching) is a gap, even if the package works.
 
 Runtime configuration that the user supplies is not part of this. A program
 that, as configured, fetches data (resolver lists, blocklists, feeds) or
 writes local logs is doing its job, not escaping Nix, as long as the package
 doesn't turn that on by itself and the data never replaces code. A switch for
-an update check, a self-update or telemetry that only the program's own
-configuration holds is still a gap: those concern the program, not its data.
+an update check or self-update that only the program's own configuration
+holds is still a gap: those concern the program, not its data.
+
+Build provenance (`fromSource` vs prebuilt binaries) is tracked separately in
+`meta.sourceProvenance`, not in `full`/`partial`.
+
+Telemetry and error reporting are **not** part of the `full`/`partial` gate.
+They are still turned off by default as a privacy preference where a switch
+exists (see "Updates and telemetry"), with user configuration taking
+precedence.
 
 A half-way package is worse than none: a README that says "off" while the
 app still checks or updates misleads the user. So a package that fails any
-point above is not described as controlled. Either close the gap, or give
-the package a `## Not fully Nix-controlled` section in its own README, right
-after the intro and before `## Usage`, that names the platforms it concerns
-and lists:
+of the three conditions above is not described as controlled. Either close
+the gap, or give the package a `## Not fully Nix-controlled` section in its
+own README, right after the intro and before `## Usage`, that names the
+platforms it concerns and lists:
 
 1. what escapes Nix (the exact behavior, and the install it can reach),
 2. why: upstream's switch or its absence, with a link, binary string or
@@ -191,8 +209,9 @@ module kinds (`home`, `darwin`, `nixos`) the package ships.
 
 ## Updates and telemetry
 
-Turn off every package's self-update, update check and telemetry, as "Full
-Nix control" requires; updates come from this flake. When adding or bumping a
+Turn off every package's self-update and update check, as "Full Nix control"
+requires; updates come from this flake. Also turn off telemetry by default
+as a privacy preference where a switch exists. When adding or bumping a
 package, look for all three in its docs, its config schema and its binary.
 
 1. Use upstream's documented switch first: a setting, an env var, a flag, or
