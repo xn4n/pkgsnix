@@ -3,12 +3,15 @@
 The official native WhatsApp for macOS, downloaded as a ZIP from
 `web.whatsapp.com`. The signed `WhatsApp.app` is installed unchanged under
 `$out/Applications`, with a `bin/whatsapp` launcher. No compilation.
-Supports `aarch64-darwin`, macOS 12.1 or later. Unfree: overlay users must
-allow `whatsapp` in their nixpkgs configuration.
 
 On macOS, `whatsapp` runs the app's copy in Home Manager's, then nix-darwin's
 app folder when its executable, `Info.plist` and code-signature seal match the
 package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin`, macOS 12.1 or later.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `whatsapp`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -34,14 +37,7 @@ Applies to macOS, the only supported platform.
 home.packages = [ pkgs.xn4n.whatsapp ];
 ```
 
-## Updates and privacy
-
-`update.sh` follows WhatsApp's official stable Sparkle appcast and pins the
-ZIP's SHA-256, version and bundle build number. Updates pass through a PR.
-Upstream publishes an Ed25519 appcast signature, not a SHA-256 manifest;
-the updater pins the HTTPS download and does not verify that signature.
-The install check verifies the executable, version and build number without
-opening the app or logging into an account.
+## Updates and telemetry
 
 Updates come through `nix flake update xn4n`. Nothing in the package turns
 the embedded updater off. WhatsApp's Sparkle plugin (`MacPlugin.bundle`)
@@ -94,6 +90,15 @@ copies and their folder (see the
 supported application-wide WhatsApp telemetry switch was found in its
 published settings or bundle; this package does not claim to disable the
 messenger's own analytics or communication with Meta.
+
+## Maintenance
+
+`update.sh` follows WhatsApp's official stable Sparkle appcast and pins the
+ZIP's SHA-256, version and bundle build number. Updates pass through a PR.
+Upstream publishes an Ed25519 appcast signature, not a SHA-256 manifest;
+the updater pins the HTTPS download and does not verify that signature.
+The install check verifies the executable, version and build number without
+opening the app or logging into an account.
 
 On every bump, recheck the appcast URL, bundle identifier, Sparkle preference
 keys, whether the plugin still supplies the feed and checks on launch

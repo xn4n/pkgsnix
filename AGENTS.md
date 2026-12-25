@@ -8,15 +8,18 @@ behavior. Remote: `xn4n/pkgsnix`.
 
 Prefer a package's own README (`pkgs/<name>/README.md`) to the repository's
 `README.md`. Write what concerns a package there, and give the package a
-README if it has none, in this order: a title and what the package
-installs (systems, unfree), ending with a `**How it's installed:**` line
-(which way of "What a package installs", and for a compiled one, where it is
-cached); `## Not fully Nix-controlled`, only where it applies (see "Full Nix
-control"); `## Usage`, opening with a snippet that uses
-`pkgs.xn4n.<name>` (the overlay), then its module's options; any sections of
-its own; `## Updates and telemetry`, what it turns off and how to turn it
-back on; `## Maintenance`, what to recheck on a bump. What concerns several packages goes
-in each of their READMEs. `pkgs/README.md` holds only the package table, a
+README if it has none. Every one has the format of
+`templates/package-README.md`, with the same headings in the same order: the
+attribute name as the title; what the package installs, then its
+`**Systems:**`, `**License:**` (only where it is unfree or has none) and
+`**How it's installed:**` (which way of "What a package installs", and for a
+compiled one, where it is cached); `## Not fully Nix-controlled`, only where it
+applies (see "Full Nix control"); `## Usage`, opening with a snippet that uses
+`pkgs.xn4n.<name>` (the overlay) or the package's module, then the module's
+options under `### Options`; any sections of its own;
+`## Updates and telemetry`, what it turns off and how to turn it back on;
+`## Maintenance`, what `update.sh` follows and checks, and what to recheck on
+a bump. What concerns several packages goes in each of their READMEs. `pkgs/README.md` holds only the package table, a
 row per package; files and workflows go in `LAYOUT.md`.
 
 `README.md` holds only general information about the flake for the people

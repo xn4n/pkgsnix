@@ -9,7 +9,7 @@ flake does not import: its `bin/brew` loads `brew.env` files and the caller's
 `HOMEBREW_*` variables after its own settings, so they can undo them (see
 "What is controlled").
 
-Systems: `aarch64-darwin`. Intel macOS is not supported.
+**Systems:** `aarch64-darwin`. Intel macOS is not supported.
 
 **How it's installed:** Homebrew's own scripts at the pinned tag, run with
 Nix's Ruby; nothing compiles and nothing is downloaded at run time that the
@@ -36,14 +36,6 @@ is a copy of the source with patches.
   };
 }
 ```
-
-| Option | Default | |
-|---|---|---|
-| `enable` | `false` | Link Homebrew into `/opt/homebrew` and `brew` into the system profile. |
-| `package` | this flake's | The brew package. Its default reads formulae and casks from the pinned taps alone, not from Homebrew's JSON API, when `taps` holds `homebrew/homebrew-core` or `homebrew/homebrew-cask`. |
-| `taps` | `{ }` | The taps, `"<user>/homebrew-<name>"` to a store path. They are the only taps. |
-| `user` | `system.primaryUser` | The owner of the prefix, who runs `brew install`; must be `homebrew.user` when nix-darwin's module is on. |
-| `analytics` | `false` | Let Homebrew send analytics. |
 
 `pkgs.xn4n.brew` alone is the `bin/brew` wrapper for `/opt/homebrew` and
 Homebrew's code; the module is what creates the prefix. Its activation
@@ -78,11 +70,21 @@ nix-darwin's `homebrew.taps` runs `brew tap`, which has nothing to change here
 (the taps are read-only), so the module asserts it is empty; list the taps in
 `programs.brew.taps`.
 
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `enable` | `false` | Link Homebrew into `/opt/homebrew` and `brew` into the system profile. |
+| `package` | this flake's | The brew package. Its default reads formulae and casks from the pinned taps alone, not from Homebrew's JSON API, when `taps` holds `homebrew/homebrew-core` or `homebrew/homebrew-cask`. |
+| `taps` | `{ }` | The taps, `"<user>/homebrew-<name>"` to a store path. They are the only taps. |
+| `user` | `system.primaryUser` | The owner of the prefix, who runs `brew install`; must be `homebrew.user` when nix-darwin's module is on. |
+| `analytics` | `false` | Let Homebrew send analytics. |
+
 ## What is controlled
 
 This is about `brew` itself. What it installs (formulae, casks, the Cellar and
 the Caskroom) lives outside the Nix store, and many casks update themselves
-(`auto_updates`); none of that is covered, so `full` for this package says
+(`auto_updates`); none of that is covered, so `pinned` for this package says
 nothing about the apps installed with it. Casks that matter for Nix control
 should be packages of this flake or of nixpkgs instead.
 

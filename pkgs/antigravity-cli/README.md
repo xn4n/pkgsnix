@@ -1,7 +1,12 @@
-# Antigravity CLI
+# antigravity-cli
 
-Packages Google's native `agy` binaries for Apple Silicon macOS and x86_64
-and AArch64 Linux. The package is unfree.
+[Antigravity CLI](https://antigravity.google/product/antigravity-cli/), from
+Google's native `agy` binaries.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `antigravity-cli`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 

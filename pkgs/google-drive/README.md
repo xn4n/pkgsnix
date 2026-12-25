@@ -1,13 +1,8 @@
 # google-drive
 
-Google Drive for desktop for macOS, from Google's signed, notarized
-universal installer, with a nix-darwin module that installs it into
-`/Applications` as Google's installer does. Nothing is compiled. Unfree:
-this flake's own `packages` allow it; through the overlay, the consuming
-nixpkgs config has to allow `google-drive`.
-
-Systems: `aarch64-darwin`, macOS 13 or later. Google ships no Linux build,
-so Linux is unsupported.
+Google Drive for desktop for macOS, from Google's signed, notarized universal
+installer, with a nix-darwin module that installs it into `/Applications` as
+Google's installer does. Nothing is compiled.
 
 The dmg is APFS, which `undmg` can't read: 7-Zip takes the APFS partition
 out of it and `apfs-cat.py` (with `dissect.apfs`) the installer package out of
@@ -20,6 +15,12 @@ the partition. The installer holds four components:
   Nix;
 - shortcuts to the Docs, Sheets and Slides web apps (scripts that open them
   in a browser): left out.
+
+**Systems:** `aarch64-darwin`, macOS 13 or later. Google ships no Linux build,
+so Linux is unsupported.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `google-drive`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -49,12 +50,6 @@ Applies to macOS, the only supported platform.
 }
 ```
 
-| Option | Default | |
-|---|---|---|
-| `enable` | `false` | Install Google Drive. |
-| `package` | this flake's | The Google Drive package. |
-| `automaticErrorReporting` | `false` | Error reports to Google (below). |
-
 Google's installer puts the app in `/Applications/Google Drive.app` and its
 postinstall script makes `Contents/MacOS/mount_helper` setuid root, which
 the Nix store can't hold. So the module doesn't add the package to
@@ -71,6 +66,34 @@ With the module imported and `enable = false`, activation removes the app
 again, but only if it is still the copy this module installed. Removing the
 module's import altogether leaves the app in place; remove it by hand with
 `sudo rm -rf "/Applications/Google Drive.app" /var/db/xn4n-google-drive`.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `enable` | `false` | Install Google Drive. |
+| `package` | this flake's | The Google Drive package. |
+| `automaticErrorReporting` | `false` | Error reports to Google (below). |
+
+## Integrity
+
+`update.sh` asks Google's update server (Omaha, as Google's updater does)
+for the release it serves a new Apple Silicon install, and checks the
+download against the sha256 the server lists. The package checks the
+installer's signature by Google's Developer ID Installer certificate (team
+`EQHXZ8M8AV`) and every file in it (`verify/pkg-signature-check.py`), and
+the
+installed app's whole Developer ID seal (`verify/codesign-check.py`) before an update lands. Updates pass through a pull request, as
+the module installs a setuid-root helper.
+
+## Migration
+
+When migrating an existing installation from an older repository identity,
+move the previous root-owned marker to `/var/db/xn4n-google-drive` before
+activation if the new marker does not already exist. Preserve the original
+marker contents; they identify the installed copy. Otherwise the module
+will reinstall the selected package on activation, and a disabled module
+cannot identify a copy recorded only by the previous marker.
 
 ## Updates and telemetry
 
@@ -96,26 +119,6 @@ documented settings, but Google doesn't document it: recheck it on every
 bump. `true` writes `true`; `null` writes nothing and leaves a value written
 earlier in place (`sudo defaults delete /Library/Preferences/com.google.drivefs.settings AutomaticErrorReporting`
 removes it). No other telemetry setting was found.
-
-## Integrity
-
-`update.sh` asks Google's update server (Omaha, as Google's updater does)
-for the release it serves a new Apple Silicon install, and checks the
-download against the sha256 the server lists. The package checks the
-installer's signature by Google's Developer ID Installer certificate (team
-`EQHXZ8M8AV`) and every file in it (`verify/pkg-signature-check.py`), and
-the
-installed app's whole Developer ID seal (`verify/codesign-check.py`) before an update lands. Updates pass through a pull request, as
-the module installs a setuid-root helper.
-
-## Migration
-
-When migrating an existing installation from an older repository identity,
-move the previous root-owned marker to `/var/db/xn4n-google-drive` before
-activation if the new marker does not already exist. Preserve the original
-marker contents; they identify the installed copy. Otherwise the module
-will reinstall the selected package on activation, and a disabled module
-cannot identify a copy recorded only by the previous marker.
 
 ## Maintenance
 

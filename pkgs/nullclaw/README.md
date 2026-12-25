@@ -3,14 +3,12 @@
 A Nix package for [NullClaw](https://github.com/nullclaw/nullclaw), a small,
 fully autonomous AI assistant shipped as one static Zig binary: the latest
 tagged release (`version` in `hashes.json`), from upstream's prebuilt release
-binaries, not compiled locally. It has SHA-256 checksums for:
-
-- Apple Silicon macOS (`aarch64-darwin`)
-- ARM64 Linux (`aarch64-linux`)
-- x86_64 Linux (`x86_64-linux`)
+binaries, not compiled locally. It has SHA-256 checksums for each system.
 
 The Linux binaries are statically linked against musl, so they run on NixOS
 without patching.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -79,6 +77,11 @@ services.nullclaw.settings = {
 };
 ```
 
+Run `nullclaw onboard` first, so `stateDir` exists. After editing
+`config.json`, restart the service: `nullclaw config reload` only validates.
+
+### Options
+
 | Option | Default | Description |
 |---|---|---|
 | `services.nullclaw.enable` | `false` | Run the gateway and put `nullclaw` on `PATH`. |
@@ -90,9 +93,6 @@ services.nullclaw.settings = {
 | `services.nullclaw.watchdog.interval` | `"5min"` | How often the watchdog checks. |
 | `services.nullclaw.hardening.enable` | `false` | Filesystem read-only except `stateDir`, no privilege gain (see below). Not upstream's; Linux only. |
 | `services.nullclaw.hardening.readWritePaths` | `[ ]` | Extra writable paths besides `stateDir`. |
-
-Run `nullclaw onboard` first, so `stateDir` exists. After editing
-`config.json`, restart the service: `nullclaw config reload` only validates.
 
 ### Moving from the system service
 
@@ -144,6 +144,14 @@ cannot change files outside `stateDir`. Give it more with
 no sandbox; leave it off if the agent has to administer the machine (with
 `sudo`).
 
+## Outputs
+
+- `packages.<system>.nullclaw`
+- `pkgs.xn4n.nullclaw` through `overlays.default`
+- `homeManagerModules.nullclaw`: the `services.nullclaw` user service
+- `nixosModules.nullclaw`, `darwinModules.nullclaw`: only a pointer to the Home
+  Manager module, for configs that still set the old system service
+
 ## Updates and telemetry
 
 - `nullclaw update` detects the Nix store path and only prints instructions
@@ -153,15 +161,8 @@ no sandbox; leave it off if the agent has to administer the machine (with
   upgrade and breaks once that path is garbage-collected. Use
   `homeManagerModules.nullclaw` instead, which installs the same service.
 
+## Maintenance
+
 `update.sh` bumps to the latest upstream release, run by the repo's update
-workflow. NullClaw runs as an agent with the user's access, so the workflow opens a
-pull request for its updates instead of committing to `main`. Consumers pick them up
-with `nix flake update xn4n`.
-
-## Outputs
-
-- `packages.<system>.nullclaw`
-- `pkgs.xn4n.nullclaw` through `overlays.default`
-- `homeManagerModules.nullclaw`: the `services.nullclaw` user service
-- `nixosModules.nullclaw`, `darwinModules.nullclaw`: only a pointer to the Home
-  Manager module, for configs that still set the old system service
+workflow. NullClaw runs as an agent with the user's access, so the workflow
+opens a pull request for its updates instead of committing to `main`.

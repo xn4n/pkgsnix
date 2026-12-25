@@ -1,9 +1,10 @@
 # cf
 
 The official [Cloudflare CLI](https://developers.cloudflare.com/cf/) for the
-Cloudflare API and Workers. It installs the `cf` and `cloudflare` commands
-on Apple Silicon macOS and Linux x86-64 and ARM64. It is not the
-`cloudflared` tunnel connector.
+Cloudflare API and Workers. It installs the `cf` and `cloudflare` commands. It
+is not the `cloudflared` tunnel connector.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream npm releases with a pinned dependency lock
 and Node.js 24 LTS. No npm lifecycle scripts or local compilation.

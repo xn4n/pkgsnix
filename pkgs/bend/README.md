@@ -14,6 +14,8 @@ that returns `IO` builds it with clang and runs it. `bend file.bend -o file`
 keeps the native binary. Packages from the hub, logins and the update check's
 state stay in `~/.bend`, as upstream does.
 
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
+
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
 ## Usage
@@ -37,8 +39,6 @@ Not provided:
 - On Linux, the X11 and ALSA libraries that programs with a `Window` or `Audio`
   link against. Build those in a shell that has them (`libX11`, `alsa-lib`).
 - Lean, which `--verdict` needs to build the BendTT kernel.
-
-Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 ## Updates and telemetry
 

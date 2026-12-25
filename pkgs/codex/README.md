@@ -18,7 +18,7 @@ generated from the binary.
   GStreamer, which need only glibc: its interpreter is pointed at Nix's
   loader, and its libraries come from its own `$ORIGIN/../lib`.
 
-Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -61,10 +61,20 @@ Existing real directories at the daemon selection path must be migrated
 manually before Home Manager can link it. This option does not restart a
 running daemon or manage `config.toml`.
 
-## Updates and telemetry
+## ChatGPT Desktop
 
-`update.sh` follows npm's `latest` tag and pins each platform package by the
-integrity hash the registry publishes, so nothing is downloaded.
+The [ChatGPT desktop package](../chatgpt) can be installed alongside the
+CLI on macOS. Its app bundle and launcher are separate; the shared daemon
+selection under `CODEX_HOME` is still managed by this CLI package. Codex
+updates independently of the desktop. The optional ChatGPT nix-darwin
+policy disables both upstream desktop and daemon updates without
+changing the user configuration. Desktop updates run a separate coexistence check; Codex updates do not
+depend on it. Desktop releases that cannot work with the selected Codex
+runtime should be held, not force a Codex downgrade. See the
+[coexistence notes](../chatgpt#coexistence-with-codex-cli) for version and
+runtime compatibility checks before changing the daemon pin.
+
+## Updates and telemetry
 
 Codex doesn't update itself here (no `CODEX_MANAGED_BY_*` package manager is
 set). The Home Manager module defaults `check_for_update_on_startup` and
@@ -102,15 +112,7 @@ already resolves to this package (Home Manager's, with the module above).
 Everything else in `~/.codex` (config, login, sessions) stays the user's; the
 store holds only the program.
 
-## ChatGPT Desktop
+## Maintenance
 
-The [ChatGPT desktop package](../chatgpt) can be installed alongside the
-CLI on macOS. Its app bundle and launcher are separate; the shared daemon
-selection under `CODEX_HOME` is still managed by this CLI package. Codex
-updates independently of the desktop. The optional ChatGPT nix-darwin
-policy disables both upstream desktop and daemon updates without
-changing the user configuration. Desktop updates run a separate coexistence check; Codex updates do not
-depend on it. Desktop releases that cannot work with the selected Codex
-runtime should be held, not force a Codex downgrade. See the
-[coexistence notes](../chatgpt#coexistence-with-codex-cli) for version and
-runtime compatibility checks before changing the daemon pin.
+`update.sh` follows npm's `latest` tag and pins each platform package by the
+integrity hash the registry publishes, so nothing is downloaded.

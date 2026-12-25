@@ -5,6 +5,11 @@ for NullClaw's `web` channel (WebSocket, PIN pairing, streaming replies, tool
 calls, approvals). Upstream releases ship the static SvelteKit build, so this
 package just unpacks it: no Node.js at build or run time.
 
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
+
+**License:** upstream declares none (no LICENSE file, `"license": null` in
+`package.json`), so the package claims none.
+
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
 ## Usage
@@ -28,5 +33,10 @@ Put authentication in front of it. For a loopback client, which is what a
 reverse proxy on the same host looks like, NullClaw's web channel lets pairing
 through without a code.
 
-Upstream declares no license (no LICENSE file, `"license": null` in
-`package.json`), so the package claims none.
+## Updates and telemetry
+
+Updates come from this flake (`nix flake update xn4n`).
+
+## Maintenance
+
+`update.sh` follows upstream's latest GitHub release.

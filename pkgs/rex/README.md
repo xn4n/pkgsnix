@@ -1,11 +1,16 @@
 # rex
 
 [Rex](https://www.superlogical.com/rex/docs) is Superlogical's terminal
-multiplexer. On Apple Silicon macOS 15 or later, the package installs the
-signed Rex.app and one terminal command, `rex`, backed by the binary in the
-app bundle. On Linux x86-64 and ARM64 it installs the CLI/server without
-a GUI, with the existing `rex-open` alias (x86-64 requires SSE4.2).
-Both variants include the terminfo entry and SSH guard. Rex is unfree.
+multiplexer. On macOS, the package installs the signed Rex.app and one
+terminal command, `rex`, backed by the binary in the app bundle. On Linux it
+installs the CLI/server without a GUI, with the existing `rex-open` alias.
+Both variants include the terminfo entry and SSH guard.
+
+**Systems:** `aarch64-darwin` (macOS 15 or later), `x86_64-linux` (requires
+SSE4.2), `aarch64-linux`.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `rex`.
 
 **How it's installed:** upstream's prebuilt binaries, including the untouched
 signed bundle on macOS. No compilation.

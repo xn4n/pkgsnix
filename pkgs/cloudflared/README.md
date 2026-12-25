@@ -1,8 +1,9 @@
 # cloudflared
 
 [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) connects a
-private origin to Cloudflare over outbound connections. Packaged for Apple
-Silicon macOS and Linux on x86-64 and ARM64.
+private origin to Cloudflare over outbound connections.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** pinned upstream binaries, without local compilation.
 macOS checks the Cloudflare Developer ID signature without changing the binary.

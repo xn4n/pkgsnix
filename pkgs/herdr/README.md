@@ -1,9 +1,5 @@
 # herdr
 
-On macOS, `herdr-app` runs the app's copy in Home Manager's, then nix-darwin's
-app folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
 [Herdr](https://herdr.dev/)'s desktop app together with herdr-core and the
 `herdr` CLI, from upstream's prebuilt releases. Nothing is compiled.
 
@@ -19,10 +15,15 @@ package's, and falls back to the store bundle.
   agents in the background. The app looks for it on `PATH` (and in
   `~/.local/bin`), so installing this package is enough.
 
+On macOS, `herdr-app` runs the app's copy in Home Manager's, then nix-darwin's
+app folder when its executable, `Info.plist` and code-signature seal match the
+package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin` (the dmg is arm64 only), `x86_64-linux`,
+`aarch64-linux`.
+
 **How it's installed:** upstream's prebuilt release, with the macOS app left
-unchanged so its signature holds; nothing compiles. Updates go through a pull
-request (`REVIEW` in `.github/workflows/update.yml`), and `Herdr.app`'s Apple
-code signature is verified in the macOS install check (`verify/codesign-check.py`).
+unchanged so its signature holds; nothing compiles.
 
 ## Usage
 
@@ -35,6 +36,8 @@ Finder, the Dock or a desktop entry:
   programs.herdr.enable = true;
 }
 ```
+
+### Options
 
 | Option | Default | |
 |---|---|---|
@@ -68,9 +71,6 @@ Herdr's setting instead (without the module, export `HERDR_TELEMETRY=1`).
 After enabling the module, quit and reopen Herdr so it starts with the
 variable (on NixOS, log in again first: session variables are read at login).
 
-Systems: `aarch64-darwin` (the dmg is arm64 only), `x86_64-linux`,
-`aarch64-linux`.
-
 ## Maintenance
 
 The app, herdr-core and the CLI are released separately. `update.sh` follows
@@ -94,3 +94,7 @@ release-server override, not a promise to redistributions. If it goes, the
 app updates itself again. Telemetry does have one: `"telemetry": false` in
 `~/.config/herdr-app/settings.json`, which `programs.herdr.telemetry = "app"`
 leaves in charge.
+
+Updates go through a pull request (`REVIEW` in
+`.github/workflows/update.yml`), and `Herdr.app`'s Apple code signature is
+verified in the macOS install check (`verify/codesign-check.py`).

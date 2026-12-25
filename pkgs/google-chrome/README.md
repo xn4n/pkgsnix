@@ -1,14 +1,17 @@
 # google-chrome
 
 Google Chrome's latest Stable release for macOS, from Google's signed,
-notarized universal dmg, installed untouched as
-`$out/Applications/Google Chrome.app` with a `bin/google-chrome` wrapper.
-Nothing is compiled. Unfree: this flake's own `packages` allow it; through the
-overlay, the consuming nixpkgs config has to allow `google-chrome`.
+notarized universal dmg, installed untouched as `$out/Applications/Google
+Chrome.app` with a `bin/google-chrome` wrapper. Nothing is compiled.
 
 On macOS, `google-chrome` runs the app's copy in Home Manager's, then
 nix-darwin's app folder when its executable, `Info.plist` and code-signature
 seal match the package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin`. On Linux use nixpkgs' `google-chrome`.
+
+**License:** unfree. This flake's own `packages` allow it; through the
+overlay, the consuming nixpkgs config has to allow `google-chrome`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -38,10 +41,6 @@ home.packages = [ pkgs.xn4n.google-chrome ];
 
 ## Updates and telemetry
 
-`update.sh` takes the newest version Google serves to at least half of Stable
-users (the versionhistory API) and its download URL from Google's update
-server, and never downgrades. It downloads the dmg (~280 MB) to hash it.
-
 Chrome's updater, Google's GoogleUpdater, can't replace the copy in the
 read-only Nix store or nix-darwin's root-owned copy in `/Applications/Nix Apps`,
 so updates come from this flake (`nix flake update xn4n`). Chrome may still
@@ -55,4 +54,8 @@ MDM (`profiles status -type enrollment`). Chrome's **Set Up Automatic Updates
 for All Users** installs a system-wide updater that runs as root and could
 replace either copy.
 
-On Linux use nixpkgs' `google-chrome`.
+## Maintenance
+
+`update.sh` takes the newest version Google serves to at least half of Stable
+users (the versionhistory API) and its download URL from Google's update
+server, and never downgrades. It downloads the dmg (~280 MB) to hash it.

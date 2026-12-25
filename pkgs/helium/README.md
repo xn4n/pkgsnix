@@ -1,9 +1,5 @@
 # helium
 
-On macOS, `helium` runs the app's copy in Home Manager's, then nix-darwin's
-app folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
 [Helium](https://helium.computer/), a Chromium-based browser that is private
 by default. Upstream's prebuilt releases, nothing compiled:
 
@@ -17,7 +13,11 @@ by default. Upstream's prebuilt releases, nothing compiled:
   `NIXOS_OZONE_WL`). Also `bin/helium-chromedriver`, and the desktop entry and
   icon.
 
-Systems: `aarch64-darwin` (macOS 13 or later), `x86_64-linux`,
+On macOS, `helium` runs the app's copy in Home Manager's, then nix-darwin's
+app folder when its executable, `Info.plist` and code-signature seal match the
+package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin` (macOS 13 or later), `x86_64-linux`,
 `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
@@ -55,6 +55,8 @@ Or with the Home Manager module, which also keeps its update check off:
   programs.helium.enable = true;
 }
 ```
+
+### Options
 
 | Option | Default | |
 |---|---|---|
@@ -115,11 +117,11 @@ The Linux build has no update check: upstream's updater
 Windows only. The toggle is there but does nothing, and the module leaves
 Linux profiles alone.
 
+## Maintenance
+
 `update.sh` follows upstream's latest (non-pre-)releases on GitHub, for both
 systems: macOS and Linux release from separate repositories, and the package
 moves to a version once both have published it.
-
-## Maintenance
 
 On a bump, check that the bundle is still `Helium.app` with executable
 `Helium`, that the dmg is still named `helium_<version>_arm64-macos.dmg`, and

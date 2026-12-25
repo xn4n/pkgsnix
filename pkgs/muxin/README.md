@@ -16,7 +16,7 @@ builds Muxin copies to each machine it manages (`~/.muxen/bin`). They are
 installed byte for byte as released, never stripped or patched. `bin/muxen`
 is the command's name from before, as upstream's packages install it.
 
-Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -35,6 +35,8 @@ Or with the Home Manager module, which also keeps its update check off:
   programs.muxin.enable = true;
 }
 ```
+
+### Options
 
 | Option | Default | |
 |---|---|---|
@@ -55,10 +57,10 @@ Muxin has no telemetry. Besides the machines added to it, it contacts GitHub (th
 update check, and its GitHub features when used), and muxin.dev only
 for sharing and for alerts to Muxin for iPad.
 
+## Maintenance
+
 `update.sh` follows upstream's latest GitHub release. Muxin runs agents and
 reaches machines with the user's ssh, so its updates come as a pull request.
-
-## Maintenance
 
 On a bump, check that the release still ships `agents/` next to the binary
 (the tarball, and `Contents/Resources/agents` in the app), the libraries the

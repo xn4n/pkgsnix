@@ -1,8 +1,10 @@
-# Tinycast
+# tinycast
 
 [Tinycast](https://tinycast.dev/) is a native launcher with hotkeys, clipboard
-history and window management. The package installs upstream's signed app for
-Apple Silicon on macOS 26 or later, under the AGPL-3.0-or-later license.
+history and window management. The package installs upstream's signed app,
+under the AGPL-3.0-or-later license.
+
+**Systems:** `aarch64-darwin`, macOS 26 or later.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.

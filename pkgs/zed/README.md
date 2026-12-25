@@ -1,8 +1,7 @@
 # zed
 
-[Zed](https://zed.dev/), from the official stable prebuilt releases. Systems:
-`aarch64-darwin`, `x86_64-linux` and `aarch64-linux`. No Zed source compilation
-or CPU emulation.
+[Zed](https://zed.dev/), from the official stable prebuilt releases. No Zed
+source compilation or CPU emulation.
 
 - macOS: the official Apple Silicon DMG, installed as the unchanged signed
   `$out/Applications/Zed.app`. `bin/zed` invokes the bundle's official CLI,
@@ -14,6 +13,8 @@ or CPU emulation.
   layout and bundled libraries preserved under `$out/libexec/zed`. ELF
   loaders and library paths are adjusted for Nix. The launcher and desktop
   entry use `bin/zed`; Vulkan and window-system libraries come from nixpkgs.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -85,13 +86,13 @@ on `PATH`
 ([`default.json`](https://github.com/zed-industries/zed/blob/v1.33.0/assets/settings/default.json)).
 They go to Zed's data directory and never replace the app.
 
+## Maintenance
+
 `update.sh` follows GitHub's latest stable release and checks all three
 asset downloads against their GitHub SHA-256 digests. New versions go
 through update PRs and CI, then are selected with `nix flake update xn4n`
 and a configuration rebuild. Updates never replace the app's signed files
 in place.
-
-## Maintenance
 
 CI runs the CLI version check on every system. macOS additionally checks
 the bundle version, executable, native ARM64 Mach-O slice and the app's code

@@ -1,11 +1,14 @@
-# Node.js 26 LTS
+# nodejs-26-lts
 
 Official prebuilt [Node.js](https://nodejs.org) 26 LTS binaries with an
-independently pinned npm release (including npx) from the official npm registry,
-for Apple Silicon macOS, Linux ARM64 and Linux x86_64 (glibc, not musl).
-The bundled npm is replaced during assembly. Nix extracts both archives, pins
-the npm and npx JavaScript shebangs to this runtime, and patches Linux
-dynamic-library paths. The signed macOS Node executable is not modified.
+independently pinned npm release (including npx) from the official npm
+registry. The bundled npm is replaced during assembly. Nix extracts both
+archives, pins the npm and npx JavaScript shebangs to this runtime, and
+patches Linux dynamic-library paths. The signed macOS Node executable is not
+modified.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux` (glibc, not
+musl).
 
 **How it's installed:** assembled from the official Node.js and npm release
 archives; nothing compiles.

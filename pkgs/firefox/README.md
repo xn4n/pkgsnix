@@ -1,9 +1,5 @@
 # firefox
 
-On macOS, `firefox` runs the app's copy in Home Manager's, then nix-darwin's
-app folder when its executable, `Info.plist` and code-signature seal match the
-package's, and falls back to the store bundle.
-
 Mozilla Firefox, the latest release, from Mozilla's own builds (en-US;
 other languages install as language packs from within Firefox). Nothing is
 compiled:
@@ -16,14 +12,20 @@ compiled:
   Firefox loads at run time, the desktop entry and icons, `policies.json` and
   autoconfig prefs.
 
-Systems: `aarch64-darwin` (macOS 10.15 or later), `x86_64-linux`,
-`aarch64-linux`. The binaries come under the Firefox Terms of Use, which
-nixpkgs counts as unfree (the code itself is MPL-2.0): this flake's own
-`packages` allow them; through the overlay, the consuming nixpkgs config has
-to allow `firefox` and `firefox-unwrapped`.
-
 nixpkgs packages the same Mozilla builds as `firefox-bin`; this package
 follows Mozilla's releases directly, on the day they ship.
+
+On macOS, `firefox` runs the app's copy in Home Manager's, then nix-darwin's
+app folder when its executable, `Info.plist` and code-signature seal match the
+package's, and falls back to the store bundle.
+
+**Systems:** `aarch64-darwin` (macOS 10.15 or later), `x86_64-linux`,
+`aarch64-linux`.
+
+**License:** unfree: the binaries come under the Firefox Terms of Use, which
+nixpkgs counts as unfree (the code itself is MPL-2.0). This flake's own
+`packages` allow it; through the overlay, the consuming nixpkgs config has to
+allow `firefox` and `firefox-unwrapped`.
 
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
@@ -111,14 +113,14 @@ also update, and they never replace Firefox itself. Setting
 `media.gmp-manager.updateEnabled` to `false` turns this off, at the cost of
 H.264 video calls and DRM playback.
 
+## Maintenance
+
 `update.sh` follows Mozilla's latest release (product-details, as
 firefox.com offers it) and checks every download against the release's
 `SHA256SUMS`, whose signature by Mozilla's release key
 (`14F26682D0916CDD81E37B6D61B7B526D98F0353`) it checks first. On macOS, the
 install check verifies the bundle's whole Developer ID seal (Mozilla's team
 `43AQ936H96`) before a PR lands.
-
-## Maintenance
 
 On a bump, check that the release directory still has
 `mac/en-US/Firefox <version>.dmg` and

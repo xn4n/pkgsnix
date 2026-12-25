@@ -2,10 +2,10 @@
 
 [cua-driver](https://github.com/trycua/cua) (the Rust driver, releases
 `cua-driver-rs-v<version>`), the desktop control driver behind Hermes'
-`computer_use` tool. Linux (x86_64, aarch64) only: upstream's release
-binaries, patched to find their libraries in the store. `update.sh` follows
-upstream's releases and checks each download against the release's
-`SHA256SUMS`.
+`computer_use` tool. Upstream's release binaries, patched to find their
+libraries in the store.
+
+**Systems:** `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -46,14 +46,7 @@ status` then reports "custom binary from HERMES_CUA_DRIVER_CMD", and
 
 Hermes accepts any cua-driver from 0.20.0 whose `cua-driver manifest` lists
 the subcommands and flags it needs, so this package can be newer than the one
-Hermes' own lock pins. Recheck on a bump:
-
-```sh
-cua-driver manifest | jq '.binary_version, [.subcommands[] | {name, args: [.args[]?.name]}]'
-```
-
-against `_CUA_DRIVER_RUNTIME_CONTRACT_ARGS` in Hermes'
-`tools/computer_use/cua_backend_driver.py`.
+Hermes' own lock pins.
 
 ## Updates and telemetry
 
@@ -77,3 +70,17 @@ against `_CUA_DRIVER_RUNTIME_CONTRACT_ARGS` in Hermes'
 Upstream's MCP launch command (`cua-driver manifest`) names the binary behind
 the wrapper, so clients that start that command, Hermes included, skip the
 wrapper; that is why the Hermes option sets `CUA_DRIVER_RS_UPDATE_CHECK=0`.
+
+## Maintenance
+
+`update.sh` follows upstream's releases and checks each download against the
+release's `SHA256SUMS`.
+
+On a bump, recheck the output of
+
+```sh
+cua-driver manifest | jq '.binary_version, [.subcommands[] | {name, args: [.args[]?.name]}]'
+```
+
+against `_CUA_DRIVER_RUNTIME_CONTRACT_ARGS` in Hermes'
+`tools/computer_use/cua_backend_driver.py`.

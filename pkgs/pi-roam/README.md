@@ -1,4 +1,4 @@
-# Pi Roam
+# pi-roam
 
 [Pi Roam](https://pi.dev/download) server and CLI (`pi-roam`), assembled from
 the upstream stable channel release archives:
@@ -12,6 +12,9 @@ The layout under `$out/lib/pi-roam` mirrors the upstream installer layout so
 `pi-env/pi-env-<platform>-<arch>/pi-env` without running the upstream shell
 installer. On Linux, `node` is patched with `patchelf` setting `rpath` before
 the interpreter (for huge-page alignment).
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The macOS
+desktop app (`apps/roam-mac`) is not packaged here.
 
 **How it's installed:** prebuilt upstream archives pinned by SRI SHA-256 hash;
 nothing compiles.
@@ -77,10 +80,6 @@ it with `systemctl --user restart pi-roam` rather than `pi-roam restart`. The
 sign-in link is in the service's log (`journalctl --user -u pi-roam`, or
 `~/Library/Logs/pi-roam.log`).
 
-Supported platforms: Apple Silicon macOS (`aarch64-darwin`), Linux ARM64
-(`aarch64-linux`) and Linux x86_64 (`x86_64-linux`). The macOS desktop app
-(`apps/roam-mac`) is not packaged here.
-
 ## Updates and telemetry
 
 There is no self-update; versions come from this flake. The Home Manager module
@@ -98,7 +97,6 @@ profile, Home Manager alone) nothing does.
 Recheck on a bump: device policy's paths and keys (`dist/src/config/`), that
 `allowSources: []` still refuses `plugin install`, and new outbound requests.
 
-
 ```sh
 pkgs/pi-roam/update.sh
 nix build --dry-run .#pi-roam
@@ -109,7 +107,7 @@ nix build .#pi-roam
 (format 2), prefetches each archive through `scripts/update-lib.sh`, checks
 its SHA-256 against the manifest, and rewrites `hashes.json`.
 
-## Sources
+### Sources
 
 - https://pi.dev/download
 - https://pi.dev/roam/install.sh

@@ -4,20 +4,17 @@ A Nix package and NixOS service module for [1MCP](https://docs.1mcp.app), a
 runtime that aggregates MCP servers behind one HTTP endpoint (`/mcp`).
 
 The package uses upstream's prebuilt release (a Node.js single executable
-application) and does not build 1MCP locally. The pinned release (`version` in
-`hashes.json`) has SHA-256 checksums for:
-
-- Apple Silicon macOS (`aarch64-darwin`)
-- ARM64 Linux (`aarch64-linux`)
-- x86_64 Linux (`x86_64-linux`)
+application) and does not build 1MCP locally. The pinned release is `version`
+in `hashes.json`, with SHA-256 checksums for each system.
 
 On Linux the binary is patched with `autoPatchelfHook` (glibc, libgcc,
 libstdc++) so it runs on NixOS; the embedded app survives the patch. It is
 never stripped.
 
-The attribute name starts with a digit, so quote it:
-`pkgs.xn4n."1mcp"`, `pkgs.xn4n."1mcp"`,
+The attribute name starts with a digit, so quote it: `pkgs.xn4n."1mcp"`,
 `services."1mcp"`. `nix run github:xn4n/pkgsnix#1mcp` needs no quotes.
+
+**Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
@@ -35,7 +32,7 @@ The attribute name starts with a digit, so quote it:
 }
 ```
 
-## Options
+### Options
 
 | Option | Default | Description |
 |---|---|---|
@@ -52,13 +49,16 @@ The attribute name starts with a digit, so quote it:
 | `hardening.enable` | `false` | systemd sandboxing for the runtime and its MCP servers: no privilege gain (no sudo), private `/tmp`, `/usr`, `/boot` and `/etc` read-only, kernel tunables and modules protected. The home directory stays writable. Off by default: upstream ships no service. |
 | `extraArgs` | `[ ]` | Extra `1mcp serve` flags, e.g. `--enable-config-reload`, `--trust-proxy loopback`. |
 
-## Updates and telemetry
-
-`update.sh` checks the latest upstream release and rewrites `hashes.json`.
-Consumers pick it up with `nix flake update xn4n`.
-
 ## Outputs
 
 - `packages.<system>."1mcp"`
 - `pkgs.xn4n."1mcp"` through `overlays.default`
 - `nixosModules."1mcp"`
+
+## Updates and telemetry
+
+Updates come from this flake (`nix flake update xn4n`).
+
+## Maintenance
+
+`update.sh` checks the latest upstream release and rewrites `hashes.json`.
