@@ -169,10 +169,35 @@ Differences from NixOS:
 Packages follow their upstream releases automatically, and the pinned nixpkgs
 is bumped weekly. Pick them up with `nix flake update xn4n`.
 
-A package is accepted only if Nix controls its version, updates and
-telemetry on each platform it supports. Where a program does not allow that, its README has a `Not fully
-Nix-controlled` section that says what escapes and why, and the package
-table marks it partial on the platforms concerned; each package's README says how the rest is turned off.
+A package is marked `pinned` on a platform when Nix controls its version and
+updates (no self-update, automatic update check, dynamic code download, or
+mutable overwrite). Where a program does not allow that, its README has a
+`Not fully Nix-controlled` section that says what escapes and why, and the
+[package table](pkgs/README.md) marks it `unpinned` on the platforms
+concerned; each package's README says how the rest is turned off.
+
+## Opinionated
+
+This flake is opinionated beyond plain packaging:
+
+- **Purely functional runtime control (`pinned` vs `unpinned`):** modeled
+  after Eelco Dolstra's
+  [*The Purely Functional Software Deployment Model* (2006)](https://edolstra.github.io/pubs/phd-thesis.pdf),
+  packages are expected to keep their executable code pinned and immutable
+  at runtime—not only during build/install. Self-updates, automatic update
+  checks, dynamic code downloads, and mutable overwrites (such as
+  `targets.darwin.copyApps` on macOS) are turned off whenever upstream allows
+  it.
+- **No local compilation when avoidable:** upstream flakes that do not
+  compile, signed prebuilt releases, and published artifacts (such as npm)
+  are preferred over building from source locally.
+- **Telemetry off by default:** telemetry and error reporting are not part of
+  the `pinned`/`unpinned` gate, but are turned off by default as a privacy
+  preference where a switch exists, with user configuration taking
+  precedence.
+- **Single-source pin & verification:** upstream checksums, GitHub asset
+  digests, npm security overrides, and Apple Developer ID signatures are
+  verified without requiring macOS to audit them.
 
 ## References
 

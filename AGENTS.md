@@ -141,7 +141,7 @@ sandbox it doesn't ship, is an option that is off by default.
 
 ## Full Nix control
 
-A package's `full`/`partial` status measures whether its deployment follows
+A package's `pinned`/`unpinned` status measures whether its deployment follows
 the purely functional model described by Eelco Dolstra in
 [*The Purely Functional Software Deployment Model* (2006)](https://edolstra.github.io/pubs/phd-thesis.pdf):
 immutable artifacts, reproducible outputs, and no hidden state mutation.
@@ -149,7 +149,7 @@ This is evaluated separately on each platform the package supports
 (`aarch64-darwin` and Linux `x86_64-linux`/`aarch64-linux`) on the default
 artifact installed by `pkgs.xn4n.<name>`.
 
-A package is `full` on a platform only if all three conditions hold without
+A package is `pinned` on a platform only if all three conditions hold without
 a manual step by the user:
 
 1. **Version lock:** the executable code and version change only when the
@@ -175,9 +175,9 @@ an update check or self-update that only the program's own configuration
 holds is still a gap: those concern the program, not its data.
 
 Build provenance (`fromSource` vs prebuilt binaries) is tracked separately in
-`meta.sourceProvenance`, not in `full`/`partial`.
+`meta.sourceProvenance`, not in `pinned`/`unpinned`.
 
-Telemetry and error reporting are **not** part of the `full`/`partial` gate.
+Telemetry and error reporting are **not** part of the `pinned`/`unpinned` gate.
 They are still turned off by default as a privacy preference where a switch
 exists (see "Updates and telemetry"), with user configuration taking
 precedence.
@@ -200,12 +200,12 @@ platforms it concerns and lists:
 A package whose gap is not documented this way is not accepted. The section
 stays only until the gap can be closed: recheck it on every bump, and remove
 it when it closes. A package whose behavior has not been audited is listed as
-`partial` with a section that says so. `pkgs/README.md` marks each package
-in its macOS and Linux columns as full, partial (linking to that section) or
-`–` where the package is not available on that platform (`meta.platforms`
-decides); a package that is partial on one platform and full on the other
-shows both, and the section names the platform. Its Modules column lists the
-module kinds (`home`, `darwin`, `nixos`) the package ships.
+`unpinned` with a section that says so. `pkgs/README.md` marks each package
+in its macOS and Linux columns as `pinned`, `unpinned` (linking to that section)
+or `–` where the package is not available on that platform (`meta.platforms`
+decides); a package that is `unpinned` on one platform and `pinned` on the
+other shows both, and the section names the platform. Its Modules column lists
+the module kinds (`home`, `darwin`, `nixos`) the package ships.
 
 ## Updates and telemetry
 
