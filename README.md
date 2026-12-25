@@ -178,26 +178,22 @@ concerned; each package's README says how the rest is turned off.
 
 ## Opinionated
 
-This flake is opinionated beyond plain packaging:
+Beyond the core Nix model, this flake makes several opinionated choices of
+its own:
 
-- **Purely functional runtime control (`pinned` vs `unpinned`):** modeled
-  after Eelco Dolstra's
-  [*The Purely Functional Software Deployment Model* (2006)](https://edolstra.github.io/pubs/phd-thesis.pdf),
-  packages are expected to keep their executable code pinned and immutable
-  at runtime—not only during build/install. Self-updates, automatic update
-  checks, dynamic code downloads, and mutable overwrites (such as
-  `targets.darwin.copyApps` on macOS) are turned off whenever upstream allows
-  it.
 - **No local compilation when avoidable:** upstream flakes that do not
   compile, signed prebuilt releases, and published artifacts (such as npm)
   are preferred over building from source locally.
 - **Telemetry off by default:** telemetry and error reporting are not part of
-  the `pinned`/`unpinned` gate, but are turned off by default as a privacy
-  preference where a switch exists, with user configuration taking
-  precedence.
-- **Single-source pin & verification:** upstream checksums, GitHub asset
-  digests, npm security overrides, and Apple Developer ID signatures are
-  verified without requiring macOS to audit them.
+  the `pinned`/`unpinned` gate (nor of Eelco Dolstra's model), but are turned
+  off by default as a privacy preference where a switch exists, with user
+  configuration taking precedence.
+- **Automatic update checks off:** updates come through this flake rather
+  than in-app update prompts, even where a passive check does not modify
+  files on disk.
+- **Extra pin verification:** upstream checksums, GitHub asset digests, npm
+  security overrides, and Apple Developer ID signatures are verified without
+  requiring macOS to audit them.
 
 ## References
 
