@@ -2,7 +2,7 @@
   lib,
   stdenv,
   stdenvNoCC,
-  nodejs-24-lts,
+  nodejs_24,
   importNpmLock,
   makeWrapper,
   bash,
@@ -13,7 +13,7 @@
 
 let
   inherit (lib.importJSON ./hashes.json) version;
-  nodejs = nodejs-24-lts;
+  nodejs = nodejs_24;
   npmRoot = ./install-lock;
   packageJson = lib.importJSON (npmRoot + "/package.json");
   inherit (stdenv.hostPlatform) isLinux isAarch64;

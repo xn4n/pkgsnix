@@ -114,6 +114,16 @@
         in
         lib.genAttrs packageNames (name: scope.${name});
 
+      # Former names of renamed packages, kept for the overlay and
+      # `nix run`/`nix build`. They are not in `packages`, so checks and
+      # updates list each package once.
+      aliasesFor =
+        packages:
+        lib.mapAttrs (old: new: lib.warn "xn4n: ${old} is renamed to ${new}" packages.${new}) {
+          nodejs-24-lts = "nodejs_24";
+          nodejs-26-lts = "nodejs_26";
+        };
+
       # Packages whose evaluation fetches another flake (Hermes). Their
       # platforms are given here, matching their meta.platforms, so listing
       # packages.<system> or using any module never fetches Hermes on other
@@ -198,7 +208,10 @@
         }
       );
 
-      overlays.default = import ./overlays { inherit mkPackagesFor; };
+      # `nix run` and `nix build` look here for a name `packages` lacks.
+      legacyPackages = eachSystem (system: aliasesFor self.packages.${system});
+
+      overlays.default = import ./overlays { inherit aliasesFor mkPackagesFor; };
 
       # The unfree packages' names (lib.getName), for a configuration that
       # uses the overlay to allow them all (modules/overlay.nix does):

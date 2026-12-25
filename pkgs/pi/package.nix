@@ -2,7 +2,7 @@
   lib,
   stdenvNoCC,
   stdenv,
-  nodejs-26-lts,
+  nodejs_26,
   importNpmLock,
   makeWrapper,
   autoPatchelfHook,
@@ -15,7 +15,7 @@
 }:
 
 let
-  nodejs = nodejs-26-lts;
+  nodejs = nodejs_26;
   versionData = lib.importJSON ./hashes.json;
   npmRoot = ./install-lock;
   packageJson = lib.importJSON (npmRoot + "/package.json");

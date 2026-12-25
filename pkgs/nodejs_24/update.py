@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pin official Node 26 LTS archives using upstream's signed SHA-256 checksums."""
+"""Pin official Node 24 LTS archives using upstream's signed SHA-256 checksums."""
 import base64
 import json
 import pathlib
@@ -47,7 +47,7 @@ def main():
     releases = json.loads(fetch("https://nodejs.org/dist/index.json"))
     versions = [
         r["version"][1:] for r in releases
-        if re.fullmatch(r"v26\.\d+\.\d+", r["version"]) and r["lts"]
+        if re.fullmatch(r"v24\.\d+\.\d+", r["version"]) and r["lts"]
     ]
     version = max(versions, key=lambda v: tuple(map(int, v.split("."))))
     path = ROOT / "hashes.json"
@@ -75,7 +75,7 @@ def main():
         raise ValueError("Unexpected npm tarball URL")
     npm_pin = {"version": npm["version"], "hash": npm["dist"]["integrity"]}
     if current == version and current_data.get("npm") == npm_pin:
-        print(f"nodejs-26-lts: Node {version}, npm {npm['version']} are latest")
+        print(f"nodejs_24: Node {version}, npm {npm['version']} are latest")
         return
 
     checksums = verified_checksums(version)
@@ -90,7 +90,7 @@ def main():
         for system, target in TARGETS.items()
     }
     path.write_text(json.dumps({"version": version, "hashes": hashes, "npm": npm_pin}, indent=2) + "\n")
-    print(f"nodejs-26-lts: {current or 'new'} -> Node {version}, npm {npm['version']}")
+    print(f"nodejs_24: {current or 'new'} -> Node {version}, npm {npm['version']}")
 
 
 if __name__ == "__main__":

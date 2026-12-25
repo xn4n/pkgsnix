@@ -1,4 +1,4 @@
-# nodejs-24-lts
+# nodejs_24
 
 Official prebuilt [Node.js](https://nodejs.org) 24 LTS binaries with an
 independently pinned npm release (including npx) from the official npm registry.
@@ -16,11 +16,11 @@ archives; nothing compiles.
 ## Usage
 
 ```sh
-nix run github:xn4n/pkgsnix#nodejs-24-lts -- --version
-nix build github:xn4n/pkgsnix#nodejs-24-lts
+nix run github:xn4n/pkgsnix#nodejs_24 -- --version
+nix build github:xn4n/pkgsnix#nodejs_24
 ```
 
-Pi in this flake uses `nodejs-26-lts`. Installing this package does not
+Pi in this flake uses `nodejs_26`. Installing this package does not
 replace a separately installed global Node, nor does it change the user's
 project Node selection.
 
@@ -33,9 +33,9 @@ store copy, so updates come from this flake. Node.js sends no telemetry.
 ## Maintenance
 
 ```sh
-pkgs/nodejs-24-lts/update.sh
-nix build --dry-run .#nodejs-24-lts .#cf .#deepseek-harness
-nix build .#nodejs-24-lts .#cf .#deepseek-harness
+pkgs/nodejs_24/update.sh
+nix build --dry-run .#nodejs_24 .#cf .#deepseek-harness
+nix build .#nodejs_24 .#cf .#deepseek-harness
 ```
 
 Python 3 standard library only, plus `gpgv`. The updater selects the newest stable Node 24

@@ -1,4 +1,4 @@
-# nodejs-26-lts
+# nodejs_26
 
 Official prebuilt [Node.js](https://nodejs.org) 26 LTS binaries with an
 independently pinned npm release (including npx) from the official npm
@@ -16,14 +16,14 @@ archives; nothing compiles.
 ## Usage
 
 ```nix
-home.packages = [ pkgs.xn4n.nodejs-26-lts ];
+home.packages = [ pkgs.xn4n.nodejs_26 ];
 ```
 
 ```sh
-nix run github:xn4n/pkgsnix#nodejs-26-lts -- --version
+nix run github:xn4n/pkgsnix#nodejs_26 -- --version
 ```
 
-It provides the same commands as `nodejs-24-lts`, so a profile holds only one
+It provides the same commands as `nodejs_24`, so a profile holds only one
 of the two.
 
 ## Updates and telemetry
@@ -35,8 +35,8 @@ store copy, so updates come from this flake. Node.js sends no telemetry.
 ## Maintenance
 
 ```sh
-pkgs/nodejs-26-lts/update.sh
-nix build .#nodejs-26-lts
+pkgs/nodejs_26/update.sh
+nix build .#nodejs_26
 ```
 
 The updater needs Python 3 and `gpgv`. It picks the newest Node 26 release

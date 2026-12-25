@@ -1,14 +1,14 @@
 # pi
 
 [Pi](https://pi.dev) coding agent assembled from official npm releases, using
-the flake's `nodejs-26-lts` (official Node 26 LTS binary with independently
+the flake's `nodejs_26` (official Node 26 LTS binary with independently
 pinned npm). This does not compile Pi's
 TypeScript, Bun executable, or native helpers. Nix still runs local assembly
 steps: fetch/extract packages, install dependencies without lifecycle scripts,
 and create a launcher. Node/npm come from upstream release archives. Packaging
 tools and system libraries must be cached to avoid compiling those dependencies;
 check the dry run first. The npm assembly hook uses nixpkgs' cached Node tooling;
-the installed Pi launcher and npm use `nodejs-26-lts`.
+the installed Pi launcher and npm use `nodejs_26`.
 
 **Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`.
 
@@ -75,7 +75,7 @@ to source builds when upstream's versioned installer files are unavailable.
 actual dependency hashes live in `install-lock/package-lock.json`. After a bump,
 `update.sh` applies `security-overrides.json` (see above).
 
-Node and npm pins are updated separately by `pkgs/nodejs-26-lts/update.sh`;
+Node and npm pins are updated separately by `pkgs/nodejs_26/update.sh`;
 they no longer wait for nixpkgs to package the latest patch. Consumers still
 explicitly update their flake lock.
 

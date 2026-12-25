@@ -2,7 +2,7 @@
   lib,
   stdenvNoCC,
   stdenv,
-  nodejs-24-lts,
+  nodejs_24,
   importNpmLock,
   makeWrapper,
   patchelf,
@@ -11,7 +11,7 @@
 }:
 
 let
-  nodejs = nodejs-24-lts;
+  nodejs = nodejs_24;
   inherit (lib.importJSON ./hashes.json) version;
   npmRoot = ./install-lock;
   packageJson = lib.importJSON (npmRoot + "/package.json");
