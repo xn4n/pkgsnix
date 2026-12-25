@@ -64,8 +64,8 @@ general, see [the top-level README](../README.md#quick-start).
 | [muxin](muxin) | pinned ([module](muxin/README.md#updates-and-telemetry)) | pinned ([module](muxin/README.md#updates-and-telemetry)) | home |
 | [nh](nh) | pinned | pinned | – |
 | [nixos-shell](nixos-shell) | pinned | – | – |
-| [nodejs-24-lts](nodejs-24-lts) | pinned | pinned | – |
-| [nodejs-26-lts](nodejs-26-lts) | pinned | pinned | – |
+| [nodejs_24](nodejs_24) | pinned | pinned | – |
+| [nodejs_26](nodejs_26) | pinned | pinned | – |
 | [nullclaw](nullclaw) | pinned | pinned | home, darwin, nixos |
 | [nullclaw-chat-ui](nullclaw-chat-ui) | pinned | pinned | – |
 | [opencode](opencode) | pinned | pinned | – |

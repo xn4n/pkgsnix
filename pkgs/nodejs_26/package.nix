@@ -19,10 +19,10 @@ let
       x86_64-linux = "linux-x64";
     }
     .${stdenv.hostPlatform.system}
-      or (throw "nodejs-26-lts: unsupported system ${stdenv.hostPlatform.system}");
+      or (throw "nodejs_26: unsupported system ${stdenv.hostPlatform.system}");
 in
 stdenvNoCC.mkDerivation {
-  pname = "nodejs-26-lts";
+  pname = "nodejs";
   inherit (versionData) version;
   src = fetchurl {
     url = "https://nodejs.org/dist/v${versionData.version}/node-v${versionData.version}-${target}.tar.xz";

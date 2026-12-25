@@ -15,7 +15,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cp install-lock/package-lock.json "$tmp/"
 jq --arg v "$version" '.dependencies.cf = $v' install-lock/package.json > "$tmp/package.json"
-nix shell ../..#nodejs-24-lts --command npm install --prefix "$tmp" --cache "$tmp/cache" \
+nix shell ../..#nodejs_24 --command npm install --prefix "$tmp" --cache "$tmp/cache" \
   --registry "$registry" --package-lock-only --ignore-scripts --no-audit --no-fund
 
 integrity="$(jq -er .dist.integrity <<<"$release")"
