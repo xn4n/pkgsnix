@@ -166,7 +166,9 @@ the purely functional model described by Eelco Dolstra in
 immutable artifacts, reproducible outputs, and no hidden state mutation.
 This is evaluated separately on each platform the package supports
 (`aarch64-darwin` and Linux `x86_64-linux`/`aarch64-linux`) on the default
-artifact installed by `pkgs.xn4n.<name>`.
+artifact installed by `pkgs.xn4n.<name>`, together with the package's own
+module at its default options where it ships one. An option that has to be
+turned on, another flake's module and a step in the README don't count.
 
 A package is `pinned` on a platform only if all three conditions hold without
 a manual step by the user:
@@ -220,9 +222,12 @@ A package whose gap is not documented this way is not accepted. The section
 stays only until the gap can be closed: recheck it on every bump, and remove
 it when it closes. A package whose behavior has not been audited is listed as
 `unpinned` with a section that says so. `pkgs/README.md` marks each package
-in its macOS and Linux columns as `pinned`, `unpinned` (linking to that section)
-or `–` where the package is not available on that platform (`meta.platforms`
-decides); a package that is `unpinned` on one platform and `pinned` on the
+in its macOS and Linux columns as `pinned`, `pinned (module)`, `unpinned`
+(linking to that section) or `–` where the package is not available on that
+platform (`meta.platforms` decides). `pinned (module)` is for a platform where
+only the package's module enforces a condition: it links to the README's
+`## Updates and telemetry`, which says what the package does without the
+module. A package that is `unpinned` on one platform and `pinned` on the
 other shows both, and the section names the platform. Its Modules column lists
 the module kinds (`home`, `darwin`, `nixos`) the package ships.
 

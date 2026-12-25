@@ -18,6 +18,27 @@ or CPU emulation.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
+## Not fully Nix-controlled
+
+Concerns macOS and Linux.
+
+1. **What escapes Nix:** Zed downloads code while it runs. At startup it
+   installs the latest release of the extensions in `auto_install_extensions`
+   (`html` by default) and updates installed ones; opening a file of a
+   supported language downloads its language server when none is found on
+   `PATH`. On macOS without the Home Manager module, `Zed.app` opened from
+   Finder or the Dock also checks for updates of Zed itself.
+2. **Why:** these are defaults in Zed's own settings
+   ([`default.json`](https://github.com/zed-industries/zed/blob/v1.33.0/assets/settings/default.json)),
+   and the signed bundle can't carry others.
+3. **What the package and module do:** Zed's own updater is off
+   (`ZED_UPDATE_EXPLANATION` in the launcher, `auto_update = false` in the
+   module). Downloads go to Zed's data directory, never to the store.
+4. **What would close the gap:** module defaults that stop extension installs
+   and updates (`auto_install_extensions.html = false`,
+   `auto_update_extensions`), with language servers from Nix on `PATH`, once
+   one setting covers every server download. Recheck on a bump.
+
 ## Usage
 
 ```nix

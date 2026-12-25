@@ -212,7 +212,12 @@ let
       hasMozSystemDirPatch = false;
       # Updates come from this flake. Mozilla's documented policy; the
       # wrapper's is-packaged-app marker turns the update check off too.
-      extraPolicies.DisableAppUpdate = true;
+      # Mozilla also updates Firefox's built-in add-ons on their own; that has
+      # a policy of its own.
+      extraPolicies = {
+        DisableAppUpdate = true;
+        DisableSystemAddonUpdate = true;
+      };
       # Telemetry off by default: default values (defaultPref), so the
       # user's choice in Settings → Privacy & Security → Firefox Data
       # Collection and Use, or in user.js, wins.

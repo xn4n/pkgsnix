@@ -23,6 +23,10 @@ installed global Node, nor does it change the user's project Node selection.
 
 ## Updates and telemetry
 
+npm's update check is off, set in npm's builtin `npmrc`; `update-notifier=true`
+in the user's `.npmrc` turns it back on. `npm install -g` cannot replace the
+store copy, so updates come from this flake. Node.js sends no telemetry.
+
 ```sh
 pkgs/nodejs-24-lts/update.sh
 nix build --dry-run .#nodejs-24-lts .#cf .#deepseek-harness

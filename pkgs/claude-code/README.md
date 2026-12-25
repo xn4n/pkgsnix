@@ -7,6 +7,24 @@ Nothing is compiled.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
+## Not fully Nix-controlled
+
+Concerns macOS and Linux.
+
+1. **What escapes Nix:** plugins from the marketplaces Claude Code is set up
+   with update themselves in the background, into `~/.claude/plugins`. The
+   program itself doesn't: `DISABLE_UPDATES` holds it at the pinned version.
+2. **Why:** `DISABLE_UPDATES` would stop plugin updates too; the wrapper sets
+   `FORCE_AUTOUPDATE_PLUGINS=1`
+   ([environment variables](https://code.claude.com/docs/en/env-vars)) to keep
+   them as upstream has them.
+3. **What the package does:** the variable is only a default.
+   `FORCE_AUTOUPDATE_PLUGINS=` (empty) in the environment or in the `env` block
+   of `~/.claude/settings.json` stops plugin updates.
+4. **What would close the gap:** dropping the variable from the wrapper, at the
+   cost of plugins that no longer update on their own. Recheck on a bump what
+   `DISABLE_UPDATES` covers.
+
 ## Usage
 
 ```nix
