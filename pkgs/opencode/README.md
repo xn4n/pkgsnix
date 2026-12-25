@@ -20,8 +20,8 @@ The background server (`opencode service`) runs this same store binary; after
 an update, `opencode service restart` moves it to the new one. Shell
 completions for bash, fish and zsh come from `opencode --completions`.
 Config, logins and sessions stay in `~/.config/opencode` and
-`~/.local/share/opencode`; plugins and language servers OpenCode fetches at
-runtime go to `~/.cache/opencode`, as upstream does.
+`~/.local/share/opencode`; what OpenCode fetches from npm at runtime goes to
+`~/.cache/opencode`, as upstream does.
 
 Systems: `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The x86_64 binary
 needs AVX2 (upstream's `-baseline` build is for older CPUs).
@@ -35,6 +35,19 @@ home.packages = [ pkgs.xn4n.opencode ];
 ```
 
 ## Updates and telemetry
+
+`OPENCODE_DISABLE_AUTOUPDATE=1`, always set by the wrapper, turns off the
+update check and automatic installs; `opencode upgrade` and `opencode update`
+are refused. Updates come from this flake.
+
+What OpenCode downloads while it runs, from npm: the SDK of a model provider
+that isn't built in, on first use
+([`dynamic.ts`](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/plugin/provider/dynamic.ts));
+configured plugins; and Prettier, oxfmt or Biome for a project that uses one,
+when OpenCode's formatters are on
+([`builtins.ts`](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/formatter/builtins.ts)).
+No switch for these was found. They go to `~/.cache/opencode` and never
+replace the program.
 
 `update.sh` follows npm's `latest` tag of `@opencode/cli` (the version
 `opencode.ai/update/api/latest/cli/npm` reports) and pins each platform

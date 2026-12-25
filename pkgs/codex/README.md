@@ -73,8 +73,9 @@ update checks and usage analytics. Set either to `true` to enable it again.
 These are configuration defaults: the wrapper adds no `-c` overrides, which
 would force embedded mode instead of using the shared background server.
 
-Without the Home Manager module, the prebuilt binary keeps upstream's defaults
-for update checks and analytics. Disable them in `$CODEX_HOME/config.toml`
+Without the Home Manager module, or with only `pinAppServerDaemon` from it, the
+prebuilt binary keeps upstream's defaults for update checks and analytics.
+Disable them in `$CODEX_HOME/config.toml`
 (`~/.codex/config.toml` by default):
 
 ```toml

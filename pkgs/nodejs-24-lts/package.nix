@@ -59,6 +59,8 @@ stdenvNoCC.mkDerivation {
     rm -rf "$out/lib/node_modules/npm"
     mkdir -p "$out/lib/node_modules/npm"
     tar -xzf ${npmSrc} --strip-components=1 -C "$out/lib/node_modules/npm"
+    # npm's update notice off, in its builtin config: the user's own wins.
+    echo "update-notifier=false" >"$out/lib/node_modules/npm/npmrc"
     # npm/npx use upstream's env-node shebang. Pin those JS launchers to this
     # runtime without modifying the signed Mach-O Node executable on macOS.
     for script in "$out/lib/node_modules/npm/bin/npm-cli.js" "$out/lib/node_modules/npm/bin/npx-cli.js"; do

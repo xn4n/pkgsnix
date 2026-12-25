@@ -28,23 +28,6 @@ follows Mozilla's releases directly, on the day they ship.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
-## Not fully Nix-controlled
-
-Applies to macOS. Linux is fully controlled (see below).
-
-- **What escapes:** on macOS, the plain package keeps upstream's defaults: it
-  checks for updates and sends telemetry, and Home Manager's copy can be
-  replaced by the updater.
-- **Why:** the bundle is signed and has no wrapper, so policies come only
-  from the `org.mozilla.firefox` defaults domain after
-  `EnterprisePoliciesEnabled` is set there.
-- **What the package does:** the Home Manager module sets `DisableAppUpdate`
-  and `DisableTelemetry` through `programs.firefox.policies`. On Linux the
-  wrapper's `policies.json` does the same, so Linux is fully controlled.
-- **What would close it:** installing the policies from the package itself on
-  macOS, which needs a place Firefox reads without the user's defaults.
-  Recheck on each bump.
-
 ## Usage
 
 ```nix
@@ -85,7 +68,8 @@ Home Manager's writable copy in `~/Applications/Home Manager Apps`
 
 On Linux the package turns the update check off with Mozilla's documented
 `DisableAppUpdate` policy (in the wrapper's `policies.json`; the wrapper's
-`is-packaged-app` marker turns it off as well). Telemetry is off by
+`is-packaged-app` marker turns it off as well), and separate updates of
+Firefox's built-in add-ons with `DisableSystemAddonUpdate`. Telemetry is off by
 default: the wrapper's autoconfig file (`mozilla.cfg`) sets, as default
 values (`defaultPref`), `datareporting.healthreport.uploadEnabled` (technical
 and interaction data), `datareporting.usage.uploadEnabled` (the daily usage
@@ -94,7 +78,7 @@ the user sets wins: the checkboxes under Settings → Privacy & Security →
 Firefox Data Collection and Use, `about:config`, or a `user.js`. A policy
 from NixOS' or Home Manager's `programs.firefox.policies` is added to these;
 a `/etc/firefox/policies/policies.json` replaces the package's
-`policies.json` altogether, so it should set `DisableAppUpdate` too.
+`policies.json` altogether, so it should set both policies too.
 
 On macOS nothing inside the signed bundle can change, and Firefox there has
 no wrapper, so the plain package keeps upstream's defaults: it checks for
@@ -104,6 +88,8 @@ updates and sends telemetry. Firefox reads policies from the
 through Home Manager's `programs.firefox.policies`:
 
 - `DisableAppUpdate = true`: no update checks;
+- `DisableSystemAddonUpdate = true`: no separate updates of Firefox's built-in
+  add-ons;
 - `DisableTelemetry = true`, a default: `programs.firefox.policies.DisableTelemetry = false`
   turns telemetry back on. As a policy it also locks the setting in Firefox.
 
@@ -112,10 +98,18 @@ Without Home Manager, the same by hand:
 ```sh
 defaults write org.mozilla.firefox EnterprisePoliciesEnabled -bool true
 defaults write org.mozilla.firefox DisableAppUpdate -bool true
+defaults write org.mozilla.firefox DisableSystemAddonUpdate -bool true
 defaults write org.mozilla.firefox DisableTelemetry -bool true
 ```
 
 `about:policies` lists the policies in effect.
+
+What Firefox downloads while it runs, on both systems: its media plugins,
+OpenH264 and, once DRM playback is on, Widevine. They come from Mozilla's
+plugin update service (`media.gmp-manager.url`) into the profile, where they
+also update, and they never replace Firefox itself. Setting
+`media.gmp-manager.updateEnabled` to `false` turns this off, at the cost of
+H.264 video calls and DRM playback.
 
 `update.sh` follows Mozilla's latest release (product-details, as
 firefox.com offers it) and checks every download against the release's

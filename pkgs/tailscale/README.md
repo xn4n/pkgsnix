@@ -23,6 +23,23 @@ to be set by hand. Set `TS_NO_LOGS_NO_SUPPORT` for the daemon to stop its log up
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
+## Not fully Nix-controlled
+
+Concerns Linux, the only supported platform.
+
+1. **What escapes Nix:** `tailscaled` checks for newer releases in the
+   background and notifies about them. It cannot install one here.
+2. **Why:** the check is a preference in the node's state
+   (`tailscale set --update-check`), not a flag, a variable or a file the
+   package could ship.
+3. **What the package does:** `tailscale update` is refused, and the daemon
+   finds no `tailscale` in a system path to run an update with. nixpkgs'
+   module runs `tailscale set` (`services.tailscale.extraSetFlags`) only
+   together with `authKeyFile`.
+4. **What would close the gap:** an upstream flag or variable for the check, or
+   a NixOS module here that runs `tailscale set --update-check=false` once the
+   daemon is up. Recheck on a bump.
+
 ## Usage
 
 ```nix

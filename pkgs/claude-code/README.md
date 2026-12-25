@@ -52,6 +52,10 @@ the environment wins, and so does one in the `env` block of
 An empty value (`""`) undoes any of them. Don't use `0` for
 `DISABLE_ERROR_REPORTING`: upstream counts any non-empty value as opting out.
 
+What Claude Code downloads while it runs: plugins from the marketplaces it is
+set up with, which update themselves in the background, into
+`~/.claude/plugins`. They don't touch the program itself.
+
 Usage metrics stay on, unlike other packages here: upstream ties its feature
 flags to them, so `DISABLE_TELEMETRY` (or `DO_NOT_TRACK`) also turns off
 [the features that need them](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching):

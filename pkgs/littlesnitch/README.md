@@ -51,6 +51,18 @@ systemd lacks a capability the unit asserts, the unit won't start; drop the
 assertions with `systemd.services.littlesnitch.unitConfig.AssertCapability = "";`.
 The `littlesnitch` CLI is added to the system packages.
 
+## Updates and telemetry
+
+The daemon checks obdev.at for new versions weekly by upstream's default. The
+module turns that off (`services.littlesnitch.updateCheck = false`); `true`
+hands it back to upstream's configuration. Without the module, a daemon
+started another way keeps the check, unless
+`/var/lib/littlesnitch/override/config/software_update.toml` sets
+`update_interval_hours = 0`. The program does not install updates itself; new
+versions come from this flake.
+
+## State
+
 State lives in `/var/lib/littlesnitch`, which the daemon creates and manages:
 rules, the connection log, and `override/config/*.toml` (for example
 `web_ui.toml` for the web UI's bind address). Back it up to keep the rules.

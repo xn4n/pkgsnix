@@ -21,6 +21,7 @@ in
       policies = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         # Updates come from this flake.
         DisableAppUpdate = true;
+        DisableSystemAddonUpdate = true;
         # A default: `programs.firefox.policies.DisableTelemetry = false`
         # turns telemetry back on.
         DisableTelemetry = lib.mkDefault true;

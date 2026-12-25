@@ -166,18 +166,24 @@ the purely functional model described by Eelco Dolstra in
 immutable artifacts, reproducible outputs, and no hidden state mutation.
 This is evaluated separately on each platform the package supports
 (`aarch64-darwin` and Linux `x86_64-linux`/`aarch64-linux`) on the default
-artifact installed by `pkgs.xn4n.<name>`.
+artifact installed by `pkgs.xn4n.<name>`, together with the package's own
+module at its default options where it ships one. An option that has to be
+turned on, another flake's module and a step in the README don't count.
 
 A package is `pinned` on a platform only if all three conditions hold without
 a manual step by the user:
 
-1. **Version lock:** the executable code and version change only when the
+1. **Version lock:** the program's own code and version change only when the
    flake input or pin changes.
-2. **No self-update or dynamic code download:** the package performs no
-   self-update, automatic update check, or download of executable code
-   outside what Nix pins.
+2. **No self-update:** the program performs no self-update and no automatic
+   update check.
 3. **No mutable overwrite:** nothing in the package can overwrite `/nix/store`
    or a copy managed by Nix (such as `targets.darwin.copyApps` on macOS).
+
+Add-on components that a program downloads for its features (such as plugins,
+extensions, language servers, provider SDKs, formatters or media plugins)
+don't count, as long as they don't replace the program itself. The package's
+README says what it downloads.
 
 Each condition must be enforced by the package or its module (a wrapper, an
 environment variable, a policy, a managed setting), without a manual step by
@@ -220,9 +226,12 @@ A package whose gap is not documented this way is not accepted. The section
 stays only until the gap can be closed: recheck it on every bump, and remove
 it when it closes. A package whose behavior has not been audited is listed as
 `unpinned` with a section that says so. `pkgs/README.md` marks each package
-in its macOS and Linux columns as `pinned`, `unpinned` (linking to that section)
-or `–` where the package is not available on that platform (`meta.platforms`
-decides); a package that is `unpinned` on one platform and `pinned` on the
+in its macOS and Linux columns as `pinned`, `pinned (module)`, `unpinned`
+(linking to that section) or `–` where the package is not available on that
+platform (`meta.platforms` decides). `pinned (module)` is for a platform where
+only the package's module enforces a condition: it links to the README's
+`## Updates and telemetry`, which says what the package does without the
+module. A package that is `unpinned` on one platform and `pinned` on the
 other shows both, and the section names the platform. Its Modules column lists
 the module kinds (`home`, `darwin`, `nixos`) the package ships.
 

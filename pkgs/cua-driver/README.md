@@ -9,6 +9,25 @@ upstream's releases and checks each download against the release's
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
+## Not fully Nix-controlled
+
+Concerns Linux, the only supported platform.
+
+1. **What escapes Nix:** the hourly update check runs for an MCP client that
+   starts the command `cua-driver manifest` names. It only prints a notice;
+   nothing is installed.
+2. **Why:** `manifest` reports the path of the running executable, which is
+   upstream's binary behind the wrapper, so that client skips the wrapper and
+   its `CUA_DRIVER_RS_UPDATE_CHECK=0`. The `mcp` command starts the check
+   ([`main.rs`](https://github.com/trycua/cua/blob/cua-driver-rs-v0.85.0/libs/cua-driver/rust/crates/cua-driver/src/main.rs)).
+3. **What the package and modules do:** `bin/cua-driver` turns the check off
+   and refuses `update --apply`; the hermes-agent modules set the variable for
+   the driver Hermes starts. For another client, set
+   `CUA_DRIVER_RS_UPDATE_CHECK=0` in its environment, or
+   `"update_check_enabled": false` in `~/.cua-driver/config.json`.
+4. **What would close the gap:** an upstream way to set the command `manifest`
+   reports, or a build-time switch for the check. Recheck both on a bump.
+
 ## Usage
 
 The hermes-agent modules (NixOS and Home Manager) can point Hermes at this

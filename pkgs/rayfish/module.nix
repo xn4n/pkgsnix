@@ -64,6 +64,23 @@ let
         [ -z "$peer" ] || ensure_route "$peer"
       done
   '';
+
+  # Rayfish's opt-in auto-updater makes the root daemon replace its own binary,
+  # here the store copy. The `ray` guard refuses to turn it on, but the web UI
+  # can. The daemon reads the setting only when it starts, so it is turned off
+  # right before every start. Recheck the key and the path (upstream's
+  # src/config/) when bumping rayfish.
+  autoUpdateOff =
+    let
+      dir = if isDarwin then "/var/root/Library/Application Support/rayfish" else "/etc/rayfish";
+    in
+    pkgs.writeShellScript "rayfish-auto-update-off" ''
+      settings="${dir}/settings.toml"
+      if ${pkgs.gnugrep}/bin/grep -qs '^auto_update = true' "$settings"; then
+        ${pkgs.gnused}/bin/sed -i 's/^auto_update = true/auto_update = false/' "$settings"
+        echo "rayfish: automatic updates turned off; updates come from Nix"
+      fi
+    '';
 in
 {
   # nix-darwin ships a minimal services.rayfish (services/rayfish.nix) that
@@ -135,7 +152,8 @@ in
       launchd.daemons.rayfish = {
         serviceConfig = {
           Label = "com.rayfish.vpn";
-          # The one change for Nix: LaunchDaemons can start before the Nix
+          # Two changes for Nix. Automatic updates are turned off first
+          # (above). And LaunchDaemons can start before the Nix
           # store is mounted during boot, so wait for it from the system shell
           # instead of letting launchd cache a missing executable.
           ProgramArguments = [
@@ -143,6 +161,7 @@ in
             "-c"
             ''
               while [ ! -x "${cfg.package}/libexec/rayfish/ray" ]; do sleep 1; done
+              ${autoUpdateOff} || true
               exec "${cfg.package}/libexec/rayfish/ray" daemon
             ''
           ];
@@ -177,6 +196,8 @@ in
         ];
         serviceConfig = {
           Type = "simple";
+          # The leading "-" keeps a failure here from stopping the VPN.
+          ExecStartPre = "-${autoUpdateOff}";
           ExecStart = "${cfg.package}/libexec/rayfish/ray daemon";
           # Undo DNS and exit-node changes when the daemon died without its
           # own teardown. The leading "-" keeps a failed cleanup from failing

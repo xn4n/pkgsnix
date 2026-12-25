@@ -170,11 +170,13 @@ Packages follow their upstream releases automatically, and the pinned nixpkgs
 is bumped weekly. Pick them up with `nix flake update xn4n`.
 
 A package is marked `pinned` on a platform when Nix controls its version and
-updates (no self-update, automatic update check, dynamic code download, or
-mutable overwrite). Where a program does not allow that, its README has a
-`Not fully Nix-controlled` section that says what escapes and why, and the
-[package table](pkgs/README.md) marks it `unpinned` on the platforms
-concerned; each package's README says how the rest is turned off.
+updates (no self-update, automatic update check, or mutable overwrite), and
+`pinned (module)` when that takes the package's module. Add-ons a program
+downloads for its features, such as plugins and extensions, don't count, and
+its README says what it downloads. Where Nix can't control a program fully,
+its README has a `Not fully Nix-controlled` section that says what escapes
+and why, and the [package table](pkgs/README.md) marks it `unpinned` on the
+platforms concerned; each package's README says how the rest is turned off.
 
 ## Opinionated
 
