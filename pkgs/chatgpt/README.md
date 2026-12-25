@@ -14,7 +14,7 @@ overlay, the consuming nixpkgs config has to allow `chatgpt`.
 `ChatGPT.app` unchanged under `$out/Applications` and a `bin/chatgpt`
 launcher using the matching installed app copy when present. Nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Applies to macOS, the only supported platform.
 

@@ -15,11 +15,11 @@ overlay, the consuming nixpkgs config has to allow `rex`.
 **How it's installed:** upstream's prebuilt binaries, including the untouched
 signed bundle on macOS. No compilation.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Applies to macOS (the app). On Linux the package installs the CLI/server
-without the app, so neither setting below exists there and Linux counts as
-fully controlled.
+without the app, so neither setting below exists there and Linux is
+`pinned`.
 
 - **What escapes:** the signed app checks for app updates, and its server
   version can be switched to a downloaded or source-built server that runs

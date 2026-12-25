@@ -9,7 +9,7 @@ under the AGPL-3.0-or-later license.
 **How it's installed:** upstream's prebuilt release, with the macOS app left
 unchanged so its signature holds; nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Applies to macOS, the only supported platform.
 

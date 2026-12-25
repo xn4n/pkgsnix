@@ -5,8 +5,8 @@ how to install it, its options, and what it turns off (self-update,
 telemetry) and how to turn that back on. For installing packages in
 general, see [the top-level README](../README.md#quick-start).
 
-- **macOS, Linux:** the Nix control level the package has on that platform
-  (see `AGENTS.md`, "Full Nix control"), or `–` where the package is not
+- **macOS, Linux:** the `pinned` status the package has on that platform
+  (see `AGENTS.md`, "Pinned and unpinned"), or `–` where the package is not
   available. macOS means Apple Silicon (`aarch64-darwin`); Linux means both
   `x86_64-linux` and `aarch64-linux`.
   - `pinned`: Nix controls the package's version and updates (no self-update,
@@ -16,8 +16,7 @@ general, see [the top-level README](../README.md#quick-start).
   - `pinned (module)`: the same, but only with the package's module enabled.
     The package alone leaves an update check on, or a self-update that can be
     turned on; the link says what to do without the module.
-  - `unpinned`: the link goes to the package's `Not fully Nix-controlled`
-    section, which says what escapes and why.
+  - `unpinned`: the link goes to the package's `Unpinned` section, which says what escapes and why.
 - **Modules:** the module kinds the package ships: `home`
   (`homeManagerModules.<name>`), `darwin` (`darwinModules.<name>`) and
   `nixos` (`nixosModules.<name>`), or `–` for none.
@@ -35,24 +34,24 @@ general, see [the top-level README](../README.md#quick-start).
 | [bend](bend) | pinned | pinned | – |
 | [brew](brew) | pinned | – | darwin |
 | [cf](cf) | pinned | pinned | – |
-| [chatgpt](chatgpt) | [unpinned](chatgpt/README.md#not-fully-nix-controlled) | – | darwin |
+| [chatgpt](chatgpt) | [unpinned](chatgpt/README.md#unpinned) | – | darwin |
 | [claude-code](claude-code) | pinned | pinned | – |
-| [claude-desktop](claude-desktop) | [unpinned](claude-desktop/README.md#not-fully-nix-controlled) | – | – |
+| [claude-desktop](claude-desktop) | [unpinned](claude-desktop/README.md#unpinned) | – | – |
 | [cloudflare-warp](cloudflare-warp) | pinned ([module](cloudflare-warp/README.md#updates-and-telemetry)) | pinned ([module](cloudflare-warp/README.md#updates-and-telemetry)) | darwin, nixos |
 | [cloudflared](cloudflared) | pinned | pinned | – |
 | [codex](codex) | pinned ([module](codex/README.md#updates-and-telemetry)) | pinned ([module](codex/README.md#updates-and-telemetry)) | home |
-| [cua-driver](cua-driver) | – | [unpinned](cua-driver/README.md#not-fully-nix-controlled) | – |
+| [cua-driver](cua-driver) | – | [unpinned](cua-driver/README.md#unpinned) | – |
 | [deepseek-harness](deepseek-harness) | pinned | pinned | – |
 | [dnscrypt-proxy](dnscrypt-proxy) | pinned | pinned | darwin, nixos |
 | [firefox](firefox) | pinned ([module](firefox/README.md#updates-and-telemetry)) | pinned | home |
-| [ghostty](ghostty) | [unpinned](ghostty/README.md#not-fully-nix-controlled) | – | – |
-| [ghostty-tip](ghostty-tip) | [unpinned](ghostty-tip/README.md#not-fully-nix-controlled) | – | – |
-| [google-chrome](google-chrome) | [unpinned](google-chrome/README.md#not-fully-nix-controlled) | – | – |
-| [google-drive](google-drive) | [unpinned](google-drive/README.md#not-fully-nix-controlled) | – | darwin |
-| [helium](helium) | [unpinned](helium/README.md#not-fully-nix-controlled) | pinned | home |
+| [ghostty](ghostty) | [unpinned](ghostty/README.md#unpinned) | – | – |
+| [ghostty-tip](ghostty-tip) | [unpinned](ghostty-tip/README.md#unpinned) | – | – |
+| [google-chrome](google-chrome) | [unpinned](google-chrome/README.md#unpinned) | – | – |
+| [google-drive](google-drive) | [unpinned](google-drive/README.md#unpinned) | – | darwin |
+| [helium](helium) | [unpinned](helium/README.md#unpinned) | pinned | home |
 | [herdr](herdr) | pinned ([module](herdr/README.md#updates-and-telemetry)) | pinned | darwin, nixos |
 | [hermes-agent](hermes-agent) | – | pinned (x86_64 only) | home, nixos |
-| [kiri](kiri) | [unpinned](kiri/README.md#not-fully-nix-controlled) | – | home |
+| [kiri](kiri) | [unpinned](kiri/README.md#unpinned) | – | home |
 | [leaf](leaf) | pinned | pinned | – |
 | [lite-xl](lite-xl) | pinned | – | – |
 | [littlesnitch](littlesnitch) | – | pinned ([module](littlesnitch/README.md#updates-and-telemetry)) | nixos |
@@ -72,13 +71,13 @@ general, see [the top-level README](../README.md#quick-start).
 | [openmono](openmono) | pinned | pinned | – |
 | [optmem](optmem) | pinned | pinned | home |
 | [pi](pi) | pinned | pinned | – |
-| [pi-roam](pi-roam) | [unpinned](pi-roam/README.md#not-fully-nix-controlled) | [unpinned](pi-roam/README.md#not-fully-nix-controlled) | home, darwin, nixos |
+| [pi-roam](pi-roam) | [unpinned](pi-roam/README.md#unpinned) | [unpinned](pi-roam/README.md#unpinned) | home, darwin, nixos |
 | [rayfish](rayfish) | pinned ([module](rayfish/README.md#updates-and-telemetry)) | pinned ([module](rayfish/README.md#updates-and-telemetry)) | darwin, nixos |
-| [rex](rex) | [unpinned](rex/README.md#not-fully-nix-controlled) | pinned | home, nixos |
+| [rex](rex) | [unpinned](rex/README.md#unpinned) | pinned | home, nixos |
 | [santa](santa) | pinned | – | darwin |
-| [tailscale](tailscale) | – | [unpinned](tailscale/README.md#not-fully-nix-controlled) | – |
-| [telegram](telegram) | [unpinned](telegram/README.md#not-fully-nix-controlled) | – | – |
-| [tinycast](tinycast) | [unpinned](tinycast/README.md#not-fully-nix-controlled) | – | home |
+| [tailscale](tailscale) | – | [unpinned](tailscale/README.md#unpinned) | – |
+| [telegram](telegram) | [unpinned](telegram/README.md#unpinned) | – | – |
+| [tinycast](tinycast) | [unpinned](tinycast/README.md#unpinned) | – | home |
 | [utm](utm) | pinned | – | – |
-| [whatsapp](whatsapp) | [unpinned](whatsapp/README.md#not-fully-nix-controlled) | – | home |
-| [zed](zed) | [unpinned](zed/README.md#not-fully-nix-controlled) | pinned | home |
+| [whatsapp](whatsapp) | [unpinned](whatsapp/README.md#unpinned) | – | home |
+| [zed](zed) | [unpinned](zed/README.md#unpinned) | pinned | home |

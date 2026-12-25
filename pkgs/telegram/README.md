@@ -10,7 +10,7 @@ clients do not share local data.
 **How it's installed:** the signed app from the official GitHub release DMG,
 with no compilation or bundle modification.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Applies to macOS, the only supported platform.
 

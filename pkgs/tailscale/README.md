@@ -13,7 +13,7 @@ install, so this package has none.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
 
-## Not fully Nix-controlled
+## Unpinned
 
 Concerns Linux, the only supported platform.
 
