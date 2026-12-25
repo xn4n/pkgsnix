@@ -50,6 +50,9 @@ let
   system = stdenv.hostPlatform.system;
   source = sources.${system} or (throw "Cloudflare WARP has no prebuilt release for ${system}");
   isDarwin = stdenv.hostPlatform.isDarwin;
+
+  # Cloudflare's Apple Developer team, which signs the macOS installer.
+  team = "68WVV388M8";
 in
 stdenv.mkDerivation {
   pname = "cloudflare-warp" + lib.optionalString headless "-headless";
@@ -65,6 +68,7 @@ stdenv.mkDerivation {
       [
         xar
         cpio
+        openssl
         python3
       ]
     else
@@ -103,6 +107,9 @@ stdenv.mkDerivation {
     if isDarwin then
       ''
         runHook preUnpack
+        # The installer's signature and every file in it, before anything is
+        # read from it.
+        ${python3.interpreter} -I ${../../verify/pkg-signature-check.py} ${../../verify/apple-root-ca.pem} ${team} "$src"
         xar -xf "$src"
         zcat < Cloudflare_WARP_${version}.pkg/Payload | cpio -i
         runHook postUnpack

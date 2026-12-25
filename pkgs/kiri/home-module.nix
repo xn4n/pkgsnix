@@ -98,7 +98,9 @@ in
           ${lib.getExe pkgs.jq} -e 'type == "object" and .updateAuto != false' "$kiri_ui" >/dev/null 2>&1; then
           kiri_tmp="$(mktemp "$kiri_ui.XXXXXX")"
           ${lib.getExe pkgs.jq} -c '. + {updateAuto: false}' "$kiri_ui" >"$kiri_tmp" &&
-            run mv "$kiri_tmp" "$kiri_ui" || rm -f "$kiri_tmp"
+            run mv "$kiri_tmp" "$kiri_ui" || true
+          # Still there after a failure, and in a dry run.
+          rm -f "$kiri_tmp"
         fi
       ''
     );

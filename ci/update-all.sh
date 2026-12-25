@@ -104,8 +104,7 @@ discard() { git checkout -q -- "$(paths "$1")"; git clean -fdq -- "$(paths "$1")
 
 # Deletes <name>'s build and download from the store again when checks leave
 # it out (flake.nix: rolling and heavy, such as the Office apps with ~4 GB
-# each), so the store the macOS job caches between runs (update.yml) keeps
-# what the checks need rather than these. A failure is only a warning.
+# each), so they don't fill the runner's disk. A failure is only a warning.
 forget() {
   local name=$1 attr=".#packages.$UPDATE_SYSTEM.\"$1\"" paths
   [ "$name" != nixpkgs ] || return 0

@@ -110,8 +110,8 @@ and every later step, as the module checks assume.
 | `ci/merge-update.sh`, `drop-approval-runs.sh` | Publishes a checked update with a non-forced fast-forward in the shared merge queue (or rebases it onto `main` and checks it again), starting `cache.yml` and `flakehub.yml` after a merge, and deletes the runs GitHub holds for approval on it. |
 | `ci/cached-packages.sh`, `cache-plan.sh` | The packages pushed to nan.cachix.org (`hermes-agent`, `llama`), and those it lacks. |
 | `ci/determinate-telemetry-off.sh` | Turns the Nix daemon's telemetry off and checks it is. |
-| `ci/macos-cache-key.sh` | The key of the macOS store cache `update.yml` keeps between runs. |
 | `ci/nixos-shell-smoke.exp` | Boots the cached guest and checks it. |
+| `ci/rex-macos-smoke.sh` | Smoke test of the Rex CLI and its bundled server on macOS, when `rex` is among the checks built. |
 
 ### Docs
 
