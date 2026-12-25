@@ -133,6 +133,25 @@ links on the paths their integration requires.
 
 ## Modules
 
+Add a module (`module.nix`, `nixos-module.nix`, `darwin-module.nix`, or
+`home-module.nix`) only when a package needs declarative state or integration
+beyond installing `pkgs.xn4n.<name>`:
+
+1. **Service or daemon:** registers a `systemd` unit or `launchd` daemon/agent
+   that upstream's installer sets up.
+2. **Fixed placement outside the store:** must link or copy files into a
+   required path (such as `/Applications`, `/etc`, or `/opt/homebrew`).
+3. **Runtime or update policy:** enforces managed preferences, policies, or
+   update-control settings (`checkUpdates`) that a binary wrapper alone cannot
+   apply.
+4. **Declarative configuration:** manages configuration files or integration
+   that would otherwise be edited imperatively.
+
+Do not add a module that only appends the package to `systemPackages` or
+`home.packages`, or that duplicates a working module from `nixpkgs` without a
+concrete gap (for example, `tailscale` uses `nixpkgs`' `services.tailscale`
+with `package` overridden).
+
 Run a package and its service the way upstream's own installer does (recheck
 its unit or plist on a bump), with the binary in the store: Nix makes it
 declarative, it doesn't change how it behaves. Updates and telemetry go
