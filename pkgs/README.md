@@ -32,6 +32,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [antigravity-cli](antigravity-cli) | pinned | pinned | – |
 | [atuin](atuin) | pinned | pinned | – |
 | [bend](bend) | pinned | pinned | – |
+| [blood](blood) | pinned | pinned | – |
 | [brew](brew) | pinned | – | darwin |
 | [cf](cf) | pinned | pinned | – |
 | [chatgpt](chatgpt) | [unpinned](chatgpt/README.md#unpinned) | – | darwin |
