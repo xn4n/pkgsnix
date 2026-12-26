@@ -7,10 +7,12 @@ archive upstream's
 installs. Blood is an early pre-alpha, and upstream advises against using its
 cryptography and TLS in production.
 
-`libexec/blood` holds what the installer puts in `~/.blood/toolchains/v<version>`:
-the `blood` compiler, `blood-dev` (upstream's tool for working on Blood
-itself), the standard library (`std-store/`) and `share/`, with the agent skill
-in `share/skill`. `bin/` has a wrapper for each command.
+The `toolchain` output holds, in `libexec/blood`, what the installer puts in
+`~/.blood/toolchains/v<version>`: the `blood` compiler, `blood-dev` (upstream's
+tool for working on Blood itself), the standard library (`std-store/`) and
+`share/`. The default output, the one profiles link, has only a wrapper for
+each command in `bin/`, and `share/blood`, with the agent skill in
+`share/blood/skill`.
 
 On macOS the files are untouched. On Linux the binaries' interpreter is pointed
 at Nix's loader. The compiler only accepts a standard library sealed for its
@@ -53,7 +55,8 @@ Blood keeps its cache in `~/.cache/blood`.
 - **Update check and telemetry:** none. Upstream states that Blood sends no
   usage data and never checks for updates by itself.
 - **`blood update`** is refused: it would install a second copy into
-  `~/.blood`. Update the flake input instead.
+  `~/.blood`. Update the flake input instead. The wrapper refuses it; the
+  compiler in the `toolchain` output, which is in no profile, doesn't.
 - **Projects that pin another version** (`toolchain:` in `package.blood` or
   `workspace.blood`): upstream offers to download that compiler into
   `~/.blood/toolchains`. The wrapper sets `BLOOD_TOOLCHAIN_AUTO=0` when it is

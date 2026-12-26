@@ -70,6 +70,16 @@ stdenv.mkDerivation {
   pname = "blood";
   inherit version;
 
+  # The compiler itself goes in an output that profiles don't link, so only
+  # the wrappers, which refuse `blood update`, are installed as commands.
+  outputs = [
+    "out"
+    "toolchain"
+  ];
+  # Or clang puts $out/lib in the rpath of the std-store's runtime, and the two
+  # outputs refer to each other.
+  env.NIX_NO_SELF_RPATH = true;
+
   # Upstream's prebuilt release, the archive tools/install/install.sh installs.
   src = fetchurl {
     url = "https://github.com/anomalyco/blood/releases/download/v${version}/blood-${version}-${platform}.tar.gz";
@@ -90,10 +100,11 @@ stdenv.mkDerivation {
     export HOME="$TMPDIR"
     # The layout install.sh makes under ~/.blood/toolchains: blood finds
     # std-store/ and share/ beside its own binary.
-    root="$out/libexec/blood"
-    mkdir -p "$root"
+    root="$toolchain/libexec/blood"
+    mkdir -p "$root" "$out/share"
     install -m755 blood blood-dev "$root/"
     cp -r share "$root/"
+    ln -s "$root/share" "$out/share/blood"
   ''
   + (
     if isLinux then
@@ -133,6 +144,7 @@ stdenv.mkDerivation {
     runHook preInstallCheck
     export HOME="$TMPDIR/home"
     mkdir "$HOME"
+    test ! -e "$out/libexec"
     "$out/bin/blood" --version | grep -q "^blood $version "
     "$out/bin/blood-dev" --help >/dev/null
     # --help, so that a command the guard misses changes nothing.
