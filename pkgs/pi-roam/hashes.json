@@ -1,11 +1,11 @@
 {
-  "version": "202612211633",
-  "sha": "dadd95045c6902b9c05c4f19a0e35bd7c788c553",
+  "version": "202612251826",
+  "sha": "145f6b3a1f9239e82e587ad60a17290227ae1b55",
   "nodeVersion": "26.15.1",
-  "piEnvVersion": "1.10.0-build.202612211633",
+  "piEnvVersion": "1.12.0-build.202612251826",
   "roam": {
-    "file": "pi-roam-202612211633.tar.gz",
-    "hash": "sha256-LN8s9G65ZpTsUUGflTSto0lDjqZJ7edu4JGp5X3THCI="
+    "file": "pi-roam-202612251826.tar.gz",
+    "hash": "sha256-tpoNGNhXdlMx3YtADPGiAruUoZi/QPevSfEzmAGEbQk="
   },
   "node": {
     "aarch64-darwin": {
@@ -23,16 +23,16 @@
   },
   "piEnv": {
     "aarch64-darwin": {
-      "file": "pi-env-1.10.0-build.202612211633-darwin-arm64.tar.gz",
-      "hash": "sha256-aC6hHW55nTidcG7bR9M2Nv3IIPIzTMWTJH23tTP8hFg="
+      "file": "pi-env-1.12.0-build.202612251826-darwin-arm64.tar.gz",
+      "hash": "sha256-xmEfaZWLWrLnkOvoZ/EwCY3jdB0E0diHrleFDi2TQKA="
     },
     "aarch64-linux": {
-      "file": "pi-env-1.10.0-build.202612211633-linux-arm64.tar.gz",
-      "hash": "sha256-N2XqK4CchHJ7/aC+H/poifhHllNwY+1ImUCWqDu9WW0="
+      "file": "pi-env-1.12.0-build.202612251826-linux-arm64.tar.gz",
+      "hash": "sha256-Ztg/MOm8rnnYmyHHAd/Mx/7WOhh0Ph7hkNALVY/5hrc="
     },
     "x86_64-linux": {
-      "file": "pi-env-1.10.0-build.202612211633-linux-x64.tar.gz",
-      "hash": "sha256-4rAAGpxpMm/cYtz7v0G9gUeSgJEYUmO+HXSV2UV5G1s="
+      "file": "pi-env-1.12.0-build.202612251826-linux-x64.tar.gz",
+      "hash": "sha256-UJDtl3qz8ZBIpnVF7awYi1dK8/dNPi0D7uAsHkX6lx0="
     }
   }
 }
