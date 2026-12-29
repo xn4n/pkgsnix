@@ -8,9 +8,9 @@ self:
 
 # Pi Roam's own config (pi.json) from Nix, and its server as a user service: a
 # systemd user unit on Linux, a LaunchAgent on macOS, both running `pi-roam
-# server`, the foreground server, from the installed package. Optionally also
-# pi-env's Radius agent, run from the package instead of from the copy and by
-# the service `pi-env install` would set up.
+# server`, the foreground server, from the installed package. With it,
+# unless turned off, pi-env's Radius agent, run from the package instead of from
+# the copy and by the service `pi-env install` would set up.
 let
   inherit (lib)
     literalExpression
@@ -69,7 +69,13 @@ let
   launcher = pkgs.writeShellScript "pi-roam-service" ''
     set -eu
     export PATH=${lib.escapeShellArg path}
-    ${optionalString service.agent.enable "export PI_ROAM_AGENT_NO_SERVICE=1"}
+    ${optionalString service.agent.enable ''
+      # Not while pi-env's own service runs the agent: an update of the agent
+      # would stop that service for good.
+      if [ ! -e "$HOME/${piEnvOwnService}" ]; then
+        export PI_ROAM_AGENT_NO_SERVICE=1
+      fi
+    ''}
     ${lib.toShellVars service.environment}
     ${lib.concatMapStrings (name: "export ${name}\n") (builtins.attrNames service.environment)}
     ${optionalString (service.environmentFile != null) ''
@@ -124,11 +130,17 @@ in
         default = null;
         description = "KEY=value file loaded into the server's environment, for secrets.";
       };
-      agent.enable = mkEnableOption ''
-        the Radius agent (pi-env) as a user service that runs from the package.
-        It starts once the app has added the device to Radius, and lets the
-        account's other Pis run commands on it as the user
-      '';
+      agent.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = ''
+          Whether the Radius agent (pi-env) runs from the package, as a user
+          service next to the server's. It starts once the app has added the
+          device to Radius, and lets the account's other Pis run commands on it
+          as the user. `false` leaves the agent to `pi-env install`, which runs
+          a copy in the home directory.
+        '';
+      };
     };
   };
 

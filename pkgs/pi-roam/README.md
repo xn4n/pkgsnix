@@ -14,7 +14,7 @@ The layout under `$out/lib/pi-roam` mirrors the upstream installer layout so
 installer. On Linux, `node` is patched with `patchelf` setting `rpath` before
 the interpreter (for huge-page alignment). One line of the Radius plugin
 (`plugins/radius/agent-cli.ts`) is patched: with `PI_ROAM_AGENT_NO_SERVICE=1`,
-which only the Home Manager module's `agent.enable` sets, it passes
+which only the Home Manager module's service sets, it passes
 `--no-service` to `pi-env install`.
 
 **Systems:** `aarch64-darwin`, `x86_64-linux`, `aarch64-linux`. The macOS
@@ -36,14 +36,15 @@ Concerns macOS and Linux.
 2. **Why:** `pi-env install` keeps a newer installed binary unless it is given
    `--force`.
 3. **What the package and modules do:** the Home Manager module's
-   `services.pi-roam.agent.enable`, off by default, runs the agent from the
-   package (see "Radius agent"); the copy is still made, but no service runs
-   it. No update of Pi Roam itself or telemetry exporter was found, and an
-   idle server with no sign-in made no outbound connection.
-4. **What would close the gap:** the agent running from the package by
-   default. To audit before that and on a bump: traffic after a provider or
-   Radius sign-in, the agent enrolled with Radius itself (it was checked on
-   x86_64 Linux against a stand-in gateway), and a run on macOS.
+   `services.pi-roam` runs the agent from the package (see "Radius agent");
+   the copy is still made, but no service runs it. The package without that
+   service, and a device enrolled before it, keep the behavior above. No
+   update of Pi Roam itself or telemetry exporter was found, and an idle
+   server with no sign-in made no outbound connection.
+4. **What would close the gap:** an audit of the module's agent. Still to
+   check, and again on a bump: traffic after a provider or Radius sign-in,
+   the agent enrolled with Radius itself (it was checked on x86_64 Linux
+   against a stand-in gateway), and a run on macOS.
 
 The page and a server with no sign-in were checked on x86_64 Linux: opening
 the home page, a workspace and the provider list made no request to another
@@ -78,7 +79,7 @@ programs.pi-roam = {
 services.pi-roam = {
   enable = true;
   # environmentFile = "/home/alice/.config/pi-roam.env";
-  # agent.enable = true; # the Radius agent, see below
+  # agent.enable = false; # default true: the Radius agent, see below
 };
 ```
 
@@ -89,20 +90,22 @@ sign-in link is in the service's log (`journalctl --user -u pi-roam`, or
 
 ### Radius agent
 
-`services.pi-roam.agent.enable` runs `pi-env agent` from the package as the
-user service `pi-roam-agent`, with the restart settings of upstream's own. The
-agent lets the Radius account's other Pis run commands on the device as the
-user. It needs `services.pi-roam.enable`.
+With `services.pi-roam.enable`, the user service `pi-roam-agent` runs
+`pi-env agent` from the package, with the restart settings of upstream's own.
+The agent lets the Radius account's other Pis run commands on the device as
+the user; on a device that is not enrolled it only waits.
+`services.pi-roam.agent.enable = false` leaves the agent to `pi-env install`.
 
 - **Enrolling stays in the app** (Global → Radius, "Add this device to
   Radius"): its one-time code and tokens are secrets and don't belong in the
   store. The service waits for the enrollment, and again once the device is
   removed.
-- **A device enrolled before** the option was turned on has pi-env's own
-  service (`~/.config/systemd/user/pi-env.service`, or
-  `~/Library/LaunchAgents/dev.pi.env.plist`). Remove the device from Radius in
-  the app before turning the option on, then add it again. While that file
-  exists, `pi-roam-agent` waits and names it in its log.
+- **A device enrolled before** this service ran has pi-env's own service
+  (`~/.config/systemd/user/pi-env.service`, or
+  `~/Library/LaunchAgents/dev.pi.env.plist`). While that file exists, that
+  service keeps running the agent, and `pi-roam-agent` waits and names the file
+  in its log. To switch, remove the device from Radius in the app, restart the
+  `pi-roam` service, then add the device again.
 - **The app's note** after adding the device, to start the agent with `nohup`,
   doesn't apply: the service starts it.
 - **After logout**, Linux keeps user services running only with lingering
