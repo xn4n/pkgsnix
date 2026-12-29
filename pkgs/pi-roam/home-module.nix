@@ -8,7 +8,9 @@ self:
 
 # Pi Roam's own config (pi.json) from Nix, and its server as a user service: a
 # systemd user unit on Linux, a LaunchAgent on macOS, both running `pi-roam
-# server`, the foreground server, from the installed package.
+# server`, the foreground server, from the installed package. Optionally also
+# pi-env's Radius agent, run from the package instead of from the copy and by
+# the service `pi-env install` would set up.
 let
   inherit (lib)
     literalExpression
@@ -28,6 +30,32 @@ let
   # Where Pi Roam looks for the Pi's config on each system.
   configPath = "pi/server/${cfg.pi}/pi.json";
 
+  piEnvTarget =
+    {
+      aarch64-darwin = "darwin-arm64";
+      aarch64-linux = "linux-arm64";
+      x86_64-linux = "linux-x64";
+    }
+    .${pkgs.stdenv.hostPlatform.system};
+  # Where pi-env keeps the enrollment (it reads no XDG variable), and the
+  # service its own `install` sets up.
+  piEnvData = if isDarwin then "Library/Application Support/Pi/env" else ".local/share/pi/env";
+  piEnvOwnService =
+    if isDarwin then "Library/LaunchAgents/dev.pi.env.plist" else ".config/systemd/user/pi-env.service";
+  # Waits for the app to enroll the device, and as long as pi-env's own
+  # service is there: two agents would take the relay from each other.
+  agentLauncher = pkgs.writeShellScript "pi-roam-agent" ''
+    set -eu
+    own="$HOME/${piEnvOwnService}"
+    if [ -e "$own" ]; then
+      echo "pi-roam-agent: waiting, as pi-env's own service is installed: $own" >&2
+    fi
+    until [ -e "$HOME/${piEnvData}/credentials.json" ] && [ ! -e "$own" ]; do
+      sleep 5
+    done
+    exec ${cfg.package}/lib/pi-roam/pi-env/pi-env-${piEnvTarget}/pi-env agent
+  '';
+
   # The agent runs commands, so the service gets the user's profiles on PATH.
   path = lib.concatStringsSep ":" [
     "${config.home.profileDirectory}/bin"
@@ -41,6 +69,7 @@ let
   launcher = pkgs.writeShellScript "pi-roam-service" ''
     set -eu
     export PATH=${lib.escapeShellArg path}
+    ${optionalString service.agent.enable "export PI_ROAM_AGENT_NO_SERVICE=1"}
     ${lib.toShellVars service.environment}
     ${lib.concatMapStrings (name: "export ${name}\n") (builtins.attrNames service.environment)}
     ${optionalString (service.environmentFile != null) ''
@@ -95,6 +124,11 @@ in
         default = null;
         description = "KEY=value file loaded into the server's environment, for secrets.";
       };
+      agent.enable = mkEnableOption ''
+        the Radius agent (pi-env) as a user service that runs from the package.
+        It starts once the app has added the device to Radius, and lets the
+        account's other Pis run commands on it as the user
+      '';
     };
   };
 
@@ -140,6 +174,37 @@ in
           KeepAlive = true;
           StandardOutPath = "${config.home.homeDirectory}/Library/Logs/pi-roam.log";
           StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/pi-roam.log";
+        };
+      };
+    })
+
+    # The restart settings are those of the service `pi-env install` sets up.
+    (mkIf (service.enable && service.agent.enable && isLinux) {
+      systemd.user.services.pi-roam-agent = {
+        Unit = {
+          Description = "Pi Roam's Radius agent (pi-env)";
+          After = [ "network-online.target" ];
+          Wants = [ "network-online.target" ];
+        };
+        Service = {
+          ExecStart = "${agentLauncher}";
+          Restart = "always";
+          RestartSec = 2;
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
+    })
+
+    (mkIf (service.enable && service.agent.enable && isDarwin) {
+      launchd.agents.pi-roam-agent = {
+        enable = true;
+        config = {
+          ProgramArguments = [ "${agentLauncher}" ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          ThrottleInterval = 5;
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/pi-roam-agent.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/pi-roam-agent.log";
         };
       };
     })

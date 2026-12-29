@@ -153,7 +153,10 @@ in
             memoryDir = "/home/alice/memory";
           };
           services.nullclaw.enable = true;
-          services.pi-roam.enable = true;
+          services.pi-roam = {
+            enable = true;
+            agent.enable = true;
+          };
           rex = {
             enable = darwinHome system;
             server.enable = !darwinHome system;

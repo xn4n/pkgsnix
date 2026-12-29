@@ -40,11 +40,20 @@ for nix_sys in aarch64-darwin aarch64-linux x86_64-linux; do
   ns="$(jq -er --arg s "$up_sys" '.pieces.node[$s].sha256' <<<"$manifest")"
   nh="$(prefetch "$base_url/$nf" "$ns")"
   node_json="$(jq --arg k "$nix_sys" --arg f "$nf" --arg h "$nh" '. + {($k): {file: $f, hash: $h}}' <<<"$node_json")"
+done
 
+# pi-env for every system upstream has: the server puts it on SSH hosts.
+pi_env_systems="$(jq -er '.pieces.piEnv | keys[]' <<<"$manifest")"
+for up_sys in "${platform_map[@]}"; do
+  grep -qxF "$up_sys" <<<"$pi_env_systems" ||
+    { echo "pi-roam: no pi-env for $up_sys" >&2; exit 1; }
+done
+for up_sys in $pi_env_systems; do
+  check_version pi-roam "$up_sys" '^[a-z]+-(arm64|x64)$'
   ef="$(jq -er --arg s "$up_sys" '.pieces.piEnv[$s].file' <<<"$manifest")"
   es="$(jq -er --arg s "$up_sys" '.pieces.piEnv[$s].sha256' <<<"$manifest")"
   eh="$(prefetch "$base_url/$ef" "$es")"
-  pi_env_json="$(jq --arg k "$nix_sys" --arg f "$ef" --arg h "$eh" '. + {($k): {file: $f, hash: $h}}' <<<"$pi_env_json")"
+  pi_env_json="$(jq --arg k "$up_sys" --arg f "$ef" --arg h "$eh" '. + {($k): {file: $f, hash: $h}}' <<<"$pi_env_json")"
 done
 
 jq -n \
