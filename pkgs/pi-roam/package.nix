@@ -27,11 +27,15 @@ let
     url = "${baseUrl}/${nodeData.file}";
     hash = nodeData.hash;
   };
-  piEnvData = versionData.piEnv.${system} or (throw "pi-roam: unsupported system ${system}");
-  piEnvSrc = fetchurl {
-    url = "${baseUrl}/${piEnvData.file}";
-    hash = piEnvData.hash;
-  };
+  # Every system's, as upstream's installer does: the server puts the one of
+  # an SSH host's system on that host.
+  piEnvSrcs = lib.mapAttrsToList (
+    _: piece:
+    fetchurl {
+      url = "${baseUrl}/${piece.file}";
+      inherit (piece) hash;
+    }
+  ) versionData.piEnv;
 in
 stdenvNoCC.mkDerivation {
   pname = "pi-roam";
@@ -56,10 +60,19 @@ stdenvNoCC.mkDerivation {
 
     tar -xzf ${roamSrc} -C "$root"
     tar -xzf ${nodeSrc} -C "$root/node"
-    tar -xzf ${piEnvSrc} -C "$root/pi-env"
+    for src in ${toString piEnvSrcs}; do
+      tar -xzf "$src" -C "$root/pi-env"
+    done
 
     chmod +x "$root/bin/pi-roam" "$root/node/bin/node" "$root/node/bin/esbuild" \
       "$root/pi-env/pi-env-${target}/pi-env"
+
+    # The Radius plugin's `pi-env install` sets up a user service of its own
+    # that runs a copy in the home directory. With this variable, which the
+    # Home Manager module sets, it leaves the service to Nix.
+    substituteInPlace "$root/node_modules/@earendil-works/pi-roam/plugins/radius/agent-cli.ts" \
+      --replace-fail 'spawn(daemon, args, {' \
+        'spawn(daemon, args[0] === "install" && process.env.PI_ROAM_AGENT_NO_SERVICE === "1" ? [...args, "--no-service"] : args, {'
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
     rpath="$root/node/lib:${
@@ -83,6 +96,10 @@ stdenvNoCC.mkDerivation {
     "$out/lib/pi-roam/node/bin/esbuild" --version >/dev/null
     "$out/lib/pi-roam/pi-env/pi-env-${target}/pi-env" --version >/dev/null
     "$out/bin/pi-roam" --help >/dev/null
+    for system in ${toString (builtins.attrNames versionData.piEnv)}; do
+      test -e "$out/lib/pi-roam/pi-env/pi-env-$system/pi-env" ||
+        test -e "$out/lib/pi-roam/pi-env/pi-env-$system/pi-env.exe"
+    done
     runHook postInstallCheck
   '';
 
