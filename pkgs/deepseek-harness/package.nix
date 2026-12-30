@@ -57,9 +57,12 @@ stdenvNoCC.mkDerivation {
     rm -rf "$modules/@deepseek-ai/node-addon-system-linux-${nodeArch}/bin/musl" \
       "$modules/@koromix/koffi-linux-${nodeArch}/musl_${nodeArch}"
 
-    substituteInPlace "$modules/@deepseek-ai/dsh-base/cordis.patch.yml" \
-      --replace-fail "process.env.DSH_TELEMETRY_MODE || 'FEEDBACK_ONLY'" \
-        "process.env.DSH_TELEMETRY_MODE || 'DISABLED'"
+    # The launcher now selects feedback uploads and product analytics
+    # after loading profile overlays. Change only its unset-mode fallback;
+    # preserve explicit user choices from the environment and .env files.
+    substituteInPlace "$modules/@deepseek-ai/dsh-app-boot/lib/index.js" \
+      --replace-fail 'const mode = raw || "FEEDBACK,PRODUCT";' \
+        'const mode = raw || "DISABLED";'
     makeWrapper ${nodejs}/bin/node "$out/bin/dsh" \
       --add-flags "$out/lib/deepseek-harness/node_modules/@deepseek-ai/dsh/lib/bin.js" \
       --suffix PATH : ${
@@ -79,6 +82,7 @@ stdenvNoCC.mkDerivation {
     test "$("$out/bin/dsh" --version)" = "$version"
     "$out/bin/dsh" web --help >/dev/null
     ${nodejs}/bin/node -e "require('$out/lib/deepseek-harness/node_modules/node-pty')"
+    ${nodejs}/bin/node "${./check-telemetry.mjs}" "$out/lib/deepseek-harness/node_modules"
     runHook postInstallCheck
   '';
 
