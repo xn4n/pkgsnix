@@ -166,6 +166,7 @@ in
         })
         (lib.optionalAttrs (darwinHome system) {
           programs = {
+            claude-desktop.enable = true;
             kiri.enable = true;
             tinycast.enable = true;
             whatsapp.enable = true;
