@@ -62,7 +62,6 @@ and every later step, as the module checks assume.
 | `pkgs/<name>/checks.nix`, `tests.nix` | Optional. Checks of the package beyond its build (`cloudflare-warp`, `kiri`), wired up in `flake.nix`. |
 | `pkgs/<name>/security-overrides.json` | Optional. npm packages lifted to their first patched release on top of the lock (`pi`, `deepseek-harness`), applied and pruned by `npm_security_overrides`. |
 | `pkgs/<name>/*.asc` | Optional. An upstream release signing key, pinned by fingerprint in `update.sh` (`claude-code`). |
-| `pkgs/<name>/*.mobileconfig` | Optional. A macOS configuration profile for a setting the app reads only from managed preferences (`claude-desktop`). |
 | `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex-server`, for `modules/rex/`). |
 | `pkgs/<name>/README.md` | In the format of `templates/package-README.md`: what the package installs, its options, what it turns off, gotchas and what to recheck on a bump. An `unpinned` package also has an `Unpinned` section. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order, with its `pinned` status on macOS and on Linux (`pinned`, `pinned (module)`, `unpinned` or `–` when not available) and the module kinds it ships. |
