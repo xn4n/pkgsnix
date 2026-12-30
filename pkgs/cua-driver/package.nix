@@ -50,8 +50,8 @@ stdenvNoCC.mkDerivation {
   # Since 0.87.0 the cursor overlay is built into the driver, and the
   # separate cua-cursor-theme executable is no longer shipped. The Node addon is
   # for the npm package only. bin/cua-driver is a wrapper (see README.md):
-  # telemetry and the update check default to off, `update --apply` (the
-  # upstream installer) is refused.
+  # telemetry defaults to off, and `update --apply` (the upstream installer)
+  # is refused.
   installPhase = ''
     runHook preInstall
     rm -f cua_driver_node_runtime.node
