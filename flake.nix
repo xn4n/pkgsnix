@@ -264,6 +264,10 @@
         }
         // {
           openmono-nerd = self.packages.${system}.openmono.override { nerd = true; };
+          claude-desktop-registration = import ./pkgs/claude-desktop/checks.nix {
+            inherit lib pkgs;
+            config = if pkgs.stdenv.hostPlatform.isDarwin then (homeModulesTest system).config else null;
+          };
           formatting = pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
             find ${self} -name '*.nix' -exec nixfmt --check {} +
             touch "$out"

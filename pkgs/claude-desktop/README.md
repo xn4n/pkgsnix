@@ -7,7 +7,9 @@ compiled.
 
 On macOS, `claude-desktop` runs the app's copy in Home Manager's, then
 nix-darwin's app folder when its executable, `Info.plist` and code-signature
-seal match the package's, and falls back to the store bundle.
+seal match the package's, and falls back to the store bundle. An opt-in Home
+Manager module instead links both Finder and the command directly to the
+same store bundle without making an app copy.
 
 **Systems:** `aarch64-darwin`, macOS 13 or later. Upstream also ships Linux
 `.deb` builds (beta); this flake doesn't package them yet.
@@ -29,7 +31,8 @@ Applies to macOS, the only supported platform.
   requires managed preferences, configured outside the package.
 - **What the package does:** preserves the signed app on the read-only Nix
   store. The nix-darwin copy is also read-only; writable Home Manager copies
-  can be protected with the `read-only-apps` module.
+  can be protected with the `read-only-apps` module. The store-only module
+  installs no app copy.
 - **What would close it:** an upstream switch that Nix can enforce without
   a separately installed configuration profile. Recheck on each bump.
 
@@ -41,6 +44,35 @@ environment.systemPackages = [ pkgs.xn4n.claude-desktop ];
 # or Home Manager
 home.packages = [ pkgs.xn4n.claude-desktop ];
 ```
+
+### Store-only Home Manager (optional)
+
+Instead of adding the package to `home.packages` or
+`environment.systemPackages`, import and enable:
+
+```nix
+imports = [ xn4n.homeManagerModules.claude-desktop ];
+programs.claude-desktop.enable = true;
+```
+
+- `programs.claude-desktop.package`: the signed package (defaults to this
+  flake's Claude Desktop).
+- `~/Applications/Claude.app` and `claude-desktop` from the profile resolve
+  to the same Nix store bundle/executable. There is no extra app copy and
+  no persistent wrapper process.
+- After a switch, the module registers the current symlink and unregisters
+  old store paths belonging only to `claude-desktop`. It leaves other apps,
+  separately installed Claude copies and previous store generations alone.
+  It does not reset the LaunchServices database. It may be unable to register
+  when no GUI session is available; this emits a warning.
+- Remove any separate Claude Desktop declaration or cask before enabling
+  the module to avoid duplicates. Existing standalone apps are not removed.
+  Save and quit Claude before switching if an update is expected; the module
+  never forces an open app to close. Reopen after switching.
+- The native registry test verified two store versions become one registered
+  bundle after cleanup. Actual Finder Open With, Spotlight, and the running
+  app's interaction with macOS have not been validated; symlinks can have
+  limited Spotlight integration.
 
 ## Integrity
 

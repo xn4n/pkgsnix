@@ -37,7 +37,7 @@ general, see [the top-level README](../README.md#quick-start).
 | [cf](cf) | pinned | pinned | – |
 | [chatgpt](chatgpt) | [unpinned](chatgpt/README.md#unpinned) | – | darwin |
 | [claude-code](claude-code) | pinned | pinned | – |
-| [claude-desktop](claude-desktop) | [unpinned](claude-desktop/README.md#unpinned) | – | – |
+| [claude-desktop](claude-desktop) | [unpinned](claude-desktop/README.md#unpinned) | – | home |
 | [cloudflare-warp](cloudflare-warp) | pinned ([module](cloudflare-warp/README.md#updates-and-telemetry)) | pinned ([module](cloudflare-warp/README.md#updates-and-telemetry)) | darwin, nixos |
 | [cloudflared](cloudflared) | pinned | pinned | – |
 | [codex](codex) | pinned ([module](codex/README.md#updates-and-telemetry)) | pinned ([module](codex/README.md#updates-and-telemetry)) | home |
