@@ -115,8 +115,12 @@ What differs:
 
   ```nix
   services.hermes-agent.settings.browser.executable_path =
-    lib.getExe pkgs.xn4n.helium;
+    lib.getExe pkgs.chromium;
   ```
+
+  Helium works less well here: each session starts with a fresh profile, and
+  its bundled uBlock Origin aborts the first page load while it starts, so the
+  tab stays on `about:blank` until the page is opened again.
 
 - Each switch merges `settings` (and `terminal.cwd` from `workingDirectory`)
   into `config.yaml`; other keys set with the CLI stay. `.env` is only
