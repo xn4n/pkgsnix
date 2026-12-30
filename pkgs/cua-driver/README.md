@@ -8,6 +8,8 @@ libraries in the store.
 **Systems:** `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
+The Wayland helper stays beside the driver. Since 0.87.0 the cursor overlay
+is built into the driver; upstream no longer ships `cua-cursor-theme`.
 
 ## Unpinned
 

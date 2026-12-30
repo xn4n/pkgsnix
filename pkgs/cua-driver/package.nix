@@ -46,8 +46,9 @@ stdenvNoCC.mkDerivation {
     stdenv.cc.cc.lib # libgcc_s
   ];
 
-  # The release keeps its tools side by side; cua-driver finds
-  # cua-cursor-theme and the wayland-helper next to itself. The Node addon is
+  # Keep the Wayland helper next to cua-driver, as in the release.
+  # Since 0.87.0 the cursor overlay is built into the driver, and the
+  # separate cua-cursor-theme executable is no longer shipped. The Node addon is
   # for the npm package only. bin/cua-driver is a wrapper (see README.md):
   # telemetry and the update check default to off, `update --apply` (the
   # upstream installer) is refused.
@@ -61,21 +62,20 @@ stdenvNoCC.mkDerivation {
       --subst-var-by grep ${lib.getExe gnugrep} \
       --subst-var-by driver $out/libexec/cua-driver/cua-driver
     chmod +x $out/bin/cua-driver
-    ln -s $out/libexec/cua-driver/cua-cursor-theme $out/bin/cua-cursor-theme
     runHook postInstall
   '';
 
-  # Every library it links resolves (autoPatchelf; ld.so lists them without
-  # running cua-cursor-theme, which needs a desktop), and the wrapper starts
+  # Every library the driver links resolves (autoPatchelf; ld.so lists
+  # them without starting a desktop session), and the wrapper starts
   # the pinned version.
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    for exe in cua-driver cua-cursor-theme; do
-      if LD_TRACE_LOADED_OBJECTS=1 "$out/libexec/cua-driver/$exe" | grep "not found"; then
-        exit 1
-      fi
-    done
+    libraries="$(LD_TRACE_LOADED_OBJECTS=1 "$out/libexec/cua-driver/cua-driver")"
+    test -n "$libraries"
+    if echo "$libraries" | grep "not found"; then
+      exit 1
+    fi
     HOME="$TMPDIR" "$out/bin/cua-driver" --version | grep -qx "cua-driver ${version}"
     runHook postInstallCheck
   '';
