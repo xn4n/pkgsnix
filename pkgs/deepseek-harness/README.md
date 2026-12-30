@@ -45,15 +45,18 @@ of those advisories need; a crafted archive could still stall or crash it.
 ## Updates and telemetry
 
 Nix updates the CLI from the official npm `latest` channel, which can point
-to a preview release. The package defaults session telemetry to `DISABLED`.
-Set `DSH_TELEMETRY_MODE=FEEDBACK_ONLY` in the environment or Harness
-`.env` file to restore upstream’s default.
+to a preview release. The package defaults feedback uploads and product
+analytics to `DISABLED`. Set `DSH_TELEMETRY_MODE=FEEDBACK,PRODUCT` in the
+environment or Harness `.env` file to restore upstream's default, or set
+`FEEDBACK` or `PRODUCT` to enable only that channel (the earlier
+`FEEDBACK_ONLY` value remains accepted).
 
 ## Maintenance
 
 `update.sh` refreshes the npm lockfile, applies `security-overrides.json`
 and verifies the CLI dependency's integrity against the npm registry. On
-each bump, check `dsh --version` and that `dsh web --help` loads with the
-pinned Node.js runtime. A new advisory against a dependency gets an entry
-in `security-overrides.json` (`"<package>": "^<first patched version>"`)
+each bump, check `dsh --version`, that `dsh web --help` loads with the
+pinned Node.js runtime, and that the launcher disables both telemetry
+channels by default while respecting explicit opt-ins. A new advisory
+against a dependency gets an entry in `security-overrides.json` (`"<package>": "^<first patched version>"`)
 when its patched release keeps the major version.
