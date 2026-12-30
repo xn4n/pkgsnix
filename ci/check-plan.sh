@@ -7,6 +7,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${GH_REPO:?}"
 
+# Temporary, draft-only CI experiment: test just Claude Desktop on macOS.
+if [[ "${UPDATE_BRANCH:-}" == experiment/claude-desktop-store-links ]]; then
+  printf 'macos_checks=claude-desktop\nlinux_matrix=[]\n' >>"$GITHUB_OUTPUT"
+  exit 0
+fi
+
 # The macOS runner is set in check.yml. Linux uses a per-system matrix.
 runners=(
   "aarch64-darwin"

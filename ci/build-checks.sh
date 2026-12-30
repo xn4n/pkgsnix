@@ -16,3 +16,8 @@ for check in "${checks[@]}"; do
   fi
 done
 nix build --no-link --keep-going -L "${installables[@]}"
+
+# Draft-only experiment; run outside the Nix sandbox on the disposable Mac.
+if [[ "$SYSTEM" == aarch64-darwin && " $CHECKS " =~ (^|[[:space:]])(package:)?claude-desktop([[:space:]]|$) ]]; then
+  bash ci/claude-desktop-link-smoke.sh
+fi

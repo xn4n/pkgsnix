@@ -46,11 +46,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p "$out/Applications" "$out/bin"
     cp -R Claude.app "$out/Applications/"
-    ${import ../../lib/app-copy-launcher.nix {
-      bundle = "Claude.app";
-      executable = "Contents/MacOS/Claude";
-      launcher = "$out/bin/claude-desktop";
-    }}
+    # Experiment: both Terminal and a Finder symlink resolve to the store bundle.
+    ln -s "$out/Applications/Claude.app/Contents/MacOS/Claude" "$out/bin/claude-desktop"
     runHook postInstall
   '';
 
