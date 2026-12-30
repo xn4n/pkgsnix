@@ -52,7 +52,10 @@ Instead of adding the package to `home.packages` or
 
 ```nix
 imports = [ xn4n.homeManagerModules.claude-desktop ];
-programs.claude-desktop.enable = true;
+programs.claude-desktop = {
+  enable = true;
+  runningAppPolicy = "require-closed";
+};
 ```
 
 - `programs.claude-desktop.package`: the signed package (defaults to this
@@ -67,8 +70,16 @@ programs.claude-desktop.enable = true;
   when no GUI session is available; this emits a warning.
 - Remove any separate Claude Desktop declaration or cask before enabling
   the module to avoid duplicates. Existing standalone apps are not removed.
-  Save and quit Claude before switching if an update is expected; the module
-  never forces an open app to close. Reopen after switching.
+- `runningAppPolicy` controls the preflight when Claude is running and its
+  link would change:
+  - `"require-closed"` (default): stop Home Manager activation before changing
+    its managed files. Save and quit Claude, then rerun the switch.
+  - `"warn"`: print a warning and continue; quit and reopen Claude to use
+    the new version.
+  - `"ignore"`: skip the running-app check.
+  An unchanged link does not trigger the check. No option force-quits Claude.
+  In an integrated nix-darwin switch, this aborts the Home Manager stage,
+  not system changes that may have occurred earlier.
 - The native registry test verified two store versions become one registered
   bundle after cleanup. Actual Finder Open With, Spotlight, and the running
   app's interaction with macOS have not been validated; symlinks can have

@@ -13,8 +13,8 @@ mkdir -p "$old" "$new" "$other" "$manual"
 ln -s "$new" "$link"
 export REGISTER_LOG="$root/log" REGISTER_DUMP="$root/dump"
 printf 'path: %s (0x123)\n' "$old" "$new" "$other" "$manual" "$old" >"$REGISTER_DUMP"
-cat >"$root/register" <<'MOCK'
-#!/usr/bin/env bash
+printf '#!%s\n' "$BASH" >"$root/register"
+cat >>"$root/register" <<'MOCK'
 set -euo pipefail
 if [[ "$1" == -dump ]]; then
   cat "$REGISTER_DUMP"
