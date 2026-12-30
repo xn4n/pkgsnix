@@ -16,7 +16,11 @@ let
   ];
 in
 {
-  imports = [ (import "${import ./upstream.nix}/home-manager-module.nix" self) ];
+  imports = [
+    (import "${import ../../pkgs/rex-server/upstream.nix}/home-manager-module.nix" (
+      import ./packages.nix self
+    ))
+  ];
 
   options.rex = {
     enable = lib.mkEnableOption "Rex.app and its bundled server";
@@ -41,7 +45,7 @@ in
       ];
     }
     (lib.mkIf (cfg.enable && appSupported) {
-      home.packages = [ self.packages.${platform.system}.rex ];
+      home.packages = [ self.packages.${platform.system}.rex-app ];
     })
     (lib.mkIf (cfg.server.enable && serverSupported) {
       programs.rex.enable = true;

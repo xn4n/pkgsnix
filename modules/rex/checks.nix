@@ -38,12 +38,15 @@ let
   # Home Manager applies its own assertions when evaluating the config.
   rejects = cfg: !(builtins.tryEval cfg.assertions).success;
 in
-assert lib.count (name: name == "rex") (packages app) == 1 && !app.services.rex.enable;
-assert linuxServer.services.rex.enable && lib.elem "rex" (packages linuxServer);
-assert linuxServer.services.rex.package.outPath == self.packages.${linux}.rex.outPath;
+assert lib.count (name: name == "rex-app") (packages app) == 1 && !app.services.rex.enable;
+assert linuxServer.services.rex.enable && lib.elem "rex-server" (packages linuxServer);
+assert linuxServer.services.rex.package.outPath == self.packages.${linux}.rex-server.outPath;
 assert rejects macServer;
 assert rejects both;
 assert rejects unsupported;
-assert !lib.elem "rex" (packages disabled);
-assert !(self.packages.${darwin} ? rex-app) && !(self.packages.${linux} ? rex-app);
+assert !lib.any (lib.hasPrefix "rex") (packages disabled);
+assert self.packages.${darwin} ? rex-server && !(self.packages.${linux} ? rex-app);
+# The former name.
+assert self.legacyPackages.${darwin}.rex.outPath == self.packages.${darwin}.rex-app.outPath;
+assert self.legacyPackages.${linux}.rex.outPath == self.packages.${linux}.rex-server.outPath;
 pkgs.writeText "rex-home-modes" "ok"

@@ -56,7 +56,7 @@ jobs:
       - run:
           name: Smoke test the Rex CLI and bundled server
           command: |
-            if [[ " $CHECKS " == *" rex "* ]]; then ci/rex-macos-smoke.sh; fi
+            if [[ " $CHECKS " == *" rex-app "* ]]; then ci/rex-macos-smoke.sh; fi
 
 workflows:
   macos:

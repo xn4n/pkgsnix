@@ -8,6 +8,7 @@
   },
   "hashes": {
     "aarch64-linux": "sha256-hmj5qJXEROGMbfgwlOKQzbkgxa58vJLrTT4S/BDQXOo=",
-    "x86_64-linux": "sha256-XtvQI+g3uIzDdrVHrAyECAkZMLphy5QeW0KdoeIqGaw="
+    "x86_64-linux": "sha256-XtvQI+g3uIzDdrVHrAyECAkZMLphy5QeW0KdoeIqGaw=",
+    "aarch64-darwin": "sha256-Zv/N0Ue9Y5zfhjuczioyQQkcuhMIBXfBIABHVnO7XZ8="
   }
 }

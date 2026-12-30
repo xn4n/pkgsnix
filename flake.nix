@@ -91,7 +91,8 @@
         "microsoft-powerpoint"
         "microsoft-word"
         "optmem"
-        "rex"
+        "rex-app"
+        "rex-server"
         "whatsapp"
       ];
 
@@ -122,6 +123,8 @@
         lib.mapAttrs (old: new: lib.warn "xn4n: ${old} is renamed to ${new}" packages.${new}) {
           nodejs-24-lts = "nodejs_24";
           nodejs-26-lts = "nodejs_26";
+          # One package until the app and the server were split.
+          rex = if packages.rex-server.stdenv.hostPlatform.isDarwin then "rex-app" else "rex-server";
         };
 
       # Packages whose evaluation fetches another flake (Hermes). Their
@@ -233,11 +236,13 @@
         // modulesFrom "nixos-module.nix"
         // {
           default = import ./modules/overlay.nix self;
+          rex = import ./modules/rex/nixos-module.nix self;
         };
-      # Home Manager modules of the packages, and read-only-apps
-      # (modules/read-only-apps.nix), which belongs to no one package.
+      # Home Manager modules of the packages, and those that belong to no one
+      # package: read-only-apps, and rex, for rex-app and rex-server.
       homeManagerModules = modulesFrom "home-module.nix" // {
         read-only-apps = import ./modules/read-only-apps.nix;
+        rex = import ./modules/rex/home-module.nix self;
       };
 
       # Every package but the rolling and heavy ones, every .nix file
@@ -288,7 +293,7 @@
             package = self.packages.${system}.dnscrypt-proxy;
             config = (nixosModulesTest system).config;
           };
-          rex-home-modes = import ./pkgs/rex/checks.nix {
+          rex-home-modes = import ./modules/rex/checks.nix {
             inherit
               self
               home-manager

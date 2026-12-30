@@ -8,6 +8,7 @@
   glibc,
   pam,
   ncurses,
+  unzip,
 }:
 
 let
@@ -19,6 +20,7 @@ let
   archives = {
     aarch64-linux = "linux-arm64.tar.gz";
     x86_64-linux = "linux-amd64.tar.gz";
+    aarch64-darwin = "darwin-arm64.zip";
   };
 
   # Upstream's Nix flake for this release (its immutable URL): it carries the
@@ -29,7 +31,7 @@ let
   };
 in
 stdenvNoCC.mkDerivation {
-  pname = "rex";
+  pname = "rex-server";
   inherit version;
 
   # Upstream's release archive: the rex binary alone (the
@@ -39,12 +41,13 @@ stdenvNoCC.mkDerivation {
     hash = sources.hashes.${system};
   };
 
-  nativeBuildInputs = [ patchelf ];
+  nativeBuildInputs = if stdenv.hostPlatform.isDarwin then [ unzip ] else [ patchelf ];
   sourceRoot = ".";
 
   dontConfigure = true;
   dontBuild = true;
-  # Preserve the runpath for PAM, which Rex loads at runtime.
+  # Preserve the runpath for PAM, which Rex loads at runtime, and on macOS the
+  # linker's signature, without which the binary doesn't start.
   dontStrip = true;
   dontFixup = true;
 
@@ -60,6 +63,8 @@ stdenvNoCC.mkDerivation {
       install -Dm644 ${flake}/xterm-rex.bin "$out/share/terminfo/$name"
     done
     install -Dm644 ${flake}/50-rex.conf "$out/share/rex/ssh_config.d/50-rex.conf"
+  ''
+  + lib.optionalString stdenv.hostPlatform.isLinux ''
     # Set the runpath before the interpreter to avoid patchelf#674.
     patchelf --set-rpath "${
       lib.makeLibraryPath [
@@ -68,6 +73,8 @@ stdenvNoCC.mkDerivation {
       ]
     }" "$out/bin/rex"
     patchelf --set-interpreter ${stdenv.cc.bintools.dynamicLinker} "$out/bin/rex"
+  ''
+  + ''
     runHook postInstall
   '';
 
@@ -88,7 +95,7 @@ stdenvNoCC.mkDerivation {
   passthru = { inherit flake; };
 
   meta = {
-    description = "Rex, Superlogical's multiplexer for all work (the rex CLI and server)";
+    description = "Rex, Superlogical's multiplexer for all work (the rex CLI and server, without the app)";
     homepage = "https://www.superlogical.com/rex/docs";
     license = lib.licenses.unfree;
     mainProgram = "rex";

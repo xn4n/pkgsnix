@@ -74,7 +74,8 @@ general, see [the top-level README](../README.md#quick-start).
 | [pi](pi) | pinned | pinned | – |
 | [pi-roam](pi-roam) | [unpinned](pi-roam/README.md#unpinned) | [unpinned](pi-roam/README.md#unpinned) | home, darwin, nixos |
 | [rayfish](rayfish) | pinned ([module](rayfish/README.md#updates-and-telemetry)) | pinned ([module](rayfish/README.md#updates-and-telemetry)) | darwin, nixos |
-| [rex](rex) | [unpinned](rex/README.md#unpinned) | pinned | home, nixos |
+| [rex-app](rex-app) | [unpinned](rex-app/README.md#unpinned) | – | home |
+| [rex-server](rex-server) | pinned | pinned | home, nixos |
 | [santa](santa) | pinned | – | darwin |
 | [tailscale](tailscale) | – | [unpinned](tailscale/README.md#unpinned) | – |
 | [telegram](telegram) | [unpinned](telegram/README.md#unpinned) | – | – |

@@ -77,7 +77,7 @@ jobs:
         run: ci/build-checks.sh
 
       - name: Smoke test the Rex CLI and bundled server
-        if: contains(format(' {0} ', needs.plan.outputs.macos_checks), ' rex ')
+        if: contains(format(' {0} ', needs.plan.outputs.macos_checks), ' rex-app ')
         run: ci/rex-macos-smoke.sh
 
   # The fallback: when GitHub found no macOS runner for the job above (it
