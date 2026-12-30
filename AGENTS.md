@@ -260,9 +260,10 @@ app's updater can replace Home Manager's writable copy of the app
 keeps those copies read-only). Don't call an
 app's updater harmless because the store is read-only: say which installs it
 can replace. Where an app reads its switch only from managed preferences,
-ship a configuration profile (`pkgs/<name>/*.mobileconfig`). Where no
-setting holds it (an app that starts its own checks whatever its settings
-say), say so in the package README instead of claiming it is off.
+ship a configuration profile (`pkgs/<name>/*.mobileconfig`), except for
+Claude Desktop: leave its enterprise policy to the user and document the gap.
+Where no setting holds it (an app that starts its own checks whatever its
+settings say), say so in the package README instead of claiming it is off.
 
 Telemetry is a default the user can set back: the user's Nix config or the
 program's own config wins. So apply it only while that config doesn't set it

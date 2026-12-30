@@ -30,13 +30,6 @@ let
   codesignCheck = app: ''
     ${python3.interpreter} -I ${../../verify/codesign-check.py} ${../../verify/apple-root-ca.pem} ${teamId} ${app}
   '';
-
-  # Upstream's documented switch for installs whose versions something else
-  # manages: `disableAutoUpdates` in the com.anthropic.claudefordesktop
-  # domain. The app reads it only from managed preferences, which macOS fills
-  # from a configuration profile; installing one needs the user's approval,
-  # so it ships here for them to open (see README.md).
-  profile = ./disable-auto-updates.mobileconfig;
 in
 stdenvNoCC.mkDerivation {
   pname = "claude-desktop";
@@ -51,14 +44,13 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     runHook preInstall
-    mkdir -p "$out/Applications" "$out/bin" "$out/share/claude-desktop"
+    mkdir -p "$out/Applications" "$out/bin"
     cp -R Claude.app "$out/Applications/"
     ${import ../../lib/app-copy-launcher.nix {
       bundle = "Claude.app";
       executable = "Contents/MacOS/Claude";
       launcher = "$out/bin/claude-desktop";
     }}
-    cp ${profile} "$out/share/claude-desktop/disable-auto-updates.mobileconfig"
     runHook postInstall
   '';
 

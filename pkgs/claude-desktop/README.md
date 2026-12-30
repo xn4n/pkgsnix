@@ -25,16 +25,13 @@ Applies to macOS, the only supported platform.
 - **What escapes:** Claude Desktop's Squirrel.Mac updater checks for and
   downloads updates, and the Code tab downloads and updates the Claude Code
   binary it runs.
-- **Why:** upstream's switch, `disableAutoUpdates` in the
-  `com.anthropic.claudefordesktop` domain, is read only from managed
-  preferences. macOS fills those only from a configuration profile the user
-  approves by hand, so no module can install it.
-- **What the package does:** it ships `disable-auto-updates.mobileconfig`
-  (installing it is a manual step). The store and nix-darwin copies cannot be
-  replaced; Home Manager's copy is protected only with the read-only-apps
-  module.
-- **What would close it:** a declarative way to deliver the profile (an MDM
-  enrolment) or a switch outside managed preferences. Recheck on each bump.
+- **Why:** upstream's [`disableAutoUpdates` policy](https://support.claude.com/en/articles/12622667-enterprise-configuration-for-claude-desktop)
+  requires managed preferences, configured outside the package.
+- **What the package does:** preserves the signed app on the read-only Nix
+  store. The nix-darwin copy is also read-only; writable Home Manager copies
+  can be protected with the `read-only-apps` module.
+- **What would close it:** an upstream switch that Nix can enforce without
+  a separately installed configuration profile. Recheck on each bump.
 
 ## Usage
 
@@ -67,9 +64,9 @@ request.
 
 ## Migration
 
-If the previous configuration profile is installed, remove that profile
-in System Settings before installing the replacement from this package.
-The payload identifiers have changed; keeping both profiles is unnecessary.
+The package no longer ships a configuration profile. Any previously installed
+profile remains active until removed manually in System Settings → General →
+Device Management.
 
 ## Updates and telemetry
 
@@ -83,44 +80,9 @@ Manager's writable copy in `~/Applications/Home Manager Apps`
 [modules README](../../modules/README.md#read-only-apps)). Updates belong to this flake
 (`nix flake update xn4n`).
 
-Upstream's documented switch is `disableAutoUpdates` in the
-`com.anthropic.claudefordesktop` domain
-([enterprise configuration](https://support.claude.com/en/articles/12622667-enterprise-configuration-for-claude-desktop)).
-It turns off both the app's and the Code tab's automatic updates. The app
-reads it only from managed preferences (`/Library/Managed Preferences`),
-which macOS fills from a configuration profile, not from `defaults write`.
-macOS requires the user to approve a profile, so no module can install it;
-the package ships one, `share/claude-desktop/disable-auto-updates.mobileconfig`.
-nix-darwin's system profile and its per-user profiles (Home Manager with
-`useUserPackages`) link only the paths in `environment.pathsToLink`, so a
-nix-darwin configuration adds the folder there first:
-
-```nix
-environment.pathsToLink = [ "/share/claude-desktop" ];
-```
-
-```sh
-# installed with nix-darwin
-open /run/current-system/sw/share/claude-desktop/disable-auto-updates.mobileconfig
-# installed with nix-darwin's Home Manager module and useUserPackages
-open /etc/profiles/per-user/$USER/share/claude-desktop/disable-auto-updates.mobileconfig
-# installed with standalone Home Manager (~/.local/state/nix/profile with use-xdg-base-directories)
-open ~/.nix-profile/share/claude-desktop/disable-auto-updates.mobileconfig
-```
-
-Then approve it in System Settings → General → Device Management (it shows
-as unsigned, "Claude Desktop: updates through Nix"). To turn updates back on,
-remove the profile there.
-
-After the repository rename, the profile identifier is
-`io.github.xn4n.pkgsnix.claude-desktop.updates`. If the previous profile is
-installed, quit Claude Desktop, remove the previous profile in Device
-Management and immediately install and approve the new one before reopening
-the app. Check that only the new profile remains.
-
-As upstream documents, setting any of its policy keys also hides the app's
-**Release channel** setting and keeps the app on Stable. The `RELEASES.json`
-feed this package follows is the stable one.
+The app's own update policy is left unchanged. Administrators can manage it
+separately using upstream's documented enterprise configuration; no managed
+preferences or configuration profile is supplied by this package.
 
 Telemetry: Claude Desktop's telemetry switches (`disableNonessentialTelemetry`
 and the like) apply only to its third-party-inference mode; for a Claude.ai
