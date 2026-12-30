@@ -8,25 +8,25 @@ libraries in the store.
 **Systems:** `x86_64-linux`, `aarch64-linux`.
 
 **How it's installed:** upstream's prebuilt release; nothing compiles.
+The Wayland helper stays beside the driver. Since 0.87.0 the cursor overlay
+is built into the driver; upstream no longer ships `cua-cursor-theme`.
 
 ## Unpinned
 
 Concerns Linux, the only supported platform.
 
-1. **What escapes Nix:** the hourly update check runs for an MCP client that
-   starts the command `cua-driver manifest` names. It only prints a notice;
-   nothing is installed.
-2. **Why:** `manifest` reports the path of the running executable, which is
-   upstream's binary behind the wrapper, so that client skips the wrapper and
-   its `CUA_DRIVER_RS_UPDATE_CHECK=0`. The `mcp` command starts the check
-   ([`main.rs`](https://github.com/trycua/cua/blob/cua-driver-rs-v0.85.0/libs/cua-driver/rust/crates/cua-driver/src/main.rs)).
-3. **What the package and modules do:** `bin/cua-driver` turns the check off
-   and refuses `update --apply`; the hermes-agent modules set the variable for
-   the driver Hermes starts. For another client, set
-   `CUA_DRIVER_RS_UPDATE_CHECK=0` in its environment, or
-   `"update_check_enabled": false` in `~/.cua-driver/config.json`.
-4. **What would close the gap:** an upstream way to set the command `manifest`
-   reports, or a build-time switch for the check. Recheck both on a bump.
+1. **What escapes Nix:** invoking the underlying binary directly with
+   `update --apply` can install a second copy outside the store. The
+   automatic update check present in older releases is no longer run by
+   0.88.2; [checks are explicit](https://github.com/trycua/cua/blob/cua-driver-rs-v0.88.2/libs/cua-driver/rust/crates/cua-driver/src/version_check.rs).
+2. **Why:** `manifest` reports the actual executable behind the wrapper.
+   The [upstream ownership check](https://github.com/trycua/cua/blob/cua-driver-rs-v0.88.2/libs/cua-driver/rust/crates/cua-driver/src/updater.rs)
+   recognizes pacman, a host app, or the Python package, not Nix.
+3. **What the package and modules do:** the public `bin/cua-driver`
+   refuses `update --apply`; the Hermes modules point to this entry point
+   and prevent Hermes from replacing the custom driver.
+4. **What would close the gap:** an upstream Nix ownership check or a way
+   to disable the release installer in all invocations. Recheck on a bump.
 
 ## Usage
 
@@ -38,10 +38,9 @@ services.hermes-agent.cuaDriver.enable = true;
 ```
 
 This writes `HERMES_CUA_DRIVER_CMD=<package>/bin/cua-driver` to Hermes'
-`.env`, which Hermes reads before its own package manager, and
-`CUA_DRIVER_RS_UPDATE_CHECK=0` (see below; set it in
-`services.hermes-agent.environment` to change it). `hermes computer-use
-status` then reports "custom binary from HERMES_CUA_DRIVER_CMD", and
+`.env`, which Hermes reads before its own package manager, and the legacy
+update-check opt-out `CUA_DRIVER_RS_UPDATE_CHECK=0` (ignored by 0.88.2,
+retained for older driver versions). `hermes computer-use status` then reports "custom binary from HERMES_CUA_DRIVER_CMD", and
 `hermes update` leaves the driver alone.
 
 Hermes accepts any cua-driver from 0.20.0 whose `cua-driver manifest` lists
@@ -59,17 +58,16 @@ Hermes' own lock pins.
   `telemetry_enabled`. Turn it back on with `cua-driver telemetry enable`.
   Hermes turns it off for the driver it starts unless its
   `computer_use.cua_telemetry` is true.
-- The hourly background update check is off the same way
-  (`CUA_DRIVER_RS_UPDATE_CHECK=0`, unless that variable is set or
-  `~/.cua-driver/config.json` has `update_check_enabled`). Turn it back on
-  with `CUA_DRIVER_RS_UPDATE_CHECK=1`, or `"update_check_enabled": true` in
-  that file. `cua-driver check-update` still checks when run.
+- There is no hourly background update check in 0.88.2. `cua-driver
+  check-update` and the MCP `check_for_update` tool still check when
+  explicitly invoked. The old `CUA_DRIVER_RS_UPDATE_CHECK` variable and
+  `update_check_enabled` setting no longer control the driver.
 - `cua-driver update --apply` is refused: it runs upstream's installer, which
   installs another copy outside the store. Updates come from this flake.
 
 Upstream's MCP launch command (`cua-driver manifest`) names the binary behind
-the wrapper, so clients that start that command, Hermes included, skip the
-wrapper; that is why the Hermes option sets `CUA_DRIVER_RS_UPDATE_CHECK=0`.
+the wrapper. Clients that start it directly bypass the wrapper; Hermes sets
+its own telemetry preference for the driver it starts.
 
 ## Maintenance
 
