@@ -165,13 +165,10 @@ for script in pkgs/*/update.sh; do
   fi
   [ -n "$(git status --porcelain -- "$(paths "$name")")" ] || continue
   pin="$(paths "$name")/hashes.json"
-  if [[ "$name" == rex ]] && git diff --quiet -- "$pin"; then
-    pin=pkgs/rex/app/hashes.json
-  fi
   version="$(jq -r .version "$pin" 2>/dev/null || echo new)"
   old="$(git show "HEAD:$pin" 2>/dev/null | jq -r '.version // empty' || true)"
-  if [[ "$pin" == pkgs/rex/app/hashes.json ]]; then
-    # Include rebuild numbers when only the app changed.
+  if [[ "$name" == rex-app ]]; then
+    # Its rebuilds keep the version.
     version+=" ($(jq -er .build "$pin"))"
     old+=" ($(git show "HEAD:$pin" | jq -er .build))"
   fi

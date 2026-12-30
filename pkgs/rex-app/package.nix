@@ -11,12 +11,12 @@
 let
   sources = lib.importJSON ./hashes.json;
   inherit (sources) version build;
-  support = lib.importJSON ../hashes.json;
+  support = lib.importJSON ../rex-server/hashes.json;
   flake = fetchzip { inherit (support.flake) url hash; };
   serverPath = "Contents/Helpers/Rex Server.rex/Contents/MacOS/rex";
 in
 stdenvNoCC.mkDerivation {
-  pname = "rex";
+  pname = "rex-app";
   inherit version;
 
   src = fetchurl {
@@ -37,7 +37,7 @@ stdenvNoCC.mkDerivation {
     test -n "$bundle"
     mkdir -p "$out/Applications" "$out/bin"
     cp -R "$bundle" "$out/Applications/"
-    ${import ../../../lib/app-copy-launcher.nix {
+    ${import ../../lib/app-copy-launcher.nix {
       bundle = "Rex.app";
       executable = serverPath;
       launcher = "$out/bin/rex";
@@ -54,7 +54,7 @@ stdenvNoCC.mkDerivation {
   installCheckPhase = ''
     runHook preInstallCheck
     app="$out/Applications/Rex.app"
-    ${python3.interpreter} ${../../../verify/check-app.py} "$app" "$version" "${build}" arm64
+    ${python3.interpreter} ${../../verify/check-app.py} "$app" "$version" "${build}" arm64
     test -x "$app/${serverPath}"
     export HOME="$TMPDIR/rex-home"
     mkdir -p "$HOME"

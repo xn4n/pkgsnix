@@ -54,7 +54,7 @@ and every later step, as the module checks assume.
 | Path | Role |
 |---|---|
 | `pkgs/<name>/package.nix` | The derivation. Prebuilt binaries read `version` and hashes from `hashes.json`. |
-| `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead; `rex` adds its upstream flake's release URL and hash (`flake`). |
+| `pkgs/<name>/hashes.json` | `{ "version": ..., "hashes": { "<key>": "sha256-..." } }`, written by `update.sh`; keys are what the package looks up (usually the system). `hermes-agent` pins an upstream flake as `{ version, rev, narHash }` instead; `rex-server` adds its upstream flake's release URL and hash (`flake`). |
 | `pkgs/<name>/update.sh` | Optional. Bumps `hashes.json` to the latest upstream release; no-op when current. Sources `scripts/update-lib.sh` (or runs an `update.py` beside it). Run by `update.yml`. |
 | `pkgs/<name>/module.nix` | Optional. `self: { config, ... }: { ... }`, exported as both `darwinModules.<name>` and `nixosModules.<name>`. |
 | `pkgs/<name>/nixos-module.nix`, `darwin-module.nix` | The same, exported only to `nixosModules` or `darwinModules`. |
@@ -63,11 +63,10 @@ and every later step, as the module checks assume.
 | `pkgs/<name>/security-overrides.json` | Optional. npm packages lifted to their first patched release on top of the lock (`pi`, `deepseek-harness`), applied and pruned by `npm_security_overrides`. |
 | `pkgs/<name>/*.asc` | Optional. An upstream release signing key, pinned by fingerprint in `update.sh` (`claude-code`). |
 | `pkgs/<name>/*.mobileconfig` | Optional. A macOS configuration profile for a setting the app reads only from managed preferences (`claude-desktop`). |
-| `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex`). |
+| `pkgs/<name>/upstream.nix` | Optional. Upstream's own Nix flake at the pinned release, fetched for the package's modules to import (`rex-server`, for `modules/rex/`). |
 | `pkgs/<name>/README.md` | In the format of `templates/package-README.md`: what the package installs, its options, what it turns off, gotchas and what to recheck on a bump. An `unpinned` package also has an `Unpinned` section. |
 | `pkgs/README.md` | The package table, one row per package, in alphabetical order, with its `pinned` status on macOS and on Linux (`pinned`, `pinned (module)`, `unpinned` or `–` when not available) and the module kinds it ships. |
 | `pkgs/brew/` | Homebrew at a pinned release, patched in its source (no update, analytics or Portable Ruby download; Nix's Ruby), and `darwinModules.brew`, which links it and the pinned taps into `/opt/homebrew`. `hashes.json` holds the source's hash as `hashes.src`. |
-| `pkgs/rex/app/` | The macOS implementation of `rex`, its stable DMG pin and updater; Linux uses `pkgs/rex/linux.nix`. |
 | `pkgs/nixos-shell/vm.nix` | The NixOS guest's configuration, imported by `nixosConfigurations.nixos-shell`; not exported as a module. |
 | `pkgs/microsoft-office/builder.nix`, `update-lib.sh` | The builder and update helpers the Office apps share: the installer's signature checked, the app and its licensing helper extracted, the version taken from the signed `Distribution`. |
 | `pkgs/google-drive/apfs-cat.py` | Copies a file out of an APFS image (Google Drive's dmg), which `undmg` and 7-Zip can't read. |
@@ -84,6 +83,7 @@ and every later step, as the module checks assume.
 | `lib/read-only-app-copies.nix` | Keeps apps in Home Manager's copy folder read-only between activations. |
 | `lib/hardening.nix` | The systemd sandboxing the opt-in `hardening.enable` options share. |
 | `modules/overlay.nix` | `darwinModules.default` and `nixosModules.default`: the overlay, with `lib.unfreePackages` allowed. |
+| `modules/rex/` | `homeManagerModules.rex` and `nixosModules.rex`, for `rex-app` and `rex-server`: upstream's modules with this flake's packages (`packages.nix`), and their check. |
 | `modules/read-only-apps.nix` | `homeManagerModules.read-only-apps`: `targets.darwin.copyApps.readOnly`. |
 | `scripts/update-lib.sh` | `update.sh` helpers: `check_version`, `gh_latest`, `skip_if_current`, `prefetch` (against upstream's sha256 and GitHub's digest), `write_hashes`, `npm_security_overrides`. |
 | `scripts/macos-app-release.py` | Picks the newest stable ChatGPT, Rex or WhatsApp build from their Sparkle feeds. |
@@ -111,7 +111,7 @@ and every later step, as the module checks assume.
 | `ci/cached-packages.sh`, `cache-plan.sh` | The packages pushed to nan.cachix.org (`hermes-agent`, `llama`), and those it lacks. |
 | `ci/determinate-telemetry-off.sh` | Turns the Nix daemon's telemetry off and checks it is. |
 | `ci/nixos-shell-smoke.exp` | Boots the cached guest and checks it. |
-| `ci/rex-macos-smoke.sh` | Smoke test of the Rex CLI and its bundled server on macOS, when `rex` is among the checks built. |
+| `ci/rex-macos-smoke.sh` | Smoke test of the Rex CLI and its bundled server on macOS, when `rex-app` is among the checks built. |
 
 ### Docs
 

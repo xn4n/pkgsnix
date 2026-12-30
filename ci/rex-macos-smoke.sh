@@ -2,7 +2,7 @@
 # Runner-side smoke test: no Aqua session and no existing Rex profile needed.
 set -euo pipefail
 
-pkg="$(nix build --no-link --print-out-paths .#rex)"
+pkg="$(nix build --no-link --print-out-paths .#rex-app)"
 cli="$pkg/bin/rex"
 helper="$pkg/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 tmp="$(mktemp -d /tmp/rex-smoke.XXXXXX)"

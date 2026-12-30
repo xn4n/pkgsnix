@@ -83,7 +83,7 @@ Nothing compiles on the user's machine. In order of preference:
 2. Upstream's prebuilt release, signed where upstream signs it (a macOS
    app's Developer ID and notarization), as its installer ships it. A flake
    that compiles from source isn't used; take only what it adds to the
-   release (modules, data files), as `rex` does.
+   release (modules, data files), as `rex-server` does.
 3. Assembled from published artifacts without compiling (`pi`, from npm
    packages).
 4. Compiled here only where upstream publishes no usable binary (`llama`,
@@ -106,7 +106,7 @@ consumers' lock files don't grow an entry per package.
   the flake's package through `builtins.getFlake` and list the package in
   `fixedPlatforms`. It builds against upstream's nixpkgs, not the
   consumer's.
-- A prebuilt binary (`rex`): build it in `package.nix` against the
+- A prebuilt binary (`rex-server`): build it in `package.nix` against the
   consumer's nixpkgs, as upstream's flake does, and take the files the
   release archive lacks from the flake fetched at build time (`fetchzip`).
   Import its modules unchanged, with `self` set to this flake so their

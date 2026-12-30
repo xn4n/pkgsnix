@@ -38,7 +38,7 @@ in
             system.stateVersion = "25.11";
             users.users.alice.isNormalUser = true;
             # Unfree, through the overlay: nixosModules.default allows it.
-            environment.systemPackages = [ pkgs.xn4n.rex ];
+            environment.systemPackages = [ pkgs.xn4n.rex-server ];
             programs.herdr.enable = true;
             programs.pi-roam.enable = true;
             services = {

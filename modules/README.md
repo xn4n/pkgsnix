@@ -64,3 +64,24 @@ chmod -R u+w ~/Applications/Home\ Manager\ Apps
 ```
 
 The `whatsapp` module keeps only its own copy read-only the same way.
+
+## rex
+
+`homeManagerModules.rex` and `nixosModules.rex` are upstream's modules for
+[Rex](https://www.superlogical.com/rex/docs), for both
+[`rex-app`](../pkgs/rex-app) and [`rex-server`](../pkgs/rex-server). Their
+`package` options default to `rex-app` on macOS and `rex-server` on Linux.
+
+Home Manager:
+
+- `rex.enable = true;` installs `rex-app`, on Apple Silicon macOS only. The
+  app runs the server.
+- `rex.server.enable = true;` runs `rex-server` as upstream's personal systemd
+  service, on Linux only.
+- `programs.rex.*` is upstream's configuration, terminfo and SSH guard, and
+  `services.rex.*` its personal server (Linux only). For `programs.rex` on a
+  Mac without the app, set `programs.rex.package` to `rex-server`.
+
+NixOS: `services.rex.enable` for a shared server and
+`services.rex.loginServer.enable` for separate accounts
+([upstream's documentation](https://www.superlogical.com/rex/docs/linux/installation)).
