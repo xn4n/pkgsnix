@@ -1,8 +1,8 @@
 {
-  "version": "16.115",
-  "build": "16.115.26110837",
-  "url": "https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_Excel_16.115.26110837_Installer.pkg",
+  "version": "16.118.1",
+  "build": "16.118.26121929",
+  "url": "https://res.public.onecdn.static.microsoft/mro1cdnstorage/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate/Microsoft_Excel_16.118.26121929_Installer.pkg",
   "hashes": {
-    "installer": "sha256-3pS1YkPZYhDGUYj8bSPcDhYU1nRnZcFFhOZFG2Fgfv8="
+    "installer": "sha256-91GFdwPB0VOuwH23PIxBO1FNrAI/MA/J++1c1eu2CBE="
   }
 }
