@@ -3,7 +3,7 @@
   python3,
   stdenvNoCC,
   fetchurl,
-  undmg,
+  _7zz,
 }:
 
 let
@@ -23,8 +23,21 @@ stdenvNoCC.mkDerivation {
     hash = hashes."macos-arm64.dmg";
   };
 
-  nativeBuildInputs = [ undmg ];
+  nativeBuildInputs = [ _7zz ];
   sourceRoot = ".";
+
+  # The 2.1.9 DMG contains a raw HFS+ volume that undmg cannot read.
+  # 7zz preserves the upstream bundle and Unix executable modes, without
+  # mounting the image. Handle either the old or new volume layout.
+  unpackPhase = ''
+    runHook preUnpack
+    7zz x -y "$src" 'Lite XL.app/*' 'Lite XL/Lite XL.app/*'
+    if [[ ! -d "Lite XL.app" && -d "Lite XL/Lite XL.app" ]]; then
+      mv "Lite XL/Lite XL.app" .
+    fi
+    test -d "Lite XL.app"
+    runHook postUnpack
+  '';
 
   dontConfigure = true;
   dontBuild = true;
@@ -48,7 +61,7 @@ stdenvNoCC.mkDerivation {
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/Lite XL.app" "$version"
+    ${python3.interpreter} ${../../verify/check-app.py} "$out/Applications/Lite XL.app" "$version" "" arm64
     runHook postInstallCheck
   '';
 
