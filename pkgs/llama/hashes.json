@@ -1,7 +1,11 @@
 {
-  "version": "1.2.0",
-  "build": "13368",
-  "commit": "7b923e6",
+  "version": "1.3.0",
+  "build": "13865",
+  "commit": "f1abd29",
+  "hashes": {
+    "src": "sha256-h7o+Qi2pXOkMe6YQvmqg9EGJySmdNjEYKx1j+r6+dcA=",
+    "ui": "sha256-TUHSJErDRTUt9pVem5wD1rU7H1Vgm0zWXEpIqmNOJfw="
+  },
   "shadercSources": {
     "shaderc": {
       "url": "https://codeload.github.com/google/shaderc/tar.gz/b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc",
@@ -19,9 +23,5 @@
       "url": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/04fd3caa1e8267e4d95c806cad901181728e1006",
       "sha256": "392f4801409aad9c4f1b77745f179952fd6264e4c8bd0fc1bc45dfa6807bf6d0"
     }
-  },
-  "hashes": {
-    "src": "sha256-lXTHl74vx6vzPJnHvajH0CCKd9y0rUM7KJZzZm7UmmM=",
-    "ui": "sha256-Y2LdQ5FGey+lPyv6SkeEzySKq1wPPEpSQNdrz0wlhz4="
   }
 }
